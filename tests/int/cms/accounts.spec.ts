@@ -1,5 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
+import { cmsConfig } from '../../../src/cms/config'
 import { createAdmin } from '../../../src/cms/create-admin'
 import { type Cms, startCms } from './helpers'
 
@@ -135,6 +136,29 @@ it('REQ-005: an admin can be removed while another remains', async () => {
   const admin = await cms.as(ADMIN, PASSWORD)
   expect((await admin('DELETE', `/users/${second}`)).status).toBe(200)
   expect(await admins()).toBe(1)
+})
+
+it('REQ-001: signing in at the same moment never undoes a change to the account', async () => {
+  const admin = await cms.as(ADMIN, PASSWORD)
+  for (const wait of [0, 20, 60, 100, 140, 180, 220]) {
+    const id = await add(`second${wait}@example.com`, 'admin')
+    const login = cms.call('POST', '/users/login', { email: `second${wait}@example.com`, password: PASSWORD })
+    await new Promise((done) => setTimeout(done, wait))
+    const change = await admin('PATCH', `/users/${id}`, { role: 'editor', name: 'New Name' })
+    await login
+    if (change.status !== 200) continue // Refused, so there is nothing to undo.
+    const account = await cms.payload.findByID({ collection: 'users', id })
+    expect(account, `after ${wait} ms`).toMatchObject({ role: 'editor', name: 'New Name' })
+  }
+})
+
+it('REQ-001: the sign-in cookie and other sites are locked down', async () => {
+  const { config } = cms.payload
+  expect(config.cors).toEqual(['http://localhost:3000'])
+  expect([...new Set(config.csrf)]).toEqual(['http://localhost:3000'])
+  const live = await cmsConfig({ databaseUrl: 'mongodb://unused', secret: 'x', siteUrl: 'https://example.com' })
+  const { auth } = live.collections.find((c) => c.slug === 'users')!
+  expect(auth.cookies).toMatchObject({ secure: true, sameSite: 'Lax' })
 })
 
 it('REQ-055: create-admin has no built-in email or password', async () => {

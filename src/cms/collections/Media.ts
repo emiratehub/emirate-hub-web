@@ -1,7 +1,7 @@
-import { type Access, APIError, type CollectionConfig } from 'payload'
+import type { Access, CollectionConfig } from 'payload'
 
 import { isAdmin, isStaff } from '../access'
-import { cleanUploadedImage } from '../clean-image'
+import { cleanUploadedImage, hasText } from '../clean-image'
 
 /** The website shows images to everyone, except those in the bin. Only staff can list them. */
 const canRead: Access = (args) => {
@@ -39,15 +39,6 @@ export const media = ({ mediaDir }: { mediaDir: string }): CollectionConfig => (
   },
   hooks: {
     beforeOperation: [cleanUploadedImage],
-    beforeValidate: [
-      ({ data }) => {
-        // Payload checks what's inside the file, but not that its name matches.
-        if (data?.filename && !/\.(png|jpe?g|webp|avif)$/i.test(data.filename)) {
-          throw new APIError('The file name must end in .png, .jpg, .jpeg, .webp or .avif.', 400)
-        }
-        return data
-      },
-    ],
   },
   fields: [
     {
@@ -56,7 +47,7 @@ export const media = ({ mediaDir }: { mediaDir: string }): CollectionConfig => (
       type: 'text',
       required: true,
       validate: (value: unknown) =>
-        (typeof value === 'string' && value.trim() !== '') || 'Describe the picture.',
+        hasText(value) || 'Describe the picture.',
       admin: { description: "Describe the picture for people who can't see it." },
     },
   ],

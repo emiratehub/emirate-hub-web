@@ -37,6 +37,21 @@ const keepAnotherAdmin = async (req: PayloadRequest, id: number | string) => {
   })
 }
 
+type Account = { id: string; updatedAt?: string }
+
+/**
+ * Signing in reads the account, checks the password, then saves the whole account again. A change
+ * in between, such as losing the admin role, would be undone. So the account is read before and
+ * after, outside the sign-in's own transaction, and a sign-in that overlaps a change is refused.
+ */
+const readAccount = ({ payload }: PayloadRequest, { email }: { email?: unknown }) =>
+  typeof email === 'string'
+    ? payload.db.findOne<Account>({
+        collection: 'users',
+        where: { email: { equals: email.trim().toLowerCase() } },
+      })
+    : null
+
 export const users = ({ secureCookies }: { secureCookies: boolean }): CollectionConfig => ({
   slug: 'users',
   labels: { singular: 'Account', plural: 'Accounts' },
@@ -83,6 +98,22 @@ export const users = ({ secureCookies }: { secureCookies: boolean }): Collection
     },
   ],
   hooks: {
+    beforeOperation: [
+      async ({ args, operation, req }) => {
+        if (operation === 'login') req.context.accountAtSignIn = await readAccount(req, args.data)
+        return args
+      },
+    ],
+    beforeLogin: [
+      async ({ req, user }) => {
+        const before = req.context.accountAtSignIn as Account | undefined
+        if (!before) return // A password reset, which doesn't have this problem.
+        const now = await readAccount(req, user)
+        if (now?.updatedAt !== before.updatedAt) {
+          throw new APIError('This account was just changed. Please sign in again.', 409)
+        }
+      },
+    ],
     beforeValidate: [
       ({ data, operation, originalDoc }) => {
         // Changes that don't touch the password arrive without one.
