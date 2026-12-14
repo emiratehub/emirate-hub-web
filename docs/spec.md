@@ -85,6 +85,7 @@ All made by the owner on 14 December 2026. Each becomes its own ADR when the rep
 | 0020 | Launch in three steps; Sanity kept 30 days | Everything in one go |
 | 0021 | The eight smaller decisions in section 10 | |
 | 0022 | The owner or Claude merges, after all checks pass | Only the owner |
+| 0023 | How accounts, images and the action log work | Set out in the ADR |
 
 ### Accepted risks
 | Risk | What reduces it |

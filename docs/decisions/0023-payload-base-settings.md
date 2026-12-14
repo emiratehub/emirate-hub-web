@@ -1,0 +1,45 @@
+---
+status: Accepted
+date: 2026-12-14
+deciders: fasluolassery
+requirements: [REQ-001, REQ-005, REQ-013, REQ-050, REQ-051]
+issue: "#27"
+---
+
+# ADR-0023: Choose how accounts, images and the action log work
+
+## Context and problem
+
+Payload leaves several everyday choices open: how strong passwords must be, how long people stay signed in, and who can see or delete what.
+
+## Options considered and decision
+
+The owner chose the first option in each row when approving the Phase 1 plan.
+
+| # | Question | Chosen | Also considered |
+|---|---|---|---|
+| P1 | Password rule | At least 12 characters, not a common password, and not containing the person's email name or "emirate" | Shorter, with symbols and numbers |
+| P2 | Wrong passwords | 5 wrong tries lock the account for 15 minutes. An admin can unlock it sooner | 10 tries, or a longer lock |
+| P3 | How long a sign-in lasts | Longer than the 8 hours first proposed. The owner sets the exact length in #28 | 8 hours; 2 hours |
+| P4 | First admin account | Made with a command. The "create first user" web page is blocked | Leave the web page open |
+| P5 | Forgotten passwords | An admin sets a new one, until an email service is chosen in Phase 6 | Choose an email service now |
+| P6 | Sign-in records | Person, time and result. No IP addresses. An unknown email is recorded only as "unknown account" | Keep IP addresses |
+| P7 | Who sees the action log | Admins only | Editors see their own entries |
+| P8 | Deleting images | Editors can move images to the bin. Only admins delete them for good | Editors delete for good |
+
+## Technical choices
+
+- Payload 3.96.0, with every Payload package on exactly the same version.
+- `ensureIndexes` is on. Without it, the first save on a new database can fail.
+- Patched versions of four packages that Payload brings in are set under `overrides` in `package.json`. Remove each one when Payload itself uses a fixed version.
+- `mongodb+srv://` database addresses are refused. The MongoDB driver that Payload uses has a published hole for them ([GHSA-qmhq-mh7j-xr7c](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c)), fixed only in a driver version Payload doesn't support yet. Plain `mongodb://` addresses aren't affected.
+
+## Consequences
+
+- Good: a stranger can't claim the first account, and nobody can quietly remove an image for good
+- Cost: people without their password must wait for an admin until Phase 6
+- Follow-up: GitHub keeps showing two MongoDB alerts until Payload updates its driver
+
+## Revisit when
+
+Payload supports MongoDB driver 7.9 or later, or an email service is chosen.

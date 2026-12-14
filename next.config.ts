@@ -1,6 +1,11 @@
+import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  experimental: {
+    globalNotFound: true, // app/global-not-found.tsx
+    agentUpgrade: false, // Stops Next.js adding its own instructions to AGENTS.md.
+  },
   // Sanity's footer still links to these two addresses, which never had a page (#17).
   redirects: async () => [
     {
@@ -28,5 +33,5 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+export default withPayload(nextConfig, { devBundleServerPackages: false });
 
