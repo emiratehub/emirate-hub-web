@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@next/third-parties": "^16.5.1",
-    "@sanity/image-url": "^2.1.1",
+    "@sanity/image-url": "^2.2.0",
     "framer-motion": "^13.1.0",
     "next": "16.5.1",
     "react": "19.3.1",
