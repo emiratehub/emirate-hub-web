@@ -11,6 +11,9 @@ updates:
       prefix: 'chore(deps)'
       prefix-development: 'chore(deps)'
     ignore:
+      # Payload needs GraphQL 16.
+      - dependency-name: 'graphql'
+        update-types: ['version-update:semver-major']
       # Types stay on the Node version in .nvmrc.
       - dependency-name: '@types/node'
         update-types: ['version-update:semver-major']

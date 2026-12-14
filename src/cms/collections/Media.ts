@@ -1,6 +1,7 @@
 import { type Access, APIError, type CollectionConfig } from 'payload'
 
 import { isAdmin, isStaff } from '../access'
+import { cleanUploadedImage } from '../clean-image'
 
 /** The website shows images to everyone, except those in the bin. Only staff can list them. */
 const canRead: Access = (args) => {
@@ -37,6 +38,7 @@ export const media = ({ mediaDir }: { mediaDir: string }): CollectionConfig => (
     adminThumbnail: 'thumbnail',
   },
   hooks: {
+    beforeOperation: [cleanUploadedImage],
     beforeValidate: [
       ({ data }) => {
         // Payload checks what's inside the file, but not that its name matches.
