@@ -76,10 +76,12 @@ const makeNote = async () => {
   await clear()
   return doc.id as string
 }
-const breakTheLog = () => {
+/** Makes saving an entry fail, after letting some through. */
+const breakTheLog = ({ after = 0 } = {}) => {
   const create = cms.payload.db.create
+  let saved = 0
   vi.spyOn(cms.payload.db, 'create').mockImplementation((args) =>
-    args.collection === 'action-log' ? Promise.reject(new Error('disk full')) : create.call(cms.payload.db, args),
+    args.collection === 'action-log' && saved++ >= after ? Promise.reject(new Error('disk full')) : create.call(cms.payload.db, args),
   )
 }
 
@@ -232,6 +234,71 @@ it('REQ-050: if the entry cannot be saved, the change is undone', async () => {
   vi.restoreAllMocks()
   expect(await note()).toEqual(before)
   expect((await cms.payload.count({ collection: 'notes' as never })).totalDocs).toBe(1)
+})
+
+it.each([0, 1, 3])('REQ-050: a bulk change is all undone if an entry fails after %i worked', async (after) => {
+  for (let i = 0; i < 5; i++) await makeNote()
+  const notes = { collection: 'notes' as never, pagination: false, sort: 'id' } as const
+  const before = (await cms.payload.find(notes)).docs
+  breakTheLog({ after })
+  expect((await ed('PATCH', '/notes?where[title][equals]=Visas', { title: 'Changed' })).status).toBe(500)
+  vi.restoreAllMocks()
+  breakTheLog({ after })
+  expect((await boss('DELETE', '/notes?where[title][equals]=Visas')).status).toBe(500)
+  vi.restoreAllMocks()
+  expect((await cms.payload.find(notes)).docs).toEqual(before)
+  expect(await entries()).toEqual([])
+})
+
+it('REQ-050: a password reset is undone if it cannot be recorded', async () => {
+  const data = { email: 'ed@example.com' }
+  const token = await cms.payload.forgotPassword({ collection: 'users', data, disableEmail: true })
+  breakTheLog()
+  const reset = { token, password: 'five dhows at midday' }
+  expect((await cms.call('POST', '/users/reset-password', reset)).status).toBe(500)
+  vi.restoreAllMocks()
+  await expect(cms.as('ed@example.com', 'five dhows at midday')).rejects.toThrow()
+  await cms.as('ed@example.com', PASSWORD)
+})
+
+it('REQ-050: invented field names are not recorded', async () => {
+  const id = await makeNote()
+  await ed('PATCH', `/notes/${id}`, { body: 'Two', 'Approved by Boss': 'yes', ['x'.repeat(50_000)]: 1 })
+  expect((await entries()).map((e) => e.fields)).toEqual([['Main text']])
+})
+
+it('REQ-050: restoring and rewriting in one request records both', async () => {
+  const id = await makeNote()
+  await ed('PATCH', `/notes/${id}`, { deletedAt: new Date().toISOString() })
+  await clear()
+  await ed('PATCH', `/notes/${id}?trash=true`, { deletedAt: null, body: 'Two', _status: 'published' })
+  expect(await entries()).toMatchObject([
+    { action: 'restored' },
+    { action: 'published', fields: ['Main text'] },
+  ])
+})
+
+it('REQ-050: image changes are recorded clearly', async () => {
+  const picture = async (background: string) => {
+    const create = { width: 9, height: 9, channels: 3, background } as const
+    const body = new FormData()
+    const data = Buffer.from(await sharp({ create }).png().toBuffer())
+    body.set('file', new File([data], 'a.png', { type: 'image/png' }))
+    body.set('_payload', JSON.stringify({ alt: 'Colour' }))
+    return body
+  }
+  const { id } = (await ed('POST', '/media', await picture('teal'))).body.doc
+  await ed('PATCH', `/media/${id}`, { alt: 'Teal' })
+  await ed('PATCH', `/media/${id}`, await picture('red'))
+  const all = await entries()
+  expect(all.map((e) => e.action)).toEqual(['created', 'changed', 'changed'])
+  expect(all[1].fields).toEqual(['Alt text'])
+  expect(all[2].fields).toContain('Picture')
+})
+
+it('REQ-050: changing when an account was created is recorded', async () => {
+  await boss('PATCH', `/users/${edId}`, { createdAt: '2020-01-01T00:00:00.000Z' })
+  expect(await entries()).toMatchObject([{ action: 'changed', fields: ['createdAt'] }])
 })
 
 it('REQ-050: if the log is broken, a wrong password still gets the usual answer', async () => {

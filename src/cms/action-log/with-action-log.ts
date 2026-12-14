@@ -11,7 +11,6 @@ import {
   type CollectionBeforeOperationHook,
   type CollectionConfig,
   type Config,
-  type Field,
   type GlobalAfterChangeHook,
   type GlobalBeforeChangeHook,
   type GlobalConfig,
@@ -28,7 +27,7 @@ type Doc = Record<string, unknown>
 
 /** Recorded as their own action, or of no interest to a reader. */
 const NOT_LISTED = new Set([
-  ...['id', 'createdAt', 'updatedAt', 'deletedAt', '_status', 'password'],
+  ...['id', 'updatedAt', 'deletedAt', '_status', 'password', 'url', 'thumbnailURL'],
   ...['sessions', 'loginAttempts', 'lockUntil', 'collection', '_strategy', 'globalType'],
   ...['resetPasswordToken', 'resetPasswordExpiration', 'resetPasswordRequestedAt'],
 ])
@@ -48,17 +47,20 @@ const itemOf = (collection: SanitizedCollectionConfig, item: object) => {
 const comparable = (value: unknown) =>
   JSON.stringify(value ?? null, (_, v) => (v?.id && v.createdAt ? v.id : v))
 
+/** Payload adds each size's address when it reads an image, so it isn't a change. */
+const withoutAddresses = (sizes: unknown) =>
+  Object.values((sizes ?? {}) as Record<string, Doc>).map((size) => ({ ...size, url: undefined }))
+
 const changedFields = (
   { flattenedFields }: Pick<SanitizedCollectionConfig | SanitizedGlobalConfig, 'flattenedFields'>,
   before: Doc,
   after: Doc,
 ) =>
-  Object.keys(after)
-    .filter((name) => !NOT_LISTED.has(name) && comparable(before[name]) !== comparable(after[name]))
-    .map((name) => {
-      const field = flattenedFields.find((f) => 'name' in f && f.name === name) as Field | undefined
-      return field && 'label' in field && typeof field.label === 'string' ? field.label : name
-    })
+  // Only real fields, so nobody can write their own text into the log by inventing one.
+  flattenedFields
+    .filter(({ name }) => name in after && !NOT_LISTED.has(name))
+    .filter(({ name }) => comparable(before[name]) !== comparable(after[name]))
+    .map((field) => ('label' in field && typeof field.label === 'string' ? field.label : field.name))
 
 /** What visitors see now, which can differ from the newest draft. */
 const isPublic = async (req: PayloadRequest, collection: SanitizedCollectionConfig, id: string) => {
@@ -95,9 +97,16 @@ const noteBeforeChange: CollectionBeforeChangeHook = async (args) => {
   const after = { ...originalDoc, ...data, id }
   const moved = Boolean(after.deletedAt) !== Boolean(originalDoc.deletedAt)
   const newRole = Boolean(collection.auth) && after.role !== originalDoc.role
+  const before = { ...originalDoc }
+  if (newRole) before.role = after.role // Recorded as its own action.
+  if (collection.upload) {
+    before.sizes = withoutAddresses(before.sizes)
+    after.sizes = withoutAddresses(after.sizes)
+  }
+  const newPicture = collection.upload && req.file ? ['Picture'] : []
   notes(req).set(`${collection.slug}:${id}`, {
     item: itemOf(collection, after),
-    fields: changedFields(collection, newRole ? { ...originalDoc, role: after.role } : originalDoc, after),
+    fields: [...newPicture, ...changedFields(collection, before, after)],
     wasPublic: await isPublic(req, collection, id),
     savesAs: after._status,
     moved: moved ? (after.deletedAt ? 'binned' : 'restored') : undefined,
@@ -123,9 +132,10 @@ const recordChange: CollectionAfterChangeHook = async ({ collection, data, doc, 
   const save = (action: Action, changed?: string[]) =>
     record(req, { action, area, ...item, fields: changed })
 
-  if (moved) {
-    await save(moved)
-  } else if (collection.versions?.drafts) {
+  if (moved) await save(moved)
+  if (collection.versions?.drafts) {
+    const onlyMoved = moved && !fields.length && wasPublic === nowPublic
+    if (onlyMoved) return doc
     if (nowPublic && savesAs === 'published') await save('published', fields)
     else if (wasPublic && !nowPublic) await save('unpublished', fields)
     else await save('draft saved', fields)

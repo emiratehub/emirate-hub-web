@@ -29,11 +29,19 @@ const twelveMonthsFromNow = () => {
  */
 export const record = async (req: PayloadRequest, entry: Entry, person?: Person) => {
   const who = person ?? req.user
+  const now = new Date().toISOString()
   try {
-    await req.payload.create({
+    // Straight to the database. If `payload.create` fails, it cancels the whole request's
+    // transaction, and the rest of a bulk change is then saved without one.
+    await req.payload.db.create({
       collection: 'action-log',
-      data: { ...entry, person: who ? nameOf(who) : 'System', expiresAt: twelveMonthsFromNow() },
-      depth: 0,
+      data: {
+        ...entry,
+        person: who ? nameOf(who) : 'System',
+        expiresAt: twelveMonthsFromNow(),
+        createdAt: now,
+        updatedAt: now,
+      },
       req,
     })
   } catch (error) {

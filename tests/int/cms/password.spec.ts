@@ -15,6 +15,13 @@ describe('the password rule', () => {
     ['Password-Password!', /common/],
     ['Admin@123456', /common/],
     ['123456789012', /common/],
+    ['P@ssw0rd1234', /common/],
+    ['Passw0rd2024!', /common/],
+    ['1q2w3e4r5t6y', /common/],
+    ['1qaz2wsx3edc', /common/],
+    ['Michael12345', /common/],
+    ['liverpool123', /common/],
+    ['michaelmichael', /common/],
     ['aaaaaaaaaaaa', /common/],
     ['my-emirate-login', /emirate/i],
     ['EmirateHub2026', /emirate/i],
@@ -23,7 +30,7 @@ describe('the password rule', () => {
   ])('REQ-051: refuses "%s"', (password, message) => {
     expect(checkPassword(password, EDITOR)).toMatch(message)
   })
-  it.each([GOOD, 'q8#K!2$9@4&7zP', 'ثلاثة جمال عند الغروب'])('REQ-051: accepts "%s"', (password) => {
+  it.each([GOOD, 'q8#K!2$9@4&7zP', 'ثلاثة جمال عند الغروب', 'michael rides camels', 'x7Kp-29Qm-4Trz'])('REQ-051: accepts "%s"', (password) => {
     expect(checkPassword(password, EDITOR)).toBe(true)
   })
   it('REQ-051: a very short email name does not block ordinary words', () => {

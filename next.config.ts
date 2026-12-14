@@ -39,5 +39,13 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default withPayload(nextConfig, { devBundleServerPackages: false });
+const withCms = withPayload(nextConfig, { devBundleServerPackages: false });
+
+export default {
+  ...withCms,
+  // Payload adds its headers to every page, and one can make Chrome ask for a page twice.
+  // Only its own admin pages need them.
+  headers: async () =>
+    ((await withCms.headers?.()) ?? []).map((rule) => ({ ...rule, source: "/admin/:path*" })),
+} satisfies NextConfig;
 

@@ -8,7 +8,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 
 | REQ | ADR | Issue | PR | Release | Test | State |
 |---|---|---|---|---|---|---|
-| REQ-001 | 0013, 0023 | #28 | #36 | – | `cms/accounts.spec.ts` › REQ-001 | Accepted |
+| REQ-001 | 0013, 0023 | #28, #42 | #36, #43 | – | `cms/accounts.spec.ts` › REQ-001 | Accepted |
 | REQ-002 | 0013 | – | – | – | – | Accepted |
 | REQ-003 | 0013 | – | – | – | – | Accepted |
 | REQ-004 | 0013 | – | – | – | – | Accepted |
@@ -20,7 +20,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-010 | 0002 | – | – | – | – | Accepted |
 | REQ-011 | 0002, 0019 | – | – | – | – | Accepted |
 | REQ-012 | 0011 | – | – | – | – | Accepted |
-| REQ-013 | 0015 | #30, #39 | #38, #40 | – | `cms/media.spec.ts` › REQ-013 | Accepted |
+| REQ-013 | 0015 | #30, #39, #42 | #38, #40, #43 | – | `cms/media.spec.ts` › REQ-013 | Accepted |
 | REQ-014 | 0005 | – | – | – | – | Accepted |
 | REQ-015 | 0005 | – | – | – | – | Accepted |
 | REQ-020 | 0005 | – | – | – | – | Accepted |
@@ -36,8 +36,8 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-042 | 0013, 0019 | – | – | – | – | Accepted |
 | REQ-043 | 0018 | – | – | – | – | Accepted |
 | REQ-044 | 0005 | – | – | – | – | Accepted |
-| REQ-050 | 0018, 0021, 0023 | #31 | #41 | – | `cms/action-log.spec.ts` › REQ-050 | Accepted |
-| REQ-051 | 0018, 0023 | #29 | #37 | – | `cms/password.spec.ts` › REQ-051, `redirects.spec.ts` › REQ-051 | Accepted |
+| REQ-050 | 0018, 0021, 0023 | #31, #42 | #41, #43 | – | `cms/action-log.spec.ts` › REQ-050 | Accepted |
+| REQ-051 | 0018, 0023 | #29, #42 | #37, #43 | – | `cms/password.spec.ts` › REQ-051, `redirects.spec.ts` › REQ-051 | Accepted |
 | REQ-052 | 0018 | – | – | – | – | Accepted |
 | REQ-053 | 0018, 0021 | – | – | – | – | Accepted |
 | REQ-054 | 0018, 0021 | – | – | – | – | Accepted |

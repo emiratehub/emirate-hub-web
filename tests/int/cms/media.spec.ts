@@ -102,9 +102,42 @@ it('refuses a damaged picture with a clear message', async () => {
   expect(res.body.errors[0].message).toMatch(/couldn't be read/)
 })
 
-it('refuses a real picture named like a web page', async () => {
-  const body = form(picture, 'page.html', 'image/png', 'Alt text')
-  expect((await editor('POST', '/media', body)).status).toBe(400)
+it.each([
+  ['page.html', 'page.png'],
+  ['photo.jfif', 'photo.png'], // A name some Windows downloads get.
+  ['no-ending', 'no-ending.png'],
+])('names a picture called %s after what it is', async (name, expected) => {
+  const { body } = await editor('POST', '/media', form(picture, name, 'image/png', 'Alt text'))
+  expect(body.doc.filename).toBe(expected)
+  // It can't be renamed afterwards either.
+  const renamed = await editor('PATCH', `/media/${body.doc.id}`, { filename: 'page.html' })
+  expect(renamed.body.doc.filename).toBe(expected)
+})
+
+it('REQ-013: a refused replacement leaves the old picture alone', async () => {
+  const { id, filename } = await upload()
+  const bad = [
+    form(picture, 'new.png', 'image/png', ' '),
+    form('<html></html>', 'new.png', 'image/png', 'Alt text'),
+  ]
+  for (const body of bad) expect((await editor('PATCH', `/media/${id}`, body)).status).toBe(400)
+  expect((await view(filename)).status).toBe(200)
+})
+
+it('refuses a small file with huge dimensions, quickly', async () => {
+  const create = { width: 12_000, height: 12_000, channels: 3, background: 'teal' } as const
+  const huge = Buffer.from(await sharp({ create }).png().toBuffer())
+  const started = Date.now()
+  const res = await editor('POST', '/media', form(huge, 'huge.png', 'image/png', 'Alt text'))
+  expect(res.status).toBe(400)
+  expect(res.body.errors[0].message).toMatch(/50 megapixels/)
+  expect(Date.now() - started).toBeLessThan(1000)
+})
+
+it("does no work on a stranger's file", async () => {
+  // A file that can't be read would give 400 if it were opened.
+  const res = await cms.call('POST', '/media', form('not a picture', 'a.png', 'image/png', 'Alt'))
+  expect(res.status).toBe(403)
 })
 
 it('refuses a file over 10 MB', async () => {
@@ -133,12 +166,13 @@ it('a stranger can view an image, but not list, add or change images', async () 
 })
 
 it('an editor can bin and restore an image, but not delete it for good', async () => {
-  const { id, filename } = await upload()
+  const { id, filename, sizes } = await upload()
   expect((await editor('DELETE', `/media/${id}`)).status).toBe(403)
 
   const binned = await editor('PATCH', `/media/${id}`, { deletedAt: new Date().toISOString() })
   expect(binned.status).toBe(200)
   expect((await view(filename)).status).toBe(403)
+  expect((await view(sizes.thumbnail.filename)).status).toBe(403)
   expect((await editor('DELETE', `/media/${id}?trash=true`)).status).toBe(403)
 
   expect((await editor('PATCH', `/media/${id}?trash=true`, { deletedAt: null })).status).toBe(200)
