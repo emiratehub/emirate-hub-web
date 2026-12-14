@@ -198,6 +198,7 @@ export interface ActionLog {
     | 'draft saved'
     | 'published'
     | 'unpublished'
+    | 'version restored'
     | 'binned'
     | 'restored'
     | 'deleted'

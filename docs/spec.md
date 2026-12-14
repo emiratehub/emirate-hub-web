@@ -86,6 +86,7 @@ All made by the owner on 14 December 2026. Each becomes its own ADR when the rep
 | 0021 | The eight smaller decisions in section 10 | |
 | 0022 | The owner or Claude merges, after all checks pass | Only the owner |
 | 0023 | How accounts, images and the action log work | Set out in the ADR |
+| 0024 | How content is stored, published and protected | Set out in the ADR |
 
 ### Accepted risks
 | Risk | What reduces it |
@@ -126,8 +127,9 @@ All made by the owner on 14 December 2026. Each becomes its own ADR when the rep
 ### Lists
 | Name | Holds | Notes |
 |---|---|---|
-| Services | The 7 main and 6 additional services, marked by type | The single source for service pages, home page cards, the contact form and the CRM. Only admins delete one or change its web name |
-| Posts | Blog posts | Starts empty. Categories carry over |
+| Services | The 7 main and 6 additional services, and offers such as `uae-business-license`, marked by type. An offer has no page of its own | The single source for service pages, home page cards, the contact form and the CRM. Only admins delete one or change its web name |
+| Posts | Blog posts | Starts empty |
+| Categories | The blog's categories | Today's carry over |
 | Testimonials | Name, role, company, quote, rating | Includes today's position values, because the design places them on the page |
 | Lead statuses | Title, web name, order, colour, outcome, default | Admins only. Exactly one default. Can't be deleted while the CRM depends on it |
 | Legal pages | Privacy Policy, Terms | Simple text pages |
@@ -143,7 +145,7 @@ Lead status colours stay on each status, because the CRM board uses them. They a
 | Home page | Hero, pricing, services, contact, testimonials, blog and FAQ sections |
 | About page | Hero, vision and mission, office location |
 | Services page | Hero, additional services heading, FAQ, bottom banner |
-| Blog page | Hero, categories |
+| Blog page | Hero, highlighted post |
 | Header and footer | Logo, links, contact details |
 | Company details | Address, phone, email, working hours, social links. Used wherever these appear |
 | Brand | The colour palette (admins only) |
