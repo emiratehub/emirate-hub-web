@@ -6,6 +6,7 @@ import { buildConfig, type Config } from 'payload'
 import sharp from 'sharp'
 
 import { withActionLog } from './action-log/with-action-log'
+import { allowOneDefault, leadStatuses } from './collections/LeadStatuses'
 import { media } from './collections/Media'
 import { services } from './collections/Services'
 import { users } from './collections/Users'
@@ -35,8 +36,12 @@ export const cmsConfig = (
     collections: [
       services,
       media({ mediaDir }),
+      leadStatuses,
       users({ secureCookies: siteUrl.startsWith('https://') }),
     ],
+    onInit: async (payload) => {
+      await allowOneDefault(payload)
+    },
     i18n: {
       translations: {
         en: {

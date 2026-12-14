@@ -11,7 +11,7 @@ import {
 import { isStaff } from './access'
 
 /** ADR-0024 Q6 */
-const VERSIONS_KEPT = 50
+export const VERSIONS_KEPT = 50
 
 const refuse = (message: string, status: number) => new APIError(message, status, null, true)
 
