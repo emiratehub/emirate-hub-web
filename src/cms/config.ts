@@ -5,12 +5,16 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
+import { media } from './collections/Media'
 import { users } from './collections/Users'
 import type { CmsEnv } from './env'
 
 const root = process.cwd()
 
-export const cmsConfig = ({ databaseUrl, secret, siteUrl }: CmsEnv) =>
+export const cmsConfig = (
+  { databaseUrl, secret, siteUrl }: CmsEnv,
+  { mediaDir = path.resolve(root, 'media') } = {},
+) =>
   buildConfig({
     serverURL: siteUrl,
     cors: [siteUrl],
@@ -23,7 +27,7 @@ export const cmsConfig = ({ databaseUrl, secret, siteUrl }: CmsEnv) =>
     upload: { limits: { fileSize: 10 * 1024 * 1024 } },
     graphQL: { disable: true },
     telemetry: false,
-    collections: [users({ secureCookies: siteUrl.startsWith('https://') })],
+    collections: [users({ secureCookies: siteUrl.startsWith('https://') }), media({ mediaDir })],
     i18n: {
       translations: {
         en: {

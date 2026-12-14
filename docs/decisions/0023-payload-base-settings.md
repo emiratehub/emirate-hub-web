@@ -32,6 +32,7 @@ The owner chose the first option in each row when approving the Phase 1 plan.
 - Payload 3.96.0, with every Payload package on exactly the same version.
 - `ensureIndexes` is on. Without it, the first save on a new database can fail.
 - Patched versions of four packages that Payload brings in are set under `overrides` in `package.json`. Remove each one when Payload itself uses a fixed version.
+- Images can be PNG, JPEG, WebP or AVIF, up to 10 MB. Visitors can view an image but can't list them all, and an image in the bin stops showing on the website.
 - `mongodb+srv://` database addresses are refused. The MongoDB driver that Payload uses has a published hole for them ([GHSA-qmhq-mh7j-xr7c](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c)), fixed only in a driver version Payload doesn't support yet. Plain `mongodb://` addresses aren't affected.
 
 ## Consequences

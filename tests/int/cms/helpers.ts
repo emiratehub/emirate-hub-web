@@ -1,4 +1,7 @@
 import { randomUUID } from 'node:crypto'
+import { mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 
 import { getPayload, handleEndpoints } from 'payload'
 
@@ -7,11 +10,12 @@ import { cmsConfig } from '../../../src/cms/config'
 const SITE = 'http://localhost:3000'
 const SERVER = process.env.TEST_DATABASE_SERVER ?? 'mongodb://127.0.0.1:27018'
 
-/** Starts Payload on its own new database. `stop` deletes that database. */
+/** Starts Payload on its own new database and image folder. `stop` deletes both. */
 export const startCms = async () => {
   const name = `test-${randomUUID()}`
   const databaseUrl = `${SERVER}/${name}?replicaSet=rs0&directConnection=true`
-  const config = cmsConfig({ databaseUrl, secret: randomUUID(), siteUrl: SITE })
+  const mediaDir = await mkdtemp(path.join(tmpdir(), 'cms-media-'))
+  const config = cmsConfig({ databaseUrl, secret: randomUUID(), siteUrl: SITE }, { mediaDir })
   const payload = await getPayload({ config, key: name })
 
   /** Calls Payload's API the way a browser would, so access rules apply. */
@@ -19,9 +23,12 @@ export const startCms = async () => {
     handleEndpoints({ config, request: new Request(SITE + path, init) })
 
   const call = async (method: string, path: string, body?: unknown, token?: string) => {
-    const headers: Record<string, string> = { 'content-type': 'application/json' }
+    const headers: Record<string, string> = {}
     if (token) headers.authorization = `JWT ${token}`
-    const res = await request(`/api${path}`, { method, headers, body: body ? JSON.stringify(body) : undefined })
+    // A form carries a file. The browser adds its content type by itself.
+    if (!(body instanceof FormData)) headers['content-type'] = 'application/json'
+    const sent = body instanceof FormData ? body : body ? JSON.stringify(body) : undefined
+    const res = await request(`/api${path}`, { method, headers, body: sent })
     return { status: res.status, body: await res.json() }
   }
 
@@ -39,6 +46,7 @@ export const startCms = async () => {
     stop: async () => {
       await payload.db.connection.dropDatabase()
       await payload.destroy()
+      await rm(mediaDir, { recursive: true, force: true })
     },
   }
 }
