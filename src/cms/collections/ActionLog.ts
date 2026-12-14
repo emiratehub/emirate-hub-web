@@ -8,6 +8,7 @@ export const ACTIONS = [
   'draft saved',
   'published',
   'unpublished',
+  'version restored',
   'binned',
   'restored',
   'deleted',

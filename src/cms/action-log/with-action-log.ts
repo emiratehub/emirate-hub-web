@@ -62,6 +62,10 @@ const changedFields = (
     .filter(({ name }) => comparable(before[name]) !== comparable(after[name]))
     .map((field) => ('label' in field && typeof field.label === 'string' ? field.label : field.name))
 
+/** Set by Payload, or by our own endpoint in `publishing.ts`. */
+const restoresVersion = ({ context }: PayloadRequest) =>
+  Boolean(context.restoresVersion || context.isRestoringVersion)
+
 /** What visitors see now, which can differ from the newest draft. */
 const isPublic = async (req: PayloadRequest, collection: SanitizedCollectionConfig, id: string) => {
   if (!collection.versions?.drafts) return false
@@ -132,6 +136,10 @@ const recordChange: CollectionAfterChangeHook = async ({ collection, data, doc, 
   const save = (action: Action, changed?: string[]) =>
     record(req, { action, area, ...item, fields: changed })
 
+  if (restoresVersion(req)) {
+    await save('version restored', fields)
+    return doc
+  }
   if (moved) await save(moved)
   if (collection.versions?.drafts) {
     const onlyMoved = moved && !fields.length && wasPublic === nowPublic
@@ -168,12 +176,22 @@ const undoIfNotRecorded: CollectionAfterOperationHook = ({ req, result }) => {
 
 const noteBeforeGlobalChange: GlobalBeforeChangeHook = ({ data, global, originalDoc, req }) => {
   req.context.actionLogGlobalFields = changedFields(global, originalDoc ?? {}, data)
+  req.context.actionLogGlobalStatus = data._status ?? originalDoc?._status
   return data
 }
 
-const recordGlobalChange: GlobalAfterChangeHook = async ({ doc, global, req }) => {
-  const fields = req.context.actionLogGlobalFields as string[]
-  await record(req, { action: 'changed', area: labelOf(global), fields })
+const recordGlobalChange: GlobalAfterChangeHook = async ({ data, doc, global, previousDoc, req }) => {
+  const restored = restoresVersion(req)
+  // Payload skips `beforeChange` when it restores a settings page itself.
+  const fields =
+    (req.context.actionLogGlobalFields as string[] | undefined) ??
+    changedFields(global, previousDoc ?? {}, data ?? doc)
+  let action: Action = restored ? 'version restored' : 'changed'
+  if (!restored && global.versions?.drafts) {
+    // Pages can't be unpublished, so a save is either a draft or goes public.
+    action = req.context.actionLogGlobalStatus === 'published' ? 'published' : 'draft saved'
+  }
+  await record(req, { action, area: labelOf(global), fields })
   return doc
 }
 

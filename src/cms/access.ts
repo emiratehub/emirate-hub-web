@@ -15,4 +15,13 @@ export const isAdminOrSelf: Access = ({ req }) => {
   return req.user ? { id: { equals: req.user.id } } : false
 }
 
+/** REQ-006: staff see everything. Everyone else sees only what is published. */
+export const publicOrStaff: Access = (args) => isStaff(args) || { _status: { equals: 'published' } }
+
+/** Moving something to the bin and deleting it for good can have different rules. */
+export const binOrDelete =
+  ({ bin, forGood }: { bin: Access; forGood: Access }): Access =>
+  (args) =>
+    args.data?.deletedAt ? bin(args) : forGood(args)
+
 export const isAdminField: FieldAccess = ({ req }) => roleOf(req) === 'admin'
