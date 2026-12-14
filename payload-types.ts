@@ -888,6 +888,9 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
 export interface Home {
   id: string;
   hero?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     before?: string | null;
     highlight?: string | null;
@@ -905,6 +908,9 @@ export interface Home {
     service?: (string | null) | Service;
   };
   pricing?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     badge?: string | null;
     title?: string | null;
@@ -950,6 +956,9 @@ export interface Home {
     buttonText?: string | null;
   };
   services?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     badge?: string | null;
     before?: string | null;
@@ -964,6 +973,9 @@ export interface Home {
     buttonText?: string | null;
   };
   contact?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     badge?: string | null;
     title?: string | null;
@@ -978,12 +990,18 @@ export interface Home {
     responseText?: string | null;
   };
   testimonials?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     title?: string | null;
     text?: string | null;
     buttonText?: string | null;
   };
   blog?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     title?: string | null;
     subtitle?: string | null;
@@ -994,6 +1012,9 @@ export interface Home {
     buttonText?: string | null;
   };
   faq?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     title?: string | null;
     subtitle?: string | null;
@@ -1028,6 +1049,9 @@ export interface Home {
 export interface About {
   id: string;
   hero?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     title?: string | null;
     highlight?: string | null;
@@ -1040,6 +1064,9 @@ export interface About {
     bottomRight?: (string | null) | Media;
   };
   vision?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     title?: string | null;
     subtitle?: string | null;
@@ -1053,6 +1080,9 @@ export interface About {
     fourth?: (string | null) | Media;
   };
   location?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     /**
      * The address, opening hours and map come from Company details.
@@ -1092,6 +1122,9 @@ export interface About {
 export interface ServicesPage {
   id: string;
   hero?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     title?: string | null;
     highlight?: string | null;
@@ -1107,6 +1140,9 @@ export interface ServicesPage {
     additionalButtonText: string;
   };
   additional?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     badge?: string | null;
     title?: string | null;
@@ -1114,6 +1150,9 @@ export interface ServicesPage {
     text?: string | null;
   };
   faq?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     badge?: string | null;
     title?: string | null;
@@ -1134,6 +1173,9 @@ export interface ServicesPage {
     helpWhatsappText?: string | null;
   };
   banner?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     badge?: string | null;
     title?: string | null;
@@ -1164,6 +1206,9 @@ export interface ServicesPage {
 export interface BlogPage {
   id: string;
   hero?: {
+    /**
+     * Switched off, it keeps its text. Don't use it for anything private.
+     */
     shown?: boolean | null;
     badge?: string | null;
     title?: string | null;

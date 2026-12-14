@@ -19,7 +19,12 @@ export const database = (url: string): Adapter => {
         const id = await begin.call(db, options)
         if (id) {
           const session = db.sessions[id]
-          await db.connection.collection('payload-migrations').findOne({}, { session })
+          try {
+            await db.connection.collection('payload-migrations').findOne({}, { session })
+          } catch (error) {
+            await db.rollbackTransaction(id)
+            throw error
+          }
         }
         return id
       }

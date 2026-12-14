@@ -42,6 +42,9 @@ Publishing at a set time isn't included, because it needs a background job on th
 - A published page can't be unpublished, because the website would have nothing to show. Its sections can be switched off.
 - Restoring uses our own address instead of Payload's. Payload's "restore as draft" replaces what visitors see on a settings page, and skips the checks.
 - Payload lets anyone read binned items by asking for them, so every list hides its bin from visitors.
+- Something restored from the bin comes back as a draft, unless it's published in the same step and passes every check.
+- The text of a post or legal page can be published only if its pictures aren't in the bin and the pages it links to are published.
+- MongoDB can refuse commands that arrive before a transaction's first one, so each transaction starts with one small read (`database.ts`).
 - Web names are 60 characters at most: lowercase letters, numbers and single hyphens.
 
 ## Consequences

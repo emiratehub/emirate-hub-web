@@ -3,6 +3,7 @@ import type { CollectionBeforeValidateHook, FieldAccess, TextField } from 'paylo
 import { isAdminField } from '../access'
 
 const LONGEST = 60
+const ROOM_FOR_COPY = '-copy-99'.length
 
 const toWebName = (text: string) =>
   text
@@ -36,18 +37,29 @@ export const webName = ({
   type: 'text',
   required: true,
   unique: true,
-  access: { update: CHANGED_BY[changedBy].access },
+  // A draft can be saved without one, so whoever finishes it can still give it one.
+  access: { update: (args) => !args.doc?.webName || CHANGED_BY[changedBy].access(args) },
   admin: {
     position: 'sidebar',
     description: `${CHANGED_BY[changedBy].help} Use lowercase letters, numbers and hyphens, or leave it empty to make it from the title.`,
   },
   hooks: {
-    beforeDuplicate: [({ value }) => value && `${value.slice(0, LONGEST - 5)}-copy`],
+    beforeDuplicate: [
+      async ({ collection, req, value }) => {
+        if (!value || !collection) return undefined
+        const start = `${value.slice(0, LONGEST - ROOM_FOR_COPY).replace(/-$/, '')}-copy`
+        const isTaken = (name: string) =>
+          req.payload.db.findOne({ collection: collection.slug, where: { webName: { equals: name } }, req })
+        let name = start
+        for (let n = 2; await isTaken(name); n++) name = `${start}-${n}`
+        return name
+      },
+    ],
     beforeValidate: [
       ({ data, value }) => {
         if (typeof value === 'string' && value.trim()) return value.trim()
         const source: unknown = data?.[from]
-        return typeof source === 'string' && source.trim() ? toWebName(source) : value
+        return typeof source === 'string' && source.trim() ? toWebName(source) || undefined : value || undefined
       },
     ],
   },

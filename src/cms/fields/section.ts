@@ -11,7 +11,7 @@ export const section = (name: string, label: string, fields: Field[]): GroupFiel
   label,
   type: 'group',
   fields: [
-    { name: 'shown', label: 'Show this section', type: 'checkbox', defaultValue: true },
+    { name: 'shown', label: 'Show this section', type: 'checkbox', defaultValue: true, admin: { description: 'Switched off, it keeps its text. Don\'t use it for anything private.' } },
     ...fields.map(
       (field) =>
         ({
