@@ -24,7 +24,6 @@ export const services: CollectionConfig = withDrafts(
       description: 'The CRM only accepts enquiries for published services and offers in this list.',
     },
     defaultSort: 'position',
-    trash: true,
     // REQ-004: only admins bin or delete a service.
     access: { create: isStaff, read: publicOrStaff, update: isStaff, delete: isAdmin },
     hooks: { beforeValidate: [keepWhenRestoring('webName', 'type')] },

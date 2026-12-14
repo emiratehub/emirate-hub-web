@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
-import { isAdmin, isStaff, publicOrStaff } from '../../../src/cms/access'
+import { isAdmin, isStaff, publicOrStaff, publicPageOrStaff } from '../../../src/cms/access'
 import { pageWithDrafts, withDrafts } from '../../../src/cms/publishing'
 import { type Cms, startCms } from './helpers'
 
@@ -19,14 +19,14 @@ beforeAll(async () => {
     ...config,
     collections: [
       ...(config.collections ?? []),
-      withDrafts({ slug: 'tips', admin: { useAsTitle: 'title' }, trash: true, access, fields: [title] }),
+      withDrafts({ slug: 'tips', admin: { useAsTitle: 'title' }, access, fields: [title] }),
       withDrafts({ slug: 'deals', access, fields: [title] }, { onlyAdminsUnpublish: true }),
     ],
     globals: [
       pageWithDrafts({
         slug: 'welcome',
         label: 'Welcome page',
-        access: { read: publicOrStaff, update: isStaff },
+        access: { read: publicPageOrStaff, update: isStaff },
         fields: [title, { name: 'text', type: 'text' }],
       }),
     ],
@@ -54,7 +54,7 @@ const logged = async () => {
 
 beforeEach(async () => {
   for (const collection of ['tips', 'deals'] as never[]) {
-    await cms.payload.delete({ collection, where: { id: { exists: true } } })
+    await cms.payload.delete({ collection, where: { id: { exists: true } }, trash: true })
   }
   id = await add('tips', published('First'))
   await ed('PATCH', `/tips/${id}`, published('Second'))
