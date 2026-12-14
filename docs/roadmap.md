@@ -1,0 +1,34 @@
+# Emirate Hub Payload migration: roadmap
+
+**Spec:** [`docs/spec.md`](spec.md)
+
+Each phase is a GitHub milestone with its own detailed plan. A phase's plan is written when the phase before it is nearly done, so it rests on what was actually built. The owner approves each plan before work starts.
+
+| Phase | Requirements finished here | Can start when |
+|---|---|---|
+| 0A. Foundations: website repo | none (REQ-055 starts here) | Now |
+| 0B. Foundations: CRM repos | REQ-055 | N1 (dashboard access), N2 (backend check), N3 (how the server updates) |
+| 1. Payload base | REQ-001, 005, 013, 050, 051 | 0A is done |
+| 2. Content model | REQ-002, 003, 004, 006, 008, 009, 011, 042 | Phase 1 is done |
+| 3. Content import | REQ-020, 021, 022, 024 | Phase 2 is done |
+| 4. Website | REQ-007, 010, 012, 014, 015, 023, 030, 031, 032, 053, 064 | Phase 3 is done |
+| 5. CRM connection | REQ-040, 041, 043, 044, 052, 054 | Phase 2 and 0B are done. Can run beside phases 3 and 4 |
+| 6. Ready to launch | REQ-056, 060, 061, 062, 063, 065 | Phases 4 and 5 are done; N3 and N5 are answered |
+| 7. Launch | none (runs the three launch steps) | Phase 6 is done; N4 and N6 are answered; the owner says go |
+| 8. Close down | none | 30 days after the last launch step |
+
+All 41 requirements appear once. Work on one may begin earlier than the phase that finishes it.
+
+## Detailed plans
+
+| Phase | Plan | State |
+|---|---|---|
+| 0A | [Issues in the Phase 0A milestone](https://github.com/emiratehub/emirate-hub-web/milestone/1) | Approved 14 December 2026, in progress |
+| 0B to 8 | Not written yet | |
+
+## What 0B will cover
+- Transfer the backend, once its pre-publication check is done.
+- Update the dashboard copy, then archive the old ones.
+- Put the same rules, checks and templates in both repos.
+- Deal with the dashboard's 40 lint errors. 27 of them come from one rule about how screens load data, so the plan will offer the owner a choice between rewriting those and relaxing that rule.
+- Decide what happens to the unmerged dashboard branch.

@@ -7,3 +7,34 @@ This version has breaking changes — APIs, conventions, and file structure may 
 This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
+
+# Rules for AI tools in this repo
+
+This repo is the Emirate Hub website (Next.js), which is moving from Sanity to Payload CMS. [`docs/spec.md`](docs/spec.md) is the source of truth. Read it, and the decisions your issue names, before writing code.
+
+## Never
+
+- Merge a pull request, push to `main`, or publish a release. Only the owner (`fasluolassery`) does that.
+- Make a decision for the owner, however small. Open a Decision issue with the options and a recommendation, then wait.
+- Commit secrets, server details or customer data. This repo is public, and so are its issues and pull requests.
+- Submit the live enquiry form while testing. It can create a real enquiry.
+- Switch off a check or a lint rule to get a pull request through.
+
+## How work flows
+
+1. **Requirement:** every need has a `REQ-001` style ID in [`docs/requirements.md`](docs/requirements.md).
+2. **Decision:** every choice has an accepted ADR in [`docs/decisions/`](docs/decisions/README.md).
+3. **Issue:** one per piece of work. Stay inside it. If you find something else, write it down under "Found, not fixed" in the pull request.
+4. **Branch:** `type/issue-short-name`, for example `feat/12-services`.
+5. **Commit:** Conventional Commits. Scopes: `cms`, `web`, `crm`, `access`, `db`, `ci`, `docs`, `deps`, `repo`.
+6. **Pull request:** use the template, say `Closes #N`, list the requirements and show evidence. Then stop.
+7. **Test:** name the requirement in the test title, for example `it('REQ-004: an editor cannot delete a service', …)`.
+8. **Trace:** update [`docs/traceability.md`](docs/traceability.md), and the status in `docs/requirements.md`.
+
+IDs are permanent and never reused.
+
+## Working here
+
+- Use npm and the Node version in `.nvmrc`.
+- Write in plain English: short sentences and everyday words.
+- Say what you checked and what you didn't. Never claim a check passed unless you ran it.
