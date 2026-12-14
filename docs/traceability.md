@@ -10,7 +10,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 |---|---|---|---|---|---|---|
 | REQ-001 | 0013, 0023 | #28, #42 | #36, #43 | – | `cms/accounts.spec.ts` › REQ-001 | Done |
 | REQ-002 | 0013 | – | – | – | – | Accepted |
-| REQ-003 | 0013 | – | – | – | – | Accepted |
+| REQ-003 | 0013, 0024 | #48 | #56 | – | `cms/lead-statuses.spec.ts` › REQ-003 | Accepted |
 | REQ-004 | 0013, 0024 | #47 | #55 | – | `cms/services.spec.ts` › REQ-004 | Accepted |
 | REQ-005 | 0013 | #28 | #36 | – | `cms/accounts.spec.ts` › REQ-005 | Done |
 | REQ-006 | 0005, 0024 | #46, #47 | #54, #55 | – | `cms/publishing.spec.ts` › REQ-006, `cms/services.spec.ts` › REQ-006 | Accepted |
@@ -33,7 +33,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-032 | 0005, 0021 | – | – | – | – | Accepted |
 | REQ-040 | 0002, 0019 | – | – | – | – | Accepted |
 | REQ-041 | 0019 | – | – | – | – | Accepted |
-| REQ-042 | 0013, 0019 | – | – | – | – | Accepted |
+| REQ-042 | 0013, 0019, 0024 | #48 | #56 | – | `cms/lead-statuses.spec.ts` › REQ-042 | Accepted |
 | REQ-043 | 0018 | – | – | – | – | Accepted |
 | REQ-044 | 0005 | – | – | – | – | Accepted |
 | REQ-050 | 0018, 0021, 0023, 0024 | #31, #42, #46 | #41, #43, #54 | – | `cms/action-log.spec.ts` › REQ-050, `cms/publishing.spec.ts` › REQ-050 | Done |

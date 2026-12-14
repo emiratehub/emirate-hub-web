@@ -15,18 +15,21 @@ const toWebName = (text: string) =>
 
 /**
  * The part of a web address that names an item, such as `visa-services`. The CRM uses it too.
- * If left empty, it's made from the field called `from`. Only admins can change it once saved.
+ * If left empty, it's made from the field called `from`. Only admins can change it once saved,
+ * or nobody if it's `locked`.
  */
-export const webName = ({ from }: { from: string }): TextField => ({
+export const webName = ({ from, locked = false }: { from: string; locked?: boolean }): TextField => ({
   name: 'webName',
   label: 'Web name',
   type: 'text',
   required: true,
   unique: true,
-  access: { update: isAdminField },
+  access: { update: locked ? () => false : isAdminField },
   admin: {
     position: 'sidebar',
-    description: 'Used in the web address, like visa-services. Leave it empty to make it from the title.',
+    description: locked
+      ? "The CRM stores this name, so it can't change once saved. Leave it empty to make it from the title."
+      : 'Used in the web address, like visa-services. Leave it empty to make it from the title.',
   },
   hooks: {
     beforeDuplicate: [({ value }) => value && `${value.slice(0, LONGEST - 5)}-copy`],

@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     services: Service;
     media: Media;
+    'lead-statuses': LeadStatus;
     users: User;
     'action-log': ActionLog;
     'payload-kv': PayloadKv;
@@ -80,6 +81,7 @@ export interface Config {
   collectionsSelect: {
     services: ServicesSelect<false> | ServicesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'lead-statuses': LeadStatusesSelect<false> | LeadStatusesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'action-log': ActionLogSelect<false> | ActionLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -218,6 +220,45 @@ export interface Media {
   };
 }
 /**
+ * The steps an enquiry goes through in the CRM. Changes here apply as soon as you save.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lead-statuses".
+ */
+export interface LeadStatus {
+  id: string;
+  title: string;
+  /**
+   * The CRM stores this name, so it can't change once saved. Leave it empty to make it from the title.
+   */
+  webName: string;
+  /**
+   * The order of the columns in the CRM.
+   */
+  position: number;
+  /**
+   * Used for the CRM's win rate.
+   */
+  outcome: 'none' | 'won' | 'lost';
+  /**
+   * To change the default, tick this on another status. It replaces this one.
+   */
+  isDefault?: boolean | null;
+  /**
+   * Switch off a status you no longer need. Move its enquiries to another one in the CRM first.
+   */
+  isActive?: boolean | null;
+  description?: string | null;
+  colours: {
+    main: string;
+    background: string;
+    border: string;
+    text: string;
+  };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * People who can sign in here. These are separate from CRM accounts.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -312,6 +353,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'media';
         value: string | Media;
+      } | null)
+    | ({
+        relationTo: 'lead-statuses';
+        value: string | LeadStatus;
       } | null)
     | ({
         relationTo: 'users';
@@ -433,6 +478,29 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lead-statuses_select".
+ */
+export interface LeadStatusesSelect<T extends boolean = true> {
+  title?: T;
+  webName?: T;
+  position?: T;
+  outcome?: T;
+  isDefault?: T;
+  isActive?: T;
+  description?: T;
+  colours?:
+    | T
+    | {
+        main?: T;
+        background?: T;
+        border?: T;
+        text?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
