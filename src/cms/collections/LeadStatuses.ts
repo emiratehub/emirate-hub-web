@@ -107,6 +107,7 @@ export const leadStatuses: CollectionConfig = {
       name: 'colours',
       label: 'Colours in the CRM',
       type: 'group',
+      admin: { description: 'Use colour codes like #38BDF8.' },
       fields: [
         colour({ name: 'main', label: 'Main colour', defaultValue: '#38BDF8' }),
         ...[
