@@ -159,7 +159,7 @@ export interface Service {
   id: string;
   title: string;
   /**
-   * Used in the web address. Only admins can change it once saved. Leave it empty to make it from the title.
+   * Used in the web address. Only admins can change it once saved. Use lowercase letters, numbers and hyphens, or leave it empty to make it from the title.
    */
   webName: string;
   /**
@@ -283,7 +283,7 @@ export interface Post {
     | null;
   quote?: string | null;
   /**
-   * Used in the web address. Changing it later breaks links to it. Leave it empty to make it from the title.
+   * Used in the web address. Changing it later breaks links to it. Use lowercase letters, numbers and hyphens, or leave it empty to make it from the title.
    */
   webName: string;
   category: string | Category;
@@ -323,7 +323,7 @@ export interface Category {
   id: string;
   title: string;
   /**
-   * Used in the web address. Changing it later breaks links to it. Leave it empty to make it from the title.
+   * Used in the web address. Changing it later breaks links to it. Use lowercase letters, numbers and hyphens, or leave it empty to make it from the title.
    */
   webName: string;
   position: number;
@@ -380,7 +380,7 @@ export interface LegalPage {
     [k: string]: unknown;
   };
   /**
-   * Used in the web address. Only admins can change it once saved. Leave it empty to make it from the title.
+   * Used in the web address. Only admins can change it once saved. Use lowercase letters, numbers and hyphens, or leave it empty to make it from the title.
    */
   webName: string;
   /**
@@ -409,7 +409,7 @@ export interface LeadStatus {
   id: string;
   title: string;
   /**
-   * The CRM stores this name, so it can't change once saved. Leave it empty to make it from the title.
+   * The CRM stores this name, so it can't change once saved. Use lowercase letters, numbers and hyphens, or leave it empty to make it from the title.
    */
   webName: string;
   /**
@@ -429,6 +429,9 @@ export interface LeadStatus {
    */
   isActive?: boolean | null;
   description?: string | null;
+  /**
+   * Use colour codes like #38BDF8.
+   */
   colours: {
     main: string;
     background: string;
@@ -1211,7 +1214,13 @@ export interface CompanyDetail {
    * Search engines read this.
    */
   about: string;
+  /**
+   * Use the full number with its country code, like +971 50 000 0000.
+   */
   phone: string;
+  /**
+   * Use the full number with its country code, like +971 50 000 0000.
+   */
   whatsapp: string;
   email: string;
   address: {
@@ -1220,6 +1229,9 @@ export interface CompanyDetail {
     area: string;
     country: string;
   };
+  /**
+   * Use an address that starts with https://.
+   */
   mapLink: string;
   /**
    * What you would type into Google Maps, like the building and area.
@@ -1244,6 +1256,9 @@ export interface CompanyDetail {
   social?:
     | {
         platform: 'linkedin' | 'instagram' | 'twitter' | 'facebook' | 'youtube';
+        /**
+         * Use an address that starts with https://.
+         */
         link: string;
         id?: string | null;
       }[]
@@ -1285,7 +1300,7 @@ export interface HeaderFooter {
   createdAt?: string | null;
 }
 /**
- * The colours of the whole website.
+ * The colours of the whole website. Use colour codes like #E02126.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "brand".
