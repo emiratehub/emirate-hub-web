@@ -1,0 +1,34 @@
+name: Task
+description: A piece of work (feature, chore, docs) that serves a requirement or decision.
+labels: ['type:task']
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What
+      description: What needs doing, as a checklist if it has steps.
+    validations:
+      required: true
+  - type: input
+    id: reqs
+    attributes:
+      label: Requirements
+      description: REQ ids this serves (docs/requirements.md), or "none" with a reason.
+      placeholder: REQ-003
+    validations:
+      required: true
+  - type: input
+    id: adrs
+    attributes:
+      label: Decisions
+      description: ADR ids this follows (docs/decisions/).
+      placeholder: ADR-0005, ADR-0006
+    validations:
+      required: true
+  - type: textarea
+    id: done
+    attributes:
+      label: Done when
+      description: How we know it's finished. Name the test that proves it.
+    validations:
+      required: true

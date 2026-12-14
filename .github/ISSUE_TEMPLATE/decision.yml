@@ -1,0 +1,28 @@
+name: Decision
+description: A choice the owner needs to make. Becomes an ADR in docs/decisions/.
+labels: ['type:decision', 'status:needs-decision']
+body:
+  - type: textarea
+    id: context
+    attributes:
+      label: Context and problem
+      description: What forces this decision now?
+    validations:
+      required: true
+  - type: textarea
+    id: options
+    attributes:
+      label: Options
+      description: Each option with its main upside and cost. Mark a recommendation if there is one.
+    validations:
+      required: true
+  - type: input
+    id: reqs
+    attributes:
+      label: Requirements affected
+      placeholder: REQ-001
+  - type: textarea
+    id: decision
+    attributes:
+      label: Decision (owner fills in)
+      description: Leave empty until the owner decides. Then the ADR is written with status Accepted.

@@ -1,0 +1,51 @@
+# Traceability
+
+How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the work) → **PR** (the change) → **Release** (when it went live) → **Test** (the proof).
+
+- Tests name the requirement they prove, for example `it('REQ-004: an editor cannot delete a service', …)`.
+- The Test cell names the file and requirement, for example `access.spec.ts` › REQ-004. A recorded manual check starts with `Manual:`.
+- State matches the Status in [requirements.md](requirements.md).
+
+| REQ | ADR | Issue | PR | Release | Test | State |
+|---|---|---|---|---|---|---|
+| REQ-001 | 0013 | – | – | – | – | Accepted |
+| REQ-002 | 0013 | – | – | – | – | Accepted |
+| REQ-003 | 0013 | – | – | – | – | Accepted |
+| REQ-004 | 0013 | – | – | – | – | Accepted |
+| REQ-005 | 0013 | – | – | – | – | Accepted |
+| REQ-006 | 0005 | – | – | – | – | Accepted |
+| REQ-007 | 0005 | – | – | – | – | Accepted |
+| REQ-008 | 0018 | – | – | – | – | Accepted |
+| REQ-009 | 0012 | – | – | – | – | Accepted |
+| REQ-010 | 0002 | – | – | – | – | Accepted |
+| REQ-011 | 0002, 0019 | – | – | – | – | Accepted |
+| REQ-012 | 0011 | – | – | – | – | Accepted |
+| REQ-013 | 0015 | – | – | – | – | Accepted |
+| REQ-014 | 0005 | – | – | – | – | Accepted |
+| REQ-015 | 0005 | – | – | – | – | Accepted |
+| REQ-020 | 0005 | – | – | – | – | Accepted |
+| REQ-021 | 0005 | – | – | – | – | Accepted |
+| REQ-022 | 0014 | – | – | – | – | Accepted |
+| REQ-023 | 0005 | – | – | – | – | Accepted |
+| REQ-024 | 0015 | – | – | – | – | Accepted |
+| REQ-030 | 0005 | – | – | – | – | Accepted |
+| REQ-031 | 0005 | – | – | – | – | Accepted |
+| REQ-032 | 0005, 0021 | – | – | – | – | Accepted |
+| REQ-040 | 0002, 0019 | – | – | – | – | Accepted |
+| REQ-041 | 0019 | – | – | – | – | Accepted |
+| REQ-042 | 0013, 0019 | – | – | – | – | Accepted |
+| REQ-043 | 0018 | – | – | – | – | Accepted |
+| REQ-044 | 0005 | – | – | – | – | Accepted |
+| REQ-050 | 0018, 0021 | – | – | – | – | Accepted |
+| REQ-051 | 0018 | – | – | – | – | Accepted |
+| REQ-052 | 0018 | – | – | – | – | Accepted |
+| REQ-053 | 0018, 0021 | – | – | – | – | Accepted |
+| REQ-054 | 0018, 0021 | – | – | – | – | Accepted |
+| REQ-055 | 0007, 0008 | – | – | – | – | Accepted |
+| REQ-056 | 0018 | – | – | – | – | Accepted |
+| REQ-060 | 0016 | – | – | – | – | Accepted |
+| REQ-061 | 0016 | – | – | – | – | Accepted |
+| REQ-062 | 0014, 0018 | – | – | – | – | Accepted |
+| REQ-063 | 0018, 0021 | – | – | – | – | Accepted |
+| REQ-064 | 0018, 0021 | – | – | – | – | Accepted |
+| REQ-065 | 0018 | – | – | – | – | Accepted |
