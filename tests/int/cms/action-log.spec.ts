@@ -39,6 +39,7 @@ beforeAll(async () => {
       },
     ],
     globals: [
+      ...(config.globals ?? []),
       {
         slug: 'contact',
         label: 'Contact details',

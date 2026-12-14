@@ -101,8 +101,18 @@ export interface Config {
     defaultIDType: string;
   };
   fallbackLocale: null;
-  globals: {};
-  globalsSelect: {};
+  globals: {
+    home: Home;
+    about: About;
+    'services-page': ServicesPage;
+    'blog-page': BlogPage;
+  };
+  globalsSelect: {
+    home: HomeSelect<false> | HomeSelect<true>;
+    about: AboutSelect<false> | AboutSelect<true>;
+    'services-page': ServicesPageSelect<false> | ServicesPageSelect<true>;
+    'blog-page': BlogPageSelect<false> | BlogPageSelect<true>;
+  };
   locale: null;
   widgets: {
     collections: CollectionsWidget;
@@ -859,6 +869,630 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   batch?: T;
   updatedAt?: T;
   createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home".
+ */
+export interface Home {
+  id: string;
+  hero?: {
+    shown?: boolean | null;
+    before?: string | null;
+    highlight?: string | null;
+    /**
+     * A word from the coloured part.
+     */
+    highlightBold?: string | null;
+    subheading?: string | null;
+    text?: string | null;
+    images?: (string | Media)[] | null;
+    buttonText?: string | null;
+    /**
+     * The CRM shows this name on enquiries from this button.
+     */
+    service?: (string | null) | Service;
+  };
+  pricing?: {
+    shown?: boolean | null;
+    badge?: string | null;
+    title?: string | null;
+    highlight?: string | null;
+    text?: string | null;
+    cards?:
+      | {
+          title: string;
+          /**
+           * The CRM shows this name on enquiries from this button.
+           */
+          service: string | Service;
+          tagline: string;
+          /**
+           * For example: BEST VALUE.
+           */
+          badge?: string | null;
+          icon:
+            | 'briefcase'
+            | 'building'
+            | 'badge-check'
+            | 'globe'
+            | 'sparkles'
+            | 'shield'
+            | 'landmark'
+            | 'file'
+            | 'zap'
+            | 'trending';
+          /**
+           * For example: Starting at.
+           */
+          priceLabel: string;
+          price: number;
+          features: {
+            text: string;
+            id?: string | null;
+          }[];
+          popular?: boolean | null;
+          id?: string | null;
+        }[]
+      | null;
+    featuresHeading?: string | null;
+    buttonText?: string | null;
+  };
+  services?: {
+    shown?: boolean | null;
+    badge?: string | null;
+    before?: string | null;
+    highlight?: string | null;
+    after?: string | null;
+    text?: string | null;
+    /**
+     * Their text and pictures come from the Services list.
+     */
+    services?: (string | Service)[] | null;
+    cardButtonText?: string | null;
+    buttonText?: string | null;
+  };
+  contact?: {
+    shown?: boolean | null;
+    badge?: string | null;
+    title?: string | null;
+    highlight?: string | null;
+    text?: string | null;
+    formTitle?: string | null;
+    formText?: string | null;
+    picture?: (string | null) | Media;
+    statusText?: string | null;
+    calloutText?: string | null;
+    privacyText?: string | null;
+    responseText?: string | null;
+  };
+  testimonials?: {
+    shown?: boolean | null;
+    title?: string | null;
+    text?: string | null;
+    buttonText?: string | null;
+  };
+  blog?: {
+    shown?: boolean | null;
+    title?: string | null;
+    subtitle?: string | null;
+    /**
+     * Leave it empty to show the newest.
+     */
+    posts?: (string | Post)[] | null;
+    buttonText?: string | null;
+  };
+  faq?: {
+    shown?: boolean | null;
+    title?: string | null;
+    subtitle?: string | null;
+    picture?: (string | null) | Media;
+    questions?:
+      | {
+          question: string;
+          answer: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * What people see on Google and in shared links. Empty boxes use the text on the page.
+   */
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    shareTitle?: string | null;
+    shareDescription?: string | null;
+    shareImage?: (string | null) | Media;
+    hideFromSearch?: boolean | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about".
+ */
+export interface About {
+  id: string;
+  hero?: {
+    shown?: boolean | null;
+    title?: string | null;
+    highlight?: string | null;
+    text?: string | null;
+    cardTitle?: string | null;
+    cardText?: string | null;
+    topLeft?: (string | null) | Media;
+    bottomLeft?: (string | null) | Media;
+    topRight?: (string | null) | Media;
+    bottomRight?: (string | null) | Media;
+  };
+  vision?: {
+    shown?: boolean | null;
+    title?: string | null;
+    subtitle?: string | null;
+    visionTitle?: string | null;
+    visionText?: string | null;
+    missionTitle?: string | null;
+    missionText?: string | null;
+    first?: (string | null) | Media;
+    second?: (string | null) | Media;
+    third?: (string | null) | Media;
+    fourth?: (string | null) | Media;
+  };
+  location?: {
+    shown?: boolean | null;
+    /**
+     * The address, opening hours and map come from Company details.
+     */
+    badge?: string | null;
+    title?: string | null;
+    highlight?: string | null;
+    text?: string | null;
+    buttonText?: string | null;
+    addressLabel?: string | null;
+    hoursLabel?: string | null;
+    accessLabel?: string | null;
+    accessTitle?: string | null;
+    accessText?: string | null;
+  };
+  /**
+   * What people see on Google and in shared links. Empty boxes use the text on the page.
+   */
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    shareTitle?: string | null;
+    shareDescription?: string | null;
+    shareImage?: (string | null) | Media;
+    hideFromSearch?: boolean | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The services themselves are in the Services list.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services-page".
+ */
+export interface ServicesPage {
+  id: string;
+  hero?: {
+    shown?: boolean | null;
+    title?: string | null;
+    highlight?: string | null;
+    subheading?: string | null;
+    text?: string | null;
+    buttonText?: string | null;
+    picture?: (string | null) | Media;
+  };
+  words: {
+    mainFeaturesHeading: string;
+    mainButtonText: string;
+    additionalFeaturesHeading: string;
+    additionalButtonText: string;
+  };
+  additional?: {
+    shown?: boolean | null;
+    badge?: string | null;
+    title?: string | null;
+    highlight?: string | null;
+    text?: string | null;
+  };
+  faq?: {
+    shown?: boolean | null;
+    badge?: string | null;
+    title?: string | null;
+    highlight?: string | null;
+    text?: string | null;
+    searchHint?: string | null;
+    questions?:
+      | {
+          category: string;
+          question: string;
+          answer: string;
+          id?: string | null;
+        }[]
+      | null;
+    helpTitle?: string | null;
+    helpText?: string | null;
+    helpButtonText?: string | null;
+    helpWhatsappText?: string | null;
+  };
+  banner?: {
+    shown?: boolean | null;
+    badge?: string | null;
+    title?: string | null;
+    text?: string | null;
+    buttonText?: string | null;
+  };
+  /**
+   * What people see on Google and in shared links. Empty boxes use the text on the page.
+   */
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    shareTitle?: string | null;
+    shareDescription?: string | null;
+    shareImage?: (string | null) | Media;
+    hideFromSearch?: boolean | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The posts themselves are in the Posts list.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-page".
+ */
+export interface BlogPage {
+  id: string;
+  hero?: {
+    shown?: boolean | null;
+    badge?: string | null;
+    title?: string | null;
+    highlight?: string | null;
+    subtitle?: string | null;
+    text?: string | null;
+    stats?:
+      | {
+          /**
+           * For example: 3-5 Days.
+           */
+          value: string;
+          label: string;
+          id?: string | null;
+        }[]
+      | null;
+  };
+  /**
+   * Leave it empty to show the newest first.
+   */
+  highlightedPost?: (string | null) | Post;
+  /**
+   * What people see on Google and in shared links. Empty boxes use the text on the page.
+   */
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    shareTitle?: string | null;
+    shareDescription?: string | null;
+    shareImage?: (string | null) | Media;
+    hideFromSearch?: boolean | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "home_select".
+ */
+export interface HomeSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        shown?: T;
+        before?: T;
+        highlight?: T;
+        highlightBold?: T;
+        subheading?: T;
+        text?: T;
+        images?: T;
+        buttonText?: T;
+        service?: T;
+      };
+  pricing?:
+    | T
+    | {
+        shown?: T;
+        badge?: T;
+        title?: T;
+        highlight?: T;
+        text?: T;
+        cards?:
+          | T
+          | {
+              title?: T;
+              service?: T;
+              tagline?: T;
+              badge?: T;
+              icon?: T;
+              priceLabel?: T;
+              price?: T;
+              features?:
+                | T
+                | {
+                    text?: T;
+                    id?: T;
+                  };
+              popular?: T;
+              id?: T;
+            };
+        featuresHeading?: T;
+        buttonText?: T;
+      };
+  services?:
+    | T
+    | {
+        shown?: T;
+        badge?: T;
+        before?: T;
+        highlight?: T;
+        after?: T;
+        text?: T;
+        services?: T;
+        cardButtonText?: T;
+        buttonText?: T;
+      };
+  contact?:
+    | T
+    | {
+        shown?: T;
+        badge?: T;
+        title?: T;
+        highlight?: T;
+        text?: T;
+        formTitle?: T;
+        formText?: T;
+        picture?: T;
+        statusText?: T;
+        calloutText?: T;
+        privacyText?: T;
+        responseText?: T;
+      };
+  testimonials?:
+    | T
+    | {
+        shown?: T;
+        title?: T;
+        text?: T;
+        buttonText?: T;
+      };
+  blog?:
+    | T
+    | {
+        shown?: T;
+        title?: T;
+        subtitle?: T;
+        posts?: T;
+        buttonText?: T;
+      };
+  faq?:
+    | T
+    | {
+        shown?: T;
+        title?: T;
+        subtitle?: T;
+        picture?: T;
+        questions?:
+          | T
+          | {
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        shareTitle?: T;
+        shareDescription?: T;
+        shareImage?: T;
+        hideFromSearch?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "about_select".
+ */
+export interface AboutSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        shown?: T;
+        title?: T;
+        highlight?: T;
+        text?: T;
+        cardTitle?: T;
+        cardText?: T;
+        topLeft?: T;
+        bottomLeft?: T;
+        topRight?: T;
+        bottomRight?: T;
+      };
+  vision?:
+    | T
+    | {
+        shown?: T;
+        title?: T;
+        subtitle?: T;
+        visionTitle?: T;
+        visionText?: T;
+        missionTitle?: T;
+        missionText?: T;
+        first?: T;
+        second?: T;
+        third?: T;
+        fourth?: T;
+      };
+  location?:
+    | T
+    | {
+        shown?: T;
+        badge?: T;
+        title?: T;
+        highlight?: T;
+        text?: T;
+        buttonText?: T;
+        addressLabel?: T;
+        hoursLabel?: T;
+        accessLabel?: T;
+        accessTitle?: T;
+        accessText?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        shareTitle?: T;
+        shareDescription?: T;
+        shareImage?: T;
+        hideFromSearch?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "services-page_select".
+ */
+export interface ServicesPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        shown?: T;
+        title?: T;
+        highlight?: T;
+        subheading?: T;
+        text?: T;
+        buttonText?: T;
+        picture?: T;
+      };
+  words?:
+    | T
+    | {
+        mainFeaturesHeading?: T;
+        mainButtonText?: T;
+        additionalFeaturesHeading?: T;
+        additionalButtonText?: T;
+      };
+  additional?:
+    | T
+    | {
+        shown?: T;
+        badge?: T;
+        title?: T;
+        highlight?: T;
+        text?: T;
+      };
+  faq?:
+    | T
+    | {
+        shown?: T;
+        badge?: T;
+        title?: T;
+        highlight?: T;
+        text?: T;
+        searchHint?: T;
+        questions?:
+          | T
+          | {
+              category?: T;
+              question?: T;
+              answer?: T;
+              id?: T;
+            };
+        helpTitle?: T;
+        helpText?: T;
+        helpButtonText?: T;
+        helpWhatsappText?: T;
+      };
+  banner?:
+    | T
+    | {
+        shown?: T;
+        badge?: T;
+        title?: T;
+        text?: T;
+        buttonText?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        shareTitle?: T;
+        shareDescription?: T;
+        shareImage?: T;
+        hideFromSearch?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "blog-page_select".
+ */
+export interface BlogPageSelect<T extends boolean = true> {
+  hero?:
+    | T
+    | {
+        shown?: T;
+        badge?: T;
+        title?: T;
+        highlight?: T;
+        subtitle?: T;
+        text?: T;
+        stats?:
+          | T
+          | {
+              value?: T;
+              label?: T;
+              id?: T;
+            };
+      };
+  highlightedPost?: T;
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        shareTitle?: T;
+        shareDescription?: T;
+        shareImage?: T;
+        hideFromSearch?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

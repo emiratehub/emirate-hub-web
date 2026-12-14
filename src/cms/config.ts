@@ -14,6 +14,10 @@ import { services } from './collections/Services'
 import { testimonials } from './collections/Testimonials'
 import { users } from './collections/Users'
 import type { CmsEnv } from './env'
+import { about } from './globals/About'
+import { blogPage } from './globals/BlogPage'
+import { home } from './globals/Home'
+import { servicesPage } from './globals/ServicesPage'
 import { writingBox } from './writing-box'
 
 const root = process.cwd()
@@ -47,6 +51,7 @@ export const cmsConfig = (
       leadStatuses,
       users({ secureCookies: siteUrl.startsWith('https://') }),
     ],
+    globals: [home, about, servicesPage, blogPage],
     onInit: async (payload) => {
       await allowOneDefault(payload)
     },

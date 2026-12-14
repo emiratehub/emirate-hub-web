@@ -1,0 +1,23 @@
+import type { Field, GroupField } from 'payload'
+
+type Switch = { shown?: boolean } | undefined
+
+/**
+ * REQ-009: one fixed part of a page, with a switch that shows or hides it. While it's off, its
+ * boxes are hidden and not checked, but keep what's in them.
+ */
+export const section = (name: string, label: string, fields: Field[]): GroupField => ({
+  name,
+  label,
+  type: 'group',
+  fields: [
+    { name: 'shown', label: 'Show this section', type: 'checkbox', defaultValue: true },
+    ...fields.map(
+      (field) =>
+        ({
+          ...field,
+          admin: { ...field.admin, condition: (_: unknown, siblings: Switch) => siblings?.shown !== false },
+        }) as Field,
+    ),
+  ],
+})
