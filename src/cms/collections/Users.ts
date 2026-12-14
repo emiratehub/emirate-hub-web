@@ -1,8 +1,10 @@
 import { APIError, type CollectionConfig, type PayloadRequest } from 'payload'
 
 import { isAdmin, isAdminField, isAdminOrSelf } from '../access'
+import { checkPassword } from '../password'
 
 const SEVEN_DAYS = 7 * 24 * 60 * 60
+const FIFTEEN_MINUTES = 15 * 60 * 1000
 
 /**
  * REQ-005: stops a change that would leave nobody in charge, even when several happen at once.
@@ -45,6 +47,8 @@ export const users = ({ secureCookies }: { secureCookies: boolean }): Collection
   },
   auth: {
     tokenExpiration: SEVEN_DAYS, // ADR-0023 P3
+    maxLoginAttempts: 5, // ADR-0023 P2
+    lockTime: FIFTEEN_MINUTES,
     cookies: { secure: secureCookies, sameSite: 'Lax' },
   },
   access: {
@@ -69,8 +73,26 @@ export const users = ({ secureCookies }: { secureCookies: boolean }): Collection
         )
       },
     },
+    {
+      // ADR-0023 P5: there is no email service yet, so a reset email would never arrive.
+      path: '/forgot-password',
+      method: 'post',
+      handler: () => {
+        throw new APIError('Ask an admin to set a new password for you.', 403, null, true)
+      },
+    },
   ],
   hooks: {
+    beforeValidate: [
+      ({ data, operation, originalDoc }) => {
+        // Changes that don't touch the password arrive without one.
+        if (operation === 'update' && (data?.password ?? null) === null) return data
+        const result = checkPassword(data?.password, data?.email ?? originalDoc?.email)
+        // An APIError, because Payload's form drops the reason from a field error.
+        if (result !== true) throw new APIError(result, 400)
+        return data
+      },
+    ],
     beforeChange: [
       async ({ data, operation, originalDoc, req }) => {
         const losesAdmin =
@@ -87,6 +109,17 @@ export const users = ({ secureCookies }: { secureCookies: boolean }): Collection
     ],
   },
   fields: [
+    {
+      // Payload stores only a scrambled version of this. Declared here because resetting a
+      // password checks this field instead of running the hook above.
+      name: 'password',
+      type: 'text',
+      hidden: true,
+      validate: (value: unknown, { data, operation }: { data: unknown; operation?: string }) => {
+        if (operation === 'update' && (value === undefined || value === null)) return true
+        return checkPassword(value, (data as { email?: string }).email)
+      },
+    },
     { name: 'name', label: 'Full name', type: 'text', required: true },
     {
       name: 'role',

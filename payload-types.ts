@@ -123,6 +123,7 @@ export interface UserAuthOperations {
  */
 export interface User {
   id: string;
+  password?: string | null;
   name: string;
   role: 'admin' | 'editor';
   updatedAt: string;
@@ -142,7 +143,6 @@ export interface User {
         expiresAt: string;
       }[]
     | null;
-  password?: string | null;
   collection: 'users';
 }
 /**
@@ -219,6 +219,7 @@ export interface PayloadMigration {
  * via the `definition` "users_select".
  */
 export interface UsersSelect<T extends boolean = true> {
+  password?: T;
   name?: T;
   role?: T;
   updatedAt?: T;

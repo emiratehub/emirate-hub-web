@@ -18,6 +18,12 @@ const nextConfig: NextConfig = {
       destination: "/services/tax-readiness",
       permanent: true,
     },
+    {
+      // Payload's page says "Email Sent" even when no email can be sent (ADR-0023 P5).
+      source: "/admin/forgot",
+      destination: "/admin/login",
+      permanent: false,
+    },
   ],
   images: {
     remotePatterns: [

@@ -115,17 +115,18 @@ it('REQ-005: one request cannot demote or delete every admin', async () => {
 })
 
 it('REQ-005: two admins removing each other at the same moment leaves one', async () => {
+  const second = await add('second@example.com', 'admin')
+  const one = await cms.as(ADMIN, PASSWORD)
+  const two = await cms.as('second@example.com', PASSWORD)
   for (let round = 0; round < 10; round++) {
-    const email = `second${round}@example.com`
-    const second = await add(email, 'admin')
-    const [one, two] = [await cms.as(ADMIN, PASSWORD), await cms.as(email, PASSWORD)]
     await Promise.all([
       one('PATCH', `/users/${second}`, { role: 'editor' }),
       two('PATCH', `/users/${ids.admin}`, { role: 'editor' }),
     ])
     expect(await admins()).toBeGreaterThanOrEqual(1)
-    await cms.payload.update({ collection: 'users', id: ids.admin, data: { role: 'admin' } })
-    await cms.payload.delete({ collection: 'users', id: second })
+    for (const id of [ids.admin, second]) {
+      await cms.payload.update({ collection: 'users', id, data: { role: 'admin' } })
+    }
   }
 })
 

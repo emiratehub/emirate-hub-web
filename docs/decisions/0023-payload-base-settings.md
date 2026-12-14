@@ -22,7 +22,7 @@ The owner chose the first option in each row when approving the Phase 1 plan.
 | P2 | Wrong passwords | 5 wrong tries lock the account for 15 minutes. An admin can unlock it sooner | 10 tries, or a longer lock |
 | P3 | How long a sign-in lasts | 7 days. Saving something restarts the clock, and signing out ends it straight away | 24 hours; 30 days; 8 hours, as first proposed |
 | P4 | First admin account | Made with a command. The "create first user" web page is blocked | Leave the web page open |
-| P5 | Forgotten passwords | An admin sets a new one, until an email service is chosen in Phase 6 | Choose an email service now |
+| P5 | Forgotten passwords | An admin sets a new one, and "Forgot password?" says to ask an admin, until an email service is chosen in Phase 6 | Choose an email service now |
 | P6 | Sign-in records | Person, time and result. No IP addresses. An unknown email is recorded only as "unknown account" | Keep IP addresses |
 | P7 | Who sees the action log | Admins only | Editors see their own entries |
 | P8 | Deleting images | Editors can move images to the bin. Only admins delete them for good | Editors delete for good |
