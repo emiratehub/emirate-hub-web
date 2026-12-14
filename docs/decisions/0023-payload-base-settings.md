@@ -26,6 +26,7 @@ The owner chose the first option in each row when approving the Phase 1 plan.
 | P6 | Sign-in records | Person, time and result. No IP addresses. An unknown email is recorded only as "unknown account" | Keep IP addresses |
 | P7 | Who sees the action log | Admins only | Editors see their own entries |
 | P8 | Deleting images | Editors can move images to the bin. Only admins delete them for good | Editors delete for good |
+| P9 | Hidden details in photos, such as GPS location | Removed on upload. Added on 2026-12-14, after a test showed visitors could read them | Keep photos exactly as uploaded |
 
 ## Technical choices
 

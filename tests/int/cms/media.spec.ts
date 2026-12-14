@@ -63,6 +63,45 @@ it.each([
   expect((await editor('POST', '/media', form(content, name, type, 'Alt text'))).status).toBe(400)
 })
 
+it.each(['jpeg', 'png', 'webp', 'avif'] as const)('removes the location and phone model from a %s', async (format) => {
+  const exif = {
+    IFD0: { Make: 'PhoneCo' },
+    IFD3: { GPSLatitudeRef: 'N', GPSLatitude: '25/1 12/1 0/1' },
+  }
+  const photo = Buffer.from(await sharp(picture).withExif(exif).toFormat(format).toBuffer())
+  expect((await sharp(photo).metadata()).exif).toBeDefined()
+
+  const body = form(photo, `phone.${format}`, `image/${format}`, 'A teal wall')
+  const { doc } = (await editor('POST', '/media', body)).body
+  const saved = Buffer.from(await (await view(doc.filename)).arrayBuffer())
+  const details = await sharp(saved).metadata()
+  expect(details).toMatchObject({ width: 600, height: 400 })
+  expect([details.exif, details.xmp, details.iptc]).toEqual([undefined, undefined, undefined])
+  expect(saved.includes('PhoneCo')).toBe(false)
+})
+
+it('keeps a photo the right way up', async () => {
+  // Phones often save a photo sideways, with a hidden note saying how to turn it.
+  const sideways = Buffer.from(await sharp(picture).withMetadata({ orientation: 6 }).jpeg().toBuffer())
+  const body = form(sideways, 'sideways.jpg', 'image/jpeg', 'A teal wall')
+  expect((await editor('POST', '/media', body)).body.doc).toMatchObject({ width: 400, height: 600 })
+})
+
+it('keeps an animation moving', async () => {
+  const frames = await Promise.all(['teal', 'red'].map((background) =>
+    sharp({ create: { width: 60, height: 40, channels: 3, background } }).png().toBuffer()))
+  const moving = Buffer.from(await sharp(frames, { join: { animated: true } }).webp().toBuffer())
+  const { doc } = (await editor('POST', '/media', form(moving, 'moving.webp', 'image/webp', 'Colours'))).body
+  const saved = Buffer.from(await (await view(doc.filename)).arrayBuffer())
+  expect((await sharp(saved).metadata()).pages).toBe(2)
+})
+
+it('refuses a damaged picture with a clear message', async () => {
+  const res = await editor('POST', '/media', form(picture.subarray(0, 60), 'cut.png', 'image/png', 'Alt'))
+  expect(res.status).toBe(400)
+  expect(res.body.errors[0].message).toMatch(/couldn't be read/)
+})
+
 it('refuses a real picture named like a web page', async () => {
   const body = form(picture, 'page.html', 'image/png', 'Alt text')
   expect((await editor('POST', '/media', body)).status).toBe(400)

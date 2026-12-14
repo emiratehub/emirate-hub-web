@@ -20,7 +20,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-010 | 0002 | – | – | – | – | Accepted |
 | REQ-011 | 0002, 0019 | – | – | – | – | Accepted |
 | REQ-012 | 0011 | – | – | – | – | Accepted |
-| REQ-013 | 0015 | #30 | #38 | – | `cms/media.spec.ts` › REQ-013 | Accepted |
+| REQ-013 | 0015 | #30, #39 | #38, #40 | – | `cms/media.spec.ts` › REQ-013 | Accepted |
 | REQ-014 | 0005 | – | – | – | – | Accepted |
 | REQ-015 | 0005 | – | – | – | – | Accepted |
 | REQ-020 | 0005 | – | – | – | – | Accepted |
