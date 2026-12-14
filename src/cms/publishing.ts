@@ -16,8 +16,8 @@ const VERSIONS_KEPT = 50
 const refuse = (message: string, status: number) => new APIError(message, status, null, true)
 
 /** Payload tells only `beforeOperation` whether this save is a draft. `staysPublic` needs it later. */
-const noteDraft = ({ args, req }: { args?: { draft?: boolean }; req: PayloadRequest }) => {
-  req.context.savesDraft = args?.draft === true
+const noteDraft = (req: PayloadRequest, args: object) => {
+  req.context.savesDraft = 'draft' in args && args.draft === true
 }
 
 /** Whether this save takes something off the website that visitors can see now. */
@@ -80,7 +80,10 @@ export const withDrafts = (
     ],
     hooks: {
       ...hooks,
-      beforeOperation: [noteDraft, ...(hooks.beforeOperation ?? [])],
+      beforeOperation: [
+        ({ args, req }) => noteDraft(req, args),
+        ...(hooks.beforeOperation ?? []),
+      ],
       beforeChange: [
         // Refused before saving, because a bulk change keeps the items that were already saved.
         async ({ data, operation, originalDoc, req }) => {
@@ -116,7 +119,10 @@ export const pageWithDrafts = (global: GlobalConfig): GlobalConfig => {
     ],
     hooks: {
       ...hooks,
-      beforeOperation: [noteDraft, ...(hooks.beforeOperation ?? [])],
+      beforeOperation: [
+        ({ args, req }) => noteDraft(req, args),
+        ...(hooks.beforeOperation ?? []),
+      ],
       beforeChange: [
         async ({ data, originalDoc, req }) => {
           const findPublic = () => req.payload.db.findGlobal<{ _status?: string }>({ slug, req })
