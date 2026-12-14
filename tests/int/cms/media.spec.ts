@@ -1,0 +1,114 @@
+import sharp from 'sharp'
+import { afterAll, beforeAll, expect, it } from 'vitest'
+
+import { type Cms, startCms } from './helpers'
+
+const PASSWORD = 'three camels at sunset'
+
+let cms: Cms
+let admin: Awaited<ReturnType<Cms['as']>>
+let editor: typeof admin
+let picture: Buffer<ArrayBuffer>
+
+beforeAll(async () => {
+  cms = await startCms()
+  for (const role of ['admin', 'editor'] as const) {
+    const data = { email: `${role}@example.com`, password: PASSWORD, name: 'Test Person', role }
+    await cms.payload.create({ collection: 'users', data })
+  }
+  admin = await cms.as('admin@example.com', PASSWORD)
+  editor = await cms.as('editor@example.com', PASSWORD)
+  picture = await image('png')
+})
+afterAll(() => cms?.stop())
+
+const image = async (format: 'avif' | 'jpeg' | 'png' | 'webp') => {
+  const create = { width: 600, height: 400, channels: 3, background: 'teal' } as const
+  return Buffer.from(await sharp({ create }).toFormat(format).toBuffer())
+}
+const form = (file: Buffer<ArrayBuffer> | string, name: string, type: string, alt?: string) => {
+  const body = new FormData()
+  body.set('file', new File([file], name, { type }))
+  body.set('_payload', JSON.stringify({ alt }))
+  return body
+}
+const upload = async (alt = 'A teal rectangle') =>
+  (await editor('POST', '/media', form(picture, 'teal.png', 'image/png', alt))).body.doc
+const view = (filename: string) => cms.request(`/api/media/file/${filename}`)
+
+it.each([undefined, '', '   '])('REQ-013: refuses an image with alt text "%s"', async (alt) => {
+  const res = await editor('POST', '/media', form(picture, 'teal.png', 'image/png', alt))
+  expect(res.status).toBe(400)
+})
+
+it.each(['png', 'jpeg', 'webp', 'avif'] as const)('REQ-013: accepts a %s with alt text', async (format) => {
+  const file = await image(format)
+  const body = form(file, `teal.${format}`, `image/${format}`, 'A teal rectangle')
+  const res = await editor('POST', '/media', body)
+  expect(res.status).toBe(201)
+  expect(res.body.doc).toMatchObject({ alt: 'A teal rectangle', width: 600, height: 400 })
+})
+
+it('REQ-013: alt text cannot be removed later', async () => {
+  const { id } = await upload()
+  expect((await editor('PATCH', `/media/${id}`, { alt: ' ' })).status).toBe(400)
+})
+
+it.each([
+  ['an SVG', '<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>', 'a.svg', 'image/svg+xml'],
+  ['an SVG renamed to .png', '<svg xmlns="http://www.w3.org/2000/svg"><script/></svg>', 'a.png', 'image/png'],
+  ['a web page renamed to .png', '<html><script>alert(1)</script></html>', 'b.png', 'image/png'],
+  ['a PDF', '%PDF-1.4', 'c.pdf', 'application/pdf'],
+])('refuses %s', async (_, content, name, type) => {
+  expect((await editor('POST', '/media', form(content, name, type, 'Alt text'))).status).toBe(400)
+})
+
+it('refuses a real picture named like a web page', async () => {
+  const body = form(picture, 'page.html', 'image/png', 'Alt text')
+  expect((await editor('POST', '/media', body)).status).toBe(400)
+})
+
+it('refuses a file over 10 MB', async () => {
+  const big = Buffer.concat([picture, Buffer.alloc(10 * 1024 * 1024)])
+  expect((await editor('POST', '/media', form(big, 'big.png', 'image/png', 'Alt'))).status).toBe(413)
+})
+
+it('does not fetch pictures from other addresses', async () => {
+  const body = { alt: 'Alt text', url: 'http://127.0.0.1:27018/a.png', filename: 'a.png' }
+  expect((await editor('POST', '/media', body)).status).toBeGreaterThanOrEqual(400)
+  const pasted = await editor('GET', '/media/paste-url?src=http://127.0.0.1:27018/a.png')
+  expect(pasted.status).toBeGreaterThanOrEqual(400)
+})
+
+it('a stranger can view an image, but not list, add or change images', async () => {
+  const { id, filename, sizes } = await upload()
+  for (const name of [filename, sizes.thumbnail.filename]) {
+    const res = await view(name)
+    expect(res.status).toBe(200)
+    expect(res.headers.get('content-type')).toMatch(/^image\//)
+  }
+  expect((await cms.call('GET', '/media')).status).toBe(403)
+  expect((await cms.call('POST', '/media', form(picture, 'x.png', 'image/png', 'Alt'))).status).toBe(403)
+  expect((await cms.call('PATCH', `/media/${id}`, { alt: 'Changed' })).status).toBe(403)
+  expect((await cms.call('DELETE', `/media/${id}`)).status).toBe(403)
+})
+
+it('an editor can bin and restore an image, but not delete it for good', async () => {
+  const { id, filename } = await upload()
+  expect((await editor('DELETE', `/media/${id}`)).status).toBe(403)
+
+  const binned = await editor('PATCH', `/media/${id}`, { deletedAt: new Date().toISOString() })
+  expect(binned.status).toBe(200)
+  expect((await view(filename)).status).toBe(403)
+  expect((await editor('DELETE', `/media/${id}?trash=true`)).status).toBe(403)
+
+  expect((await editor('PATCH', `/media/${id}?trash=true`, { deletedAt: null })).status).toBe(200)
+  expect((await view(filename)).status).toBe(200)
+})
+
+it('an admin can delete an image for good', async () => {
+  const { id, filename } = await upload()
+  await admin('PATCH', `/media/${id}`, { deletedAt: new Date().toISOString() })
+  expect((await admin('DELETE', `/media/${id}?trash=true`)).status).toBe(200)
+  expect((await view(filename)).status).toBeGreaterThanOrEqual(403)
+})
