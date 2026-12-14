@@ -41,7 +41,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-052 | 0018 | – | – | – | – | Accepted |
 | REQ-053 | 0018, 0021 | – | – | – | – | Accepted |
 | REQ-054 | 0018, 0021 | – | – | – | – | Accepted |
-| REQ-055 | 0007, 0008 | – | – | – | – | Accepted |
+| REQ-055 | 0007, 0008 | #3, #6 | #9, #21 | – | `no-secrets.spec.ts` › REQ-055 | Accepted |
 | REQ-056 | 0018 | – | – | – | – | Accepted |
 | REQ-060 | 0016 | – | – | – | – | Accepted |
 | REQ-061 | 0016 | – | – | – | – | Accepted |
