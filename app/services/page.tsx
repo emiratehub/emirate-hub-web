@@ -65,7 +65,7 @@ export default async function ServicesPage() {
     },
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: (corporateServices || []).map((srv: any, idx: number) => ({
+      itemListElement: (corporateServices || []).map((srv, idx) => ({
         "@type": "ListItem",
         position: idx + 1,
         name: srv.title,
@@ -77,12 +77,12 @@ export default async function ServicesPage() {
   return (
     <main>
       <StructuredData data={[breadcrumbSchema, collectionSchema]} />
-      <ServicesHero data={heroData as any} />
+      <ServicesHero data={heroData} />
       <ServicesList services={corporateServices} />
-      {(additionalServices as any)?.active !== false && (
+      {additionalServices?.active !== false && (
         <AdditionalServices data={additionalServices} />
       )}
-      {(faqData as any)?.active !== false && <ServicesFaq data={faqData} />}
+      {faqData?.active !== false && <ServicesFaq data={faqData} />}
       {ctaData?.active !== false && <ServicesCta data={ctaData} />}
     </main>
   );

@@ -10,17 +10,13 @@ import rawFaqData from "@/data/service/faq.json";
 import { FaqData } from "@/types/service/faq";
 
 interface ServicesFaqProps {
-  data?: FaqData | any | null;
+  data?: FaqData | null;
 }
 
 export default function ServicesFaq({ data: propData }: ServicesFaqProps) {
   const data: FaqData = propData || rawFaqData;
   const [openId, setOpenId] = useState<number | string | null>(1);
   const [searchQuery, setSearchQuery] = useState("");
-
-  if (data && data.active === false) {
-    return null;
-  }
 
   const sectionHeader = data.sectionHeader || rawFaqData.sectionHeader;
   const helpBox = data.helpBox || rawFaqData.helpBox;
@@ -36,12 +32,16 @@ export default function ServicesFaq({ data: propData }: ServicesFaqProps) {
     if (!searchQuery.trim()) return items;
     const q = searchQuery.toLowerCase().trim();
     return items.filter(
-      (item: any) =>
+      (item) =>
         (item.question && item.question.toLowerCase().includes(q)) ||
         (item.answer && item.answer.toLowerCase().includes(q)) ||
         (item.category && item.category.toLowerCase().includes(q))
     );
   }, [items, searchQuery]);
+
+  if (data && data.active === false) {
+    return null;
+  }
 
   return (
     <section
@@ -109,7 +109,7 @@ export default function ServicesFaq({ data: propData }: ServicesFaqProps) {
         {/* Question Cards Grid */}
         {filteredItems.length > 0 ? (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-start mb-14 md:mb-16">
-            {filteredItems.map((item: any, index: number) => {
+            {filteredItems.map((item, index) => {
               const itemId = item.id ?? item._key ?? index;
               const isOpen = openId === itemId;
 

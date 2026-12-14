@@ -23,18 +23,6 @@ export default function Service({ data: propData }: ServiceProps) {
       ? propData
       : (rawServiceData as unknown as HomeServiceData);
 
-  if (!data.active) {
-    return null;
-  }
-
-  const activeServices = data.services.filter(
-    (service) => service.active !== false
-  );
-
-  if (activeServices.length === 0) {
-    return null;
-  }
-
   const handleScroll = useCallback(() => {
     const container = scrollContainerRef.current;
     if (!container) return;
@@ -56,6 +44,18 @@ export default function Service({ data: propData }: ServiceProps) {
 
     setActiveMobileIndex(closestIdx);
   }, []);
+
+  if (!data.active) {
+    return null;
+  }
+
+  const activeServices = data.services.filter(
+    (service) => service.active !== false
+  );
+
+  if (activeServices.length === 0) {
+    return null;
+  }
 
   const scrollToCard = (index: number) => {
     const card = cardRefs.current[index];

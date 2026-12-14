@@ -234,7 +234,7 @@ export function getAllServices(): ServiceDetailData[] {
 
   const additionalServices: ServiceDetailData[] = (
     rawAdditionalServices.services || []
-  ).map((s: any) => {
+  ).map((s): ServiceDetailData => {
     const meta = SERVICE_METADATA[s.id] || {
       timeline: "3 - 5 Business Days",
       jurisdiction: "Dubai & Federal UAE Authorities",

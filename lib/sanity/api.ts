@@ -74,6 +74,9 @@ import { BlogHeroData } from "@/types/blog/blogHero";
 import { BlogPost, BlogsPageData } from "@/types/blog/blog";
 import { NavbarData } from "@/types/common/navbar";
 import { FooterData } from "@/types/common/footer";
+import { AdditionalServicesData } from "@/types/service/additionalServices";
+import { FaqData } from "@/types/service/faq";
+import { ServicesHeroData } from "@/types/service/servicesHero";
 import { ServiceDetailData } from "@/lib/services";
 
 // ==========================================
@@ -136,7 +139,7 @@ export async function getServicesSelectOptions(): Promise<ServiceSelectOption[]>
   if (data && data.length > 0) {
     return data;
   }
-  return defaultServicesListData.services.map((s: any) => ({
+  return defaultServicesListData.services.map((s: { id: string; title: string; slug?: string }) => ({
     label: s.title,
     title: s.title,
     value: s.slug || s.id,
@@ -144,8 +147,12 @@ export async function getServicesSelectOptions(): Promise<ServiceSelectOption[]>
   }));
 }
 
+type HomeBlogSource = HomeBlogData & {
+  featuredBlogs?: (HomeBlogCard & { _id: string; slug?: string })[] | null;
+};
+
 export async function getHomeBlogSectionData(): Promise<HomeBlogData> {
-  const data = await sanityFetch<any>({
+  const data = await sanityFetch<HomeBlogSource>({
     query: HOME_BLOGS_QUERY,
     tags: ["emirateHomeBlogSection"],
   });
@@ -153,8 +160,8 @@ export async function getHomeBlogSectionData(): Promise<HomeBlogData> {
     let cards: HomeBlogCard[] = [];
     if (Array.isArray(data.featuredBlogs) && data.featuredBlogs.length > 0) {
       cards = data.featuredBlogs
-        .filter((b: any) => b && b.active !== false)
-        .map((b: any) => ({
+        .filter((b) => b && b.active !== false)
+        .map((b) => ({
           id: b.id || b.slug || b._id,
           title: b.title,
           excerpt: b.excerpt,
@@ -237,8 +244,8 @@ export async function getAboutLocationData(): Promise<LocationData> {
 // SERVICES PAGE FETCHERS
 // ==========================================
 
-export async function getServicesHeroData(): Promise<any> {
-  const data = await sanityFetch({
+export async function getServicesHeroData(): Promise<ServicesHeroData | null> {
+  const data = await sanityFetch<ServicesHeroData>({
     query: SERVICES_HERO_QUERY,
     tags: ["emirateServicesHero"],
   });
@@ -267,8 +274,8 @@ export async function getCorporateServiceBySlug(
   return data;
 }
 
-export async function getAdditionalServicesData() {
-  const data = await sanityFetch({
+export async function getAdditionalServicesData(): Promise<AdditionalServicesData> {
+  const data = await sanityFetch<AdditionalServicesData>({
     query: ADDITIONAL_SERVICES_QUERY,
     tags: ["emirateAdditionalServicesSection"],
   });
@@ -276,8 +283,8 @@ export async function getAdditionalServicesData() {
   return defaultAdditionalServicesData;
 }
 
-export async function getServicesFaqData() {
-  const data = await sanityFetch({
+export async function getServicesFaqData(): Promise<FaqData> {
+  const data = await sanityFetch<FaqData>({
     query: SERVICES_FAQ_QUERY,
     tags: ["emirateServicesFaq"],
   });
@@ -363,22 +370,22 @@ export async function getBlogPageData(): Promise<BlogsPageData> {
 
     // 1. Highlighted Blog: Selected in Sanity as the primary hero article
     if (settings?.highlightedBlog && settings.highlightedBlog.active !== false) {
-      const hl: any = {
+      const hl: BlogPost = {
         ...settings.highlightedBlog,
         featured: true,
         active: true,
       };
       finalBlogs.push(hl);
       if (hl.id) seenIds.add(String(hl.id));
-      if (hl.slug) seenIds.add(typeof hl.slug === "string" ? hl.slug : String(hl.slug?.current || ""));
+      if (hl.slug) seenIds.add(hl.slug);
     }
 
     // 2. Dragged & Ordered Blogs: Sequence determined directly by Sanity drag & drop
     if (Array.isArray(settings?.orderedBlogs)) {
       for (const rawB of settings.orderedBlogs) {
-        const b: any = rawB;
+        const b = rawB;
         if (!b || b.active === false) continue;
-        const idKey = b.id || (typeof b.slug === "string" ? b.slug : b.slug?.current);
+        const idKey = b.id || b.slug;
         if (idKey && seenIds.has(String(idKey))) continue;
 
         finalBlogs.push({
@@ -387,15 +394,15 @@ export async function getBlogPageData(): Promise<BlogsPageData> {
           active: true,
         });
         if (b.id) seenIds.add(String(b.id));
-        if (b.slug) seenIds.add(typeof b.slug === "string" ? b.slug : String(b.slug?.current || ""));
+        if (b.slug) seenIds.add(b.slug);
       }
     }
 
     // 3. Fallback: Append any remaining published articles not explicitly ordered in Sanity
     for (const rawP of rawPosts) {
-      const p: any = rawP;
+      const p = rawP;
       if (!p || p.active === false) continue;
-      const idKey = p.id || (typeof p.slug === "string" ? p.slug : p.slug?.current);
+      const idKey = p.id || p.slug;
       if (idKey && seenIds.has(String(idKey))) continue;
 
       finalBlogs.push({
@@ -404,7 +411,7 @@ export async function getBlogPageData(): Promise<BlogsPageData> {
         featured: settings?.highlightedBlog ? false : (p.featured ?? false),
       });
       if (p.id) seenIds.add(String(p.id));
-      if (p.slug) seenIds.add(typeof p.slug === "string" ? p.slug : String(p.slug?.current || ""));
+      if (p.slug) seenIds.add(p.slug);
     }
 
     // 4. Guarantee that at least the first blog has featured: true if no other has it
@@ -415,7 +422,7 @@ export async function getBlogPageData(): Promise<BlogsPageData> {
     return {
       active: settings?.active ?? true,
       backgroundColor: settings?.backgroundColor,
-      categories: settings?.categories || (defaultBlogsData.categories as any),
+      categories: settings?.categories || defaultBlogsData.categories,
       blogs: finalBlogs.map(backfillArticleSections),
     };
   }

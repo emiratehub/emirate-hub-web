@@ -7,7 +7,7 @@ import additionalServicesData from "@/data/service/additionalServices.json";
 import { AdditionalServicesData } from "@/types/service/additionalServices";
 
 interface AdditionalServicesProps {
-  data?: AdditionalServicesData | any | null;
+  data?: AdditionalServicesData | null;
 }
 
 export default function AdditionalServices({ data: propData }: AdditionalServicesProps) {
@@ -19,15 +19,15 @@ export default function AdditionalServices({ data: propData }: AdditionalService
 
   const sectionHeader =
     data.sectionHeader || {
-      badge: (data as any).badge || additionalServicesData.sectionHeader.badge,
+      badge: data.badge || additionalServicesData.sectionHeader.badge,
       titlePrefix:
-        (data as any).titlePrefix ||
+        data.titlePrefix ||
         additionalServicesData.sectionHeader.titlePrefix,
       highlightedTitle:
-        (data as any).highlightedTitle ||
+        data.highlightedTitle ||
         additionalServicesData.sectionHeader.highlightedTitle,
       description:
-        (data as any).description ||
+        data.description ||
         additionalServicesData.sectionHeader.description,
     };
 
@@ -75,7 +75,7 @@ export default function AdditionalServices({ data: propData }: AdditionalService
 
         {/* Services Cards Container: Mobile Horizontal Scroll / Desktop 3-Col Grid */}
         <div className="flex lg:grid lg:grid-cols-3 overflow-x-auto lg:overflow-visible gap-5 sm:gap-6 lg:gap-8 pb-4 lg:pb-0 -mx-5 px-5 sm:-mx-8 sm:px-8 md:-mx-12 md:px-12 lg:mx-0 lg:px-0 snap-x snap-mandatory lg:snap-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-width:none">
-          {services.map((item: any) => (
+          {services.map((item) => (
             <div
               key={item.id || item._key}
               className="w-[85vw] max-w-85 sm:w-90 sm:max-w-90 md:w-95 md:max-w-95 lg:w-auto lg:max-w-none shrink-0 lg:shrink snap-start group bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/90 hover:border-primary/40 shadow-xs hover:shadow-xl transition-all duration-300 ease-out flex flex-col justify-between"

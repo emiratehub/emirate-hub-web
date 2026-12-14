@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useCallback, useMemo } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo } from "react";
 
 interface HeroPanoramaBackgroundProps {
   imageSrc?: string;
@@ -35,7 +35,9 @@ export default function HeroPanoramaBackground({
   const [currentIndex, setCurrentIndex] = useState(0);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const currentIndexRef = useRef(0);
-  currentIndexRef.current = currentIndex;
+  useLayoutEffect(() => {
+    currentIndexRef.current = currentIndex;
+  }, [currentIndex]);
 
   // Detect large screen (width >= 1024px)
   const [isLgScreen, setIsLgScreen] = useState(false);
@@ -393,7 +395,8 @@ export default function HeroPanoramaBackground({
                 }}
                 className="absolute inset-y-0 left-0 h-full flex will-change-transform"
                 style={{
-                  transform: `translate3d(${(panPositionsRef.current[imgIdx] ?? 0).toFixed(2)}px, 0, 0)`,
+                  // Starting position only. The effects above move the track directly.
+                  transform: "translate3d(0.00px, 0, 0)",
                 }}
               >
                 <img

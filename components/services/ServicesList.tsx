@@ -8,7 +8,7 @@ import rawServicesListData from "@/data/service/servicesList.json";
 import { ServicesListData, ServiceItem } from "@/types/service/servicesList";
 
 interface ServicesListProps {
-  services?: any[];
+  services?: ServiceItem[];
   data?: ServicesListData | null;
 }
 
@@ -18,7 +18,7 @@ export default function ServicesList({ services: propServices, data: propData }:
 
   const activeServices = useMemo(() => {
     const rawList = propServices && propServices.length > 0 ? propServices : data.services;
-    return rawList.filter((service: any) => service.active !== false);
+    return rawList.filter((service) => service.active !== false);
   }, [propServices, data.services]);
 
   useEffect(() => {
@@ -139,8 +139,8 @@ export default function ServicesList({ services: propServices, data: propData }:
               isMouseDown ? "cursor-grabbing scroll-auto" : "cursor-grab scroll-smooth"
             }`}
           >
-            {activeServices.map((service: any) => {
-              const serviceId = service.slug?.current || service.slug || service.id;
+            {activeServices.map((service) => {
+              const serviceId = service.slug || service.id;
               const isActive = activeHash === serviceId;
               return (
                 <button
@@ -164,9 +164,9 @@ export default function ServicesList({ services: propServices, data: propData }:
 
         {/* Alternating Services Cards List */}
         <div className="space-y-10 sm:space-y-12 md:space-y-14 lg:space-y-16">
-          {activeServices.map((service: any, index: number) => {
+          {activeServices.map((service, index) => {
             const isEven = index % 2 === 1; // 2nd, 4th, 6th rows: Image Left, Details Right
-            const serviceId = service.slug?.current || service.slug || service.id;
+            const serviceId = service.slug || service.id;
             const isTargeted = activeHash === serviceId;
             const features = service.keyFeatures || service.features || [];
             const serviceImage =

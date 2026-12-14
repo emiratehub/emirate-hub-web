@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
@@ -16,6 +16,14 @@ const defaultNavLinks = [
   { label: "Blogs", href: "/blog" },
   { label: "Contact Us", href: "/#contact-us" },
 ];
+
+// usePathname already re-renders the bar on navigation, so there is nothing to subscribe to.
+const noSubscription = () => () => {};
+
+function subscribeToScroll(onChange: () => void) {
+  window.addEventListener("scroll", onChange, { passive: true });
+  return () => window.removeEventListener("scroll", onChange);
+}
 
 const DEFAULT_PHONE = "+971 50 943 2297";
 const DEFAULT_WHATSAPP_URL = "https://wa.me/971509432297";
@@ -62,13 +70,12 @@ export default function Navbar({ data }: NavbarProps) {
 
   const pathname = usePathname();
   const router = useRouter();
-  const [activePath, setActivePath] = useState<string>("/");
-
-  useEffect(() => {
-    if (typeof window !== "undefined") {
-      setActivePath(window.location.pathname || pathname || "/");
-    }
-  }, [pathname]);
+  // The server always renders "/"; the browser then uses the real address.
+  const activePath = useSyncExternalStore(
+    noSubscription,
+    () => window.location.pathname || "/",
+    () => "/"
+  );
 
   const isLinkActive = (href: string) => {
     if (!href) return false;
@@ -94,7 +101,11 @@ export default function Navbar({ data }: NavbarProps) {
     return cleanCurrent === cleanTarget || cleanCurrent.startsWith(`${cleanTarget}/`);
   };
   const [isVisible, setIsVisible] = useState(true);
-  const [isScrolled, setIsScrolled] = useState(false);
+  const isScrolled = useSyncExternalStore(
+    subscribeToScroll,
+    () => window.scrollY > 20,
+    () => false
+  );
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
   const lastScrollY = useRef(0);
@@ -131,14 +142,18 @@ export default function Navbar({ data }: NavbarProps) {
     }
   };
 
-  // Scroll to hash on page transition or direct load and reset visibility
-  useEffect(() => {
+  // Show the bar and close the menu when the page changes
+  const [lastPathname, setLastPathname] = useState(pathname);
+  if (pathname !== lastPathname) {
+    setLastPathname(pathname);
     setIsVisible(true);
     setIsMobileMenuOpen(false);
+  }
 
+  // Scroll to hash on page transition or direct load
+  useEffect(() => {
     if (typeof window !== "undefined") {
       lastScrollY.current = window.scrollY;
-      setIsScrolled(window.scrollY > 20);
 
       if (window.location.hash) {
         const hash = window.location.hash.replace("#", "");
@@ -181,13 +196,6 @@ export default function Navbar({ data }: NavbarProps) {
   useEffect(() => {
     const handleScroll = () => {
       const currentScrollY = window.scrollY;
-
-      // Scrolled past top
-      if (currentScrollY > 20) {
-        setIsScrolled(true);
-      } else {
-        setIsScrolled(false);
-      }
 
       // Scroll direction detection
       if (currentScrollY <= 20) {
