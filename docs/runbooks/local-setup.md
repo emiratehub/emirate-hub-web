@@ -26,5 +26,6 @@ The website still reads its content from Sanity. Nothing you do in this Payload 
 ## If something goes wrong
 
 - **"DATABASE_URL is not set" or "PAYLOAD_SECRET must be…":** check `.env.local` against `.env.example`.
+- **The database stops during tests:** run `npm run db:up` again. It also applies the file limit in `docker-compose.yml`.
 - **The database doesn't start:** something else may be using port 27018.
 - **Signing in does nothing:** open the site at the address in `SITE_URL`. `127.0.0.1` and `localhost` count as different sites.

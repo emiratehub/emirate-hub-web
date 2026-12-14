@@ -8,6 +8,8 @@ services:
       - '127.0.0.1:27018:27017'
     volumes:
       - mongo-data:/data/db
+    ulimits:
+      nofile: 64000 # MongoDB's own advice. With Docker's usual 1024, it crashes after many test runs.
     healthcheck:
       test:
         - CMD

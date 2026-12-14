@@ -36,7 +36,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-042 | 0013, 0019 | – | – | – | – | Accepted |
 | REQ-043 | 0018 | – | – | – | – | Accepted |
 | REQ-044 | 0005 | – | – | – | – | Accepted |
-| REQ-050 | 0018, 0021 | – | – | – | – | Accepted |
+| REQ-050 | 0018, 0021, 0023 | #31 | #41 | – | `cms/action-log.spec.ts` › REQ-050 | Accepted |
 | REQ-051 | 0018, 0023 | #29 | #37 | – | `cms/password.spec.ts` › REQ-051, `redirects.spec.ts` › REQ-051 | Accepted |
 | REQ-052 | 0018 | – | – | – | – | Accepted |
 | REQ-053 | 0018, 0021 | – | – | – | – | Accepted |
