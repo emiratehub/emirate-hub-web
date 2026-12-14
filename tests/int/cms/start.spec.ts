@@ -17,7 +17,12 @@ it('starts on a new database and answers', async () => {
 it('can save to a brand new database straight away', async () => {
   const user = await cms.payload.create({
     collection: 'users',
-    data: { email: 'first@example.com', password: 'three camels at sunset' },
+    data: {
+      email: 'first@example.com',
+      password: 'three camels at sunset',
+      name: 'First Person',
+      role: 'admin',
+    },
   })
   expect(user.email).toBe('first@example.com')
 })

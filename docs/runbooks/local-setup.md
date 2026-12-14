@@ -6,7 +6,8 @@ You need Docker and the Node version in `.nvmrc`.
 2. Copy the settings file: `cp .env.example .env.local`
 3. Make a secret with `openssl rand -hex 32`, and paste it after `PAYLOAD_SECRET=` in `.env.local`
 4. Start the database: `npm run db:up`
-5. Start the site: `npm run dev`
+5. Make your own admin account: `npm run create-admin`
+6. Start the site: `npm run dev`
 
 The website is at <http://localhost:3000> and Payload is at <http://localhost:3000/admin>.
 
@@ -18,6 +19,7 @@ The website still reads its content from Sanity. Nothing you do in this Payload 
 |---|---|
 | Stop the database and keep its content | `npm run db:down` |
 | Stop the database and **delete** its content | `docker compose down --volumes` |
+| Make another admin, for example if every admin is locked out | `npm run create-admin` |
 | Run the tests (the database must be running) | `npm test` |
 | Update Payload's generated files after changing a collection | `npm run generate:types` and `npm run generate:importmap` |
 

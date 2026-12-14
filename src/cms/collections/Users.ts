@@ -1,12 +1,104 @@
-import type { CollectionConfig } from 'payload'
+import { APIError, type CollectionConfig, type PayloadRequest } from 'payload'
 
-export const Users: CollectionConfig = {
+import { isAdmin, isAdminField, isAdminOrSelf } from '../access'
+
+const SEVEN_DAYS = 7 * 24 * 60 * 60
+
+/**
+ * REQ-005: stops a change that would leave nobody in charge, even when several happen at once.
+ *
+ * - One request changing many accounts: `leaving` lists those on their way out, so they don't
+ *   count as someone who stays.
+ * - Two requests at the same moment: each one also writes to the admin who stays. If the other
+ *   request is removing that admin, the database refuses one of them.
+ */
+const keepAnotherAdmin = async (req: PayloadRequest, id: number | string) => {
+  const leaving = (req.context.leavingAdmins ??= new Set()) as Set<number | string>
+  leaving.add(id)
+  const { docs } = await req.payload.find({
+    collection: 'users',
+    where: { and: [{ role: { equals: 'admin' } }, { id: { not_in: [...leaving] } }] },
+    limit: 1,
+    depth: 0,
+    pagination: false,
+    req,
+  })
+  if (docs.length === 0) {
+    leaving.delete(id)
+    throw new APIError('This is the only admin. Make someone else an admin first.', 400)
+  }
+  await req.payload.db.updateOne({
+    collection: 'users',
+    id: docs[0].id,
+    data: { updatedAt: new Date().toISOString() },
+    req,
+  })
+}
+
+export const users = ({ secureCookies }: { secureCookies: boolean }): CollectionConfig => ({
   slug: 'users',
   labels: { singular: 'Account', plural: 'Accounts' },
   admin: {
-    useAsTitle: 'email',
+    useAsTitle: 'name',
+    defaultColumns: ['name', 'email', 'role'],
     description: 'People who can sign in here. These are separate from CRM accounts.',
   },
-  auth: true,
-  fields: [],
-}
+  auth: {
+    tokenExpiration: SEVEN_DAYS, // ADR-0023 P3
+    cookies: { secure: secureCookies, sameSite: 'Lax' },
+  },
+  access: {
+    admin: ({ req }) => Boolean(req.user),
+    create: isAdmin,
+    read: isAdminOrSelf,
+    update: isAdminOrSelf,
+    delete: isAdmin,
+    unlock: isAdmin,
+  },
+  endpoints: [
+    {
+      // ADR-0023 P4: replaces Payload's own version, which lets whoever gets there first become admin.
+      path: '/first-register',
+      method: 'post',
+      handler: () => {
+        throw new APIError(
+          'Make the first account with "npm run create-admin" instead.',
+          403,
+          null,
+          true,
+        )
+      },
+    },
+  ],
+  hooks: {
+    beforeChange: [
+      async ({ data, operation, originalDoc, req }) => {
+        const losesAdmin =
+          operation === 'update' && originalDoc?.role === 'admin' && data.role === 'editor'
+        if (losesAdmin) await keepAnotherAdmin(req, originalDoc.id)
+        return data
+      },
+    ],
+    beforeDelete: [
+      async ({ id, req }) => {
+        const user = await req.payload.findByID({ collection: 'users', id, depth: 0, req })
+        if (user.role === 'admin') await keepAnotherAdmin(req, id)
+      },
+    ],
+  },
+  fields: [
+    { name: 'name', label: 'Full name', type: 'text', required: true },
+    {
+      name: 'role',
+      type: 'select',
+      required: true,
+      defaultValue: 'editor',
+      saveToJWT: true,
+      options: [
+        { label: 'Admin: can do everything', value: 'admin' },
+        { label: 'Editor: can write and publish content', value: 'editor' },
+      ],
+      access: { create: isAdminField, update: isAdminField },
+    },
+  ],
+})
