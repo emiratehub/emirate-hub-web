@@ -23,7 +23,7 @@ The site runs at http://localhost:3000 and needs no settings to show content. Th
 1. Pick an issue, or open one.
 2. Create a branch named `type/issue-short-name`, for example `fix/8-robots`.
 3. Commit with [Conventional Commits](https://www.conventionalcommits.org), for example `fix(web): serve robots.txt`.
-4. Run `npm run lint` and `npm run build`.
+4. Run `npm run lint`, `npm run typecheck`, `npm test`, `npm run check:traceability` and `npm run build`.
 5. Open a pull request and fill in the template.
 
 ## Found a security problem?
