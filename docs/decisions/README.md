@@ -13,7 +13,7 @@ How GitHub enforces ADR-0006 and ADR-0007: [repo rules](../runbooks/repo-rules.m
 | [0003](0003-three-separate-repos.md) | Keep three separate repos | Accepted | 2026-12-14 |
 | [0004](0004-how-each-repo-moves.md) | Move each repo with its history | Accepted | 2026-12-14 |
 | [0005](0005-same-design-fix-what-is-broken.md) | Keep the design and fix what is broken | Accepted | 2026-12-14 |
-| [0006](0006-only-the-owner-merges.md) | Let only the owner merge | Accepted | 2026-12-14 |
+| [0006](0006-only-the-owner-merges.md) | Let only the owner merge | Superseded by 0022 | 2026-12-14 |
 | [0007](0007-public-repos-on-the-free-plan.md) | Use public repos on the free plan | Accepted | 2026-12-14 |
 | [0008](0008-backend-is-public-too.md) | Make the CRM backend public too | Accepted | 2026-12-14 |
 | [0009](0009-tests-for-what-matters.md) | Test what matters | Accepted | 2026-12-14 |
@@ -29,3 +29,4 @@ How GitHub enforces ADR-0006 and ADR-0007: [repo rules](../runbooks/repo-rules.m
 | [0019](0019-crm-keeps-a-saved-copy-of-its-lists.md) | Keep a saved copy of the CRM's lists | Accepted | 2026-12-14 |
 | [0020](0020-launch-in-three-steps.md) | Launch in three steps | Accepted | 2026-12-14 |
 | [0021](0021-smaller-decisions.md) | Settle the smaller questions together | Accepted | 2026-12-14 |
+| [0022](0022-claude-can-merge-too.md) | Let Claude merge pull requests too | Accepted | 2026-12-14 |
