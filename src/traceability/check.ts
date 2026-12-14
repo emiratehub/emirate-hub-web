@@ -32,11 +32,19 @@ export const parseTraceability = (markdown: string): Row[] =>
     state: cells.at(-1) ?? '',
   }))
 
+/** Crude on purpose: if it ever removes too much, the check fails instead of passing. */
+const withoutComments = (source: string) =>
+  source.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/.*$/gm, '$1')
+
+/** True if some tests in the file may not run, so the file can't be used as proof. */
+const maySkipTests = (source: string) =>
+  /\b(?:describe|it|test)\.(?:skip|skipIf|runIf|todo|fixme|only)\b/.test(withoutComments(source))
+
 /** REQ ids named in describe()/it() titles of one test file. */
 export const testTitleIds = (source: string): Set<string> => {
   const ids = new Set<string>()
   const title = /\b(?:describe|it|test)\(\s*(['"`])((?:\\.|(?!\1)[\s\S])*?)\1/g
-  for (const match of source.matchAll(title)) {
+  for (const match of withoutComments(source).matchAll(title)) {
     for (const id of match[2].match(REQ) ?? []) ids.add(id)
   }
   return ids
@@ -81,19 +89,23 @@ export const checkTraceability = ({
         `${row.id} is "${status}" in requirements.md but "${row.state}" in traceability.md.`,
       )
     }
-    if (/^Manual:/i.test(row.test)) continue
+    if (/^Manual:\s*\S/i.test(row.test)) continue
     const parts = [...row.test.matchAll(/`([^`]+\.spec\.ts)`\s*›\s*(REQ-\d{3})/g)]
     if (parts.length === 0) {
       if (status === 'Done' || row.state.startsWith('Done')) {
         problems.push(
-          `${row.id} has no test in traceability.md (name one, or start with "Manual:").`,
+          `${row.id} has no test in traceability.md (name one, or write "Manual:" and what was checked).`,
         )
       }
       continue
     }
     for (const [, file, id] of parts) {
-      if (!titles[file]) problems.push(`${row.id}: test file ${file} doesn't exist.`)
+      if (id !== row.id) problems.push(`${row.id}: its proof names ${id} instead.`)
+      else if (!titles[file]) problems.push(`${row.id}: test file ${file} doesn't exist.`)
       else if (!titles[file].has(id)) problems.push(`${row.id}: ${file} has no test titled ${id}.`)
+      else if (maySkipTests(testFiles[file])) {
+        problems.push(`${row.id}: ${file} skips tests, so it can't be used as proof.`)
+      }
     }
   }
 
