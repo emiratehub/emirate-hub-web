@@ -25,7 +25,8 @@ All 41 requirements appear once. Work on one may begin earlier than the phase th
 |---|---|---|
 | 0A | [Issues in the Phase 0A milestone](https://github.com/emiratehub/emirate-hub-web/milestone/1) | Approved 14 December 2026. Done in pull requests #7, #8, #9, #16, #18 and #21. The website half of REQ-055 is done; the backend half is in Phase 0B |
 | 1 | [Issues in the Phase 1 milestone](https://github.com/emiratehub/emirate-hub-web/milestone/3) | Approved 14 December 2026. Done in pull requests #33, #36, #37, #38, #40, #41 and #43. Its five requirements are done |
-| 0B, and 2 to 8 | Not written yet | |
+| 2 | [Issues in the Phase 2 milestone](https://github.com/emiratehub/emirate-hub-web/milestone/4) | Approved 14 December 2026. Done in pull requests #54 to #60 and #63. Its eight requirements are done. Small leftovers are in #62 |
+| 0B, and 3 to 8 | Not written yet | |
 
 ## What 0B will cover
 - Transfer the backend, once its pre-publication check is done.
