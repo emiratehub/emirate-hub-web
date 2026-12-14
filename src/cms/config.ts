@@ -16,7 +16,11 @@ import { users } from './collections/Users'
 import type { CmsEnv } from './env'
 import { about } from './globals/About'
 import { blogPage } from './globals/BlogPage'
+import { brand } from './globals/Brand'
+import { companyDetails } from './globals/CompanyDetails'
+import { headerFooter } from './globals/HeaderFooter'
 import { home } from './globals/Home'
+import { searchTracking } from './globals/SearchTracking'
 import { servicesPage } from './globals/ServicesPage'
 import { writingBox } from './writing-box'
 
@@ -51,7 +55,10 @@ export const cmsConfig = (
       leadStatuses,
       users({ secureCookies: siteUrl.startsWith('https://') }),
     ],
-    globals: [home, about, servicesPage, blogPage],
+    globals: [
+      ...[home, about, servicesPage, blogPage],
+      ...[companyDetails, headerFooter, brand, searchTracking],
+    ],
     onInit: async (payload) => {
       await allowOneDefault(payload)
     },

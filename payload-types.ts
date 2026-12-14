@@ -106,12 +106,20 @@ export interface Config {
     about: About;
     'services-page': ServicesPage;
     'blog-page': BlogPage;
+    'company-details': CompanyDetail;
+    'header-footer': HeaderFooter;
+    brand: Brand;
+    'search-tracking': SearchTracking;
   };
   globalsSelect: {
     home: HomeSelect<false> | HomeSelect<true>;
     about: AboutSelect<false> | AboutSelect<true>;
     'services-page': ServicesPageSelect<false> | ServicesPageSelect<true>;
     'blog-page': BlogPageSelect<false> | BlogPageSelect<true>;
+    'company-details': CompanyDetailsSelect<false> | CompanyDetailsSelect<true>;
+    'header-footer': HeaderFooterSelect<false> | HeaderFooterSelect<true>;
+    brand: BrandSelect<false> | BrandSelect<true>;
+    'search-tracking': SearchTrackingSelect<false> | SearchTrackingSelect<true>;
   };
   locale: null;
   widgets: {
@@ -151,7 +159,7 @@ export interface Service {
   id: string;
   title: string;
   /**
-   * Used in the web address. Only admins can change it once saved. Leave it empty to make it from the title.
+   * Used in the web address. Only admins can change it once saved. Use lowercase letters, numbers and hyphens, or leave it empty to make it from the title.
    */
   webName: string;
   /**
@@ -275,7 +283,7 @@ export interface Post {
     | null;
   quote?: string | null;
   /**
-   * Used in the web address. Changing it later breaks links to it. Leave it empty to make it from the title.
+   * Used in the web address. Changing it later breaks links to it. Use lowercase letters, numbers and hyphens, or leave it empty to make it from the title.
    */
   webName: string;
   category: string | Category;
@@ -315,7 +323,7 @@ export interface Category {
   id: string;
   title: string;
   /**
-   * Used in the web address. Changing it later breaks links to it. Leave it empty to make it from the title.
+   * Used in the web address. Changing it later breaks links to it. Use lowercase letters, numbers and hyphens, or leave it empty to make it from the title.
    */
   webName: string;
   position: number;
@@ -372,7 +380,7 @@ export interface LegalPage {
     [k: string]: unknown;
   };
   /**
-   * Used in the web address. Only admins can change it once saved. Leave it empty to make it from the title.
+   * Used in the web address. Only admins can change it once saved. Use lowercase letters, numbers and hyphens, or leave it empty to make it from the title.
    */
   webName: string;
   /**
@@ -401,7 +409,7 @@ export interface LeadStatus {
   id: string;
   title: string;
   /**
-   * The CRM stores this name, so it can't change once saved. Leave it empty to make it from the title.
+   * The CRM stores this name, so it can't change once saved. Use lowercase letters, numbers and hyphens, or leave it empty to make it from the title.
    */
   webName: string;
   /**
@@ -421,6 +429,9 @@ export interface LeadStatus {
    */
   isActive?: boolean | null;
   description?: string | null;
+  /**
+   * Use colour codes like #38BDF8.
+   */
   colours: {
     main: string;
     background: string;
@@ -1190,6 +1201,171 @@ export interface BlogPage {
   createdAt?: string | null;
 }
 /**
+ * Used everywhere these details appear. Changes show as soon as you save.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "company-details".
+ */
+export interface CompanyDetail {
+  id: string;
+  name: string;
+  legalName: string;
+  /**
+   * Search engines read this.
+   */
+  about: string;
+  /**
+   * Use the full number with its country code, like +971 50 000 0000.
+   */
+  phone: string;
+  /**
+   * Use the full number with its country code, like +971 50 000 0000.
+   */
+  whatsapp: string;
+  email: string;
+  address: {
+    unit: string;
+    building: string;
+    area: string;
+    country: string;
+  };
+  /**
+   * Use an address that starts with https://.
+   */
+  mapLink: string;
+  /**
+   * What you would type into Google Maps, like the building and area.
+   */
+  mapPlace: string;
+  hours: {
+    /**
+     * For example: Mon – Fri.
+     */
+    days: string;
+    closed?: boolean | null;
+    /**
+     * For example: 9:00 AM.
+     */
+    opens?: string | null;
+    /**
+     * For example: 9:00 AM.
+     */
+    closes?: string | null;
+    id?: string | null;
+  }[];
+  social?:
+    | {
+        platform: 'linkedin' | 'instagram' | 'twitter' | 'facebook' | 'youtube';
+        /**
+         * Use an address that starts with https://.
+         */
+        link: string;
+        id?: string | null;
+      }[]
+    | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Phone, email, address and social links come from Company details.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header-footer".
+ */
+export interface HeaderFooter {
+  id: string;
+  logo: string | Media;
+  footerLogo: string | Media;
+  menu: {
+    label: string;
+    /**
+     * For example: /about.
+     */
+    page: string;
+    id?: string | null;
+  }[];
+  buttonText: string;
+  footerText: string;
+  quickLinks: {
+    label: string;
+    /**
+     * For example: /about.
+     */
+    page: string;
+    id?: string | null;
+  }[];
+  footerServices: (string | Service)[];
+  copyright: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The colours of the whole website. Use colour codes like #E02126.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brand".
+ */
+export interface Brand {
+  id: string;
+  /**
+   * Buttons and coloured words.
+   */
+  primary: string;
+  heading: string;
+  text: string;
+  /**
+   * Small print and hints.
+   */
+  quietText: string;
+  textOnDark: string;
+  /**
+   * Cards, and text on buttons.
+   */
+  white: string;
+  darkBackground: string;
+  warmBackground: string;
+  coolBackground: string;
+  lines: string;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * Used when a page has no search details of its own, and for visitor numbers.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search-tracking".
+ */
+export interface SearchTracking {
+  id: string;
+  siteName: string;
+  defaultTitle: string;
+  defaultDescription: string;
+  defaultShareImage?: (string | null) | Media;
+  tagManager?: {
+    on?: boolean | null;
+    /**
+     * For example: GTM-ABC1234.
+     */
+    code?: string | null;
+  };
+  analytics?: {
+    on?: boolean | null;
+    /**
+     * For example: G-ABC1234567.
+     */
+    code?: string | null;
+  };
+  pixel?: {
+    on?: boolean | null;
+    /**
+     * For example: 123456789012345.
+     */
+    code?: string | null;
+  };
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home_select".
  */
@@ -1490,6 +1666,126 @@ export interface BlogPageSelect<T extends boolean = true> {
         hideFromSearch?: T;
       };
   _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "company-details_select".
+ */
+export interface CompanyDetailsSelect<T extends boolean = true> {
+  name?: T;
+  legalName?: T;
+  about?: T;
+  phone?: T;
+  whatsapp?: T;
+  email?: T;
+  address?:
+    | T
+    | {
+        unit?: T;
+        building?: T;
+        area?: T;
+        country?: T;
+      };
+  mapLink?: T;
+  mapPlace?: T;
+  hours?:
+    | T
+    | {
+        days?: T;
+        closed?: T;
+        opens?: T;
+        closes?: T;
+        id?: T;
+      };
+  social?:
+    | T
+    | {
+        platform?: T;
+        link?: T;
+        id?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "header-footer_select".
+ */
+export interface HeaderFooterSelect<T extends boolean = true> {
+  logo?: T;
+  footerLogo?: T;
+  menu?:
+    | T
+    | {
+        label?: T;
+        page?: T;
+        id?: T;
+      };
+  buttonText?: T;
+  footerText?: T;
+  quickLinks?:
+    | T
+    | {
+        label?: T;
+        page?: T;
+        id?: T;
+      };
+  footerServices?: T;
+  copyright?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "brand_select".
+ */
+export interface BrandSelect<T extends boolean = true> {
+  primary?: T;
+  heading?: T;
+  text?: T;
+  quietText?: T;
+  textOnDark?: T;
+  white?: T;
+  darkBackground?: T;
+  warmBackground?: T;
+  coolBackground?: T;
+  lines?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "search-tracking_select".
+ */
+export interface SearchTrackingSelect<T extends boolean = true> {
+  siteName?: T;
+  defaultTitle?: T;
+  defaultDescription?: T;
+  defaultShareImage?: T;
+  tagManager?:
+    | T
+    | {
+        on?: T;
+        code?: T;
+      };
+  analytics?:
+    | T
+    | {
+        on?: T;
+        code?: T;
+      };
+  pixel?:
+    | T
+    | {
+        on?: T;
+        code?: T;
+      };
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;

@@ -39,7 +39,7 @@ export const webName = ({
   access: { update: CHANGED_BY[changedBy].access },
   admin: {
     position: 'sidebar',
-    description: `${CHANGED_BY[changedBy].help} Leave it empty to make it from the title.`,
+    description: `${CHANGED_BY[changedBy].help} Use lowercase letters, numbers and hyphens, or leave it empty to make it from the title.`,
   },
   hooks: {
     beforeDuplicate: [({ value }) => value && `${value.slice(0, LONGEST - 5)}-copy`],
