@@ -19,6 +19,9 @@ updates:
         patterns: ['next', 'eslint-config-next', '@next/*']
       react:
         patterns: ['react', 'react-dom', '@types/react', '@types/react-dom']
+      # Payload's packages must all be the same version.
+      payload:
+        patterns: ['payload', '@payloadcms/*']
       # Everything else: minor and patch updates in one PR, major ones separately.
       minor-and-patch:
         patterns: ['*']

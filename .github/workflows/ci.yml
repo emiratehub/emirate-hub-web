@@ -24,8 +24,18 @@ jobs:
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run check:traceability
+      - name: Payload's generated files are up to date
+        run: |
+          npm run generate:types && npm run generate:importmap
+          git diff --exit-code -- payload-types.ts 'app/(payload)/admin/importMap.js' \
+            || { echo '::error::Run npm run generate:types and npm run generate:importmap, then commit the result.'; exit 1; }
+        env:
+          DATABASE_URL: mongodb://127.0.0.1:27018/unused
+          PAYLOAD_SECRET: only-for-this-check-and-not-a-real-secret
+      - run: npm run db:up
       - run: npm test
-      - run: npm run build
+      - run: npm run db:down
+      - run: npm run build # Must work with no database and no settings.
 
   secrets:
     name: Secret scan

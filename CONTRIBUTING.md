@@ -16,7 +16,7 @@ npm ci
 npm run dev
 ```
 
-The site runs at http://localhost:3000 and needs no settings to show content. The enquiry form needs a CRM backend address in `BACKEND_API_URL`. Use a local backend for testing, never the live one.
+The site runs at http://localhost:3000 and needs no settings to show content. Payload and the tests also need a local database: see [local setup](docs/runbooks/local-setup.md). The enquiry form needs a CRM backend address in `BACKEND_API_URL`. Use a local backend for testing, never the live one.
 
 ## Make a change
 

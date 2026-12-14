@@ -1,0 +1,25 @@
+# The local database, for development and tests only.
+# Port 27018, so it can run beside other projects that use MongoDB's usual 27017.
+services:
+  mongo:
+    image: mongo:8.0
+    command: ['--replSet', 'rs0'] # A replica set, because Payload's transactions need one.
+    ports:
+      - '127.0.0.1:27018:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test:
+        - CMD
+        - mongosh
+        - --quiet
+        - --eval
+        - |
+          try { rs.status() } catch { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: '127.0.0.1:27017' }] }) }
+          if (!db.hello().isWritablePrimary) quit(1)
+      interval: 2s
+      timeout: 10s
+      retries: 30
+
+volumes:
+  mongo-data:
