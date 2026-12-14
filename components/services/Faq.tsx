@@ -18,10 +18,6 @@ export default function ServicesFaq({ data: propData }: ServicesFaqProps) {
   const [openId, setOpenId] = useState<number | string | null>(1);
   const [searchQuery, setSearchQuery] = useState("");
 
-  if (data && data.active === false) {
-    return null;
-  }
-
   const sectionHeader = data.sectionHeader || rawFaqData.sectionHeader;
   const helpBox = data.helpBox || rawFaqData.helpBox;
   const items = data.items || rawFaqData.items;
@@ -42,6 +38,10 @@ export default function ServicesFaq({ data: propData }: ServicesFaqProps) {
         (item.category && item.category.toLowerCase().includes(q))
     );
   }, [items, searchQuery]);
+
+  if (data && data.active === false) {
+    return null;
+  }
 
   return (
     <section

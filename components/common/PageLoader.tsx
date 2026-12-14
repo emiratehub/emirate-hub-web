@@ -58,7 +58,7 @@ export default function PageLoader() {
       const isDocumentLoading = document.readyState !== "complete";
 
       if (isDocumentLoading) {
-        setIsLoading(true);
+        queueMicrotask(() => setIsLoading(true));
 
         const handleLoad = () => {
           try {
@@ -106,7 +106,7 @@ export default function PageLoader() {
     const pendingImages = images.filter((img) => !img.complete && img.src);
 
     if (pendingImages.length > 0) {
-      setIsLoading(true);
+      queueMicrotask(() => setIsLoading(true));
 
       let loadedCount = 0;
       const totalPending = pendingImages.length;

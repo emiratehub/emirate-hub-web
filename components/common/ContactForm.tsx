@@ -535,7 +535,7 @@ export default function ContactForm({
                 required
               />
               <span>
-                I'm not a robot{""}
+                I&apos;m not a robot{""}
                 {/* <a href="#" className="text-primary hover:underline font-medium">
                   Privacy Policy
                 </a> */}

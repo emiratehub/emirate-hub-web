@@ -39,16 +39,18 @@ export default function BlogsList({
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [highlightedBlogId, setHighlightedBlogId] = useState<string | null>(null);
 
-  // Sync internal category with prop if provided
-  useEffect(() => {
+  // Follow the category chosen by the parent, when it changes
+  const [lastSelected, setLastSelected] = useState(selectedCategory);
+  if (selectedCategory !== lastSelected) {
+    setLastSelected(selectedCategory);
     setInternalCategory(selectedCategory);
-  }, [selectedCategory]);
+  }
 
   // Filter only active blogs
   const activeBlogs = useMemo(() => {
-    if (!data?.blogs) return [];
+    if (!data.blogs) return [];
     return data.blogs.filter((blog) => blog.active);
-  }, [data?.blogs]);
+  }, [data.blogs]);
 
   // Filtered blogs based on Category and Search
   const filteredBlogs = useMemo(() => {
@@ -200,7 +202,7 @@ export default function BlogsList({
             <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600">
               <FiFilter className="w-4 h-4 text-primary" />
               <span>
-                Found <strong>{filteredBlogs.length}</strong> {filteredBlogs.length === 1 ? "article" : "articles"} matching "<strong>{searchQuery}</strong>"
+                Found <strong>{filteredBlogs.length}</strong> {filteredBlogs.length === 1 ? "article" : "articles"} matching &quot;<strong>{searchQuery}</strong>&quot;
               </span>
             </div>
             <button
@@ -221,7 +223,7 @@ export default function BlogsList({
             </div>
             <h3 className="text-xl font-bold text-gray-900 mb-2">No Articles Found</h3>
             <p className="text-gray-500 text-sm mb-6 leading-relaxed">
-              We couldn't find any articles matching your search query or selected category filter.
+              We couldn&apos;t find any articles matching your search query or selected category filter.
             </p>
             <button
               type="button"
