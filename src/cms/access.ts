@@ -16,7 +16,7 @@ export const isAdminOrSelf: Access = ({ req }) => {
 }
 
 // Without this, anyone could read the bin by adding `?trash=true` to the address.
-const notInBin: Where = { deletedAt: { exists: false } }
+export const notInBin: Where = { deletedAt: { exists: false } }
 
 /** REQ-006: staff see everything. Everyone else sees only what is published, and never the bin. */
 export const publicOrStaff: Access = (args) =>
