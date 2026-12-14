@@ -29,7 +29,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-023 | 0005 | – | – | – | – | Accepted |
 | REQ-024 | 0015 | – | – | – | – | Accepted |
 | REQ-030 | 0005 | – | – | – | – | Accepted |
-| REQ-031 | 0005 | – | – | – | – | Accepted |
+| REQ-031 | 0005 | #17 | #26 | – | `redirects.spec.ts` › REQ-031 | Accepted |
 | REQ-032 | 0005, 0021 | – | – | – | – | Accepted |
 | REQ-040 | 0002, 0019 | – | – | – | – | Accepted |
 | REQ-041 | 0019 | – | – | – | – | Accepted |

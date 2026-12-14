@@ -44,11 +44,11 @@ const defaultCoreServices = [
   { name: "PRO & Government Liaison", href: "/services/pro-government-liaison" },
   {
     name: "Corporate Bank Account",
-    href: "/services/corporate-bank-account-opening",
+    href: "/services/banking",
   },
   {
     name: "Corporate Tax & VAT",
-    href: "/services/corporate-tax-vat-compliance",
+    href: "/services/tax-readiness",
   },
 ];
 
