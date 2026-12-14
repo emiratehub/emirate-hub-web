@@ -4,6 +4,8 @@ One file per decision (ADR). Anyone can propose one, but only the owner accepts 
 
 To add one, copy [the template](0000-template.md) and use the next free number.
 
+How GitHub enforces ADR-0006 and ADR-0007: [repo rules](../runbooks/repo-rules.md).
+
 | ADR | Decision | Status | Date |
 |---|---|---|---|
 | [0001](0001-repos-in-emiratehub-org.md) | Keep the repos in the emiratehub organisation | Accepted | 2026-12-14 |
