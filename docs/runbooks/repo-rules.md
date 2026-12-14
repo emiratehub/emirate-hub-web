@@ -1,6 +1,6 @@
 # Repo rules: what GitHub enforces
 
-**Decisions:** [ADR-0006](../decisions/0006-only-the-owner-merges.md), [ADR-0007](../decisions/0007-public-repos-on-the-free-plan.md)
+**Decisions:** [ADR-0022](../decisions/0022-claude-can-merge-too.md), [ADR-0007](../decisions/0007-public-repos-on-the-free-plan.md)
 **Turned on:** 14 December 2026 (#4)
 
 ## On `main`
@@ -10,12 +10,12 @@
 | Pull requests only | Nobody can push straight to `main` |
 | Five checks must pass | `Checks`, `Secret scan`, `PR title`, `Commit messages`, `Issue link` |
 | Up to date with `main` | A pull request must include the latest `main` before it can be merged |
-| Only `fasluolassery` can merge | Other people with write access can open pull requests, but not merge them |
+| Only `fasluolassery` can merge | Other people with write access can open pull requests, but not merge them. Claude merges through this login |
 | Admins are included | The owner can't skip the rules either |
 | No force pushes or deleting | The history of `main` can't be rewritten |
 | Comments settled | Every review conversation must be marked as resolved |
 
-No approval is required, because GitHub doesn't let people approve their own pull requests. The owner's merge is the approval.
+No approval is required, because GitHub doesn't let people approve their own pull requests. The owner or Claude merges once every check passes.
 
 Only squash merging is allowed. That is a setting of the repo, not of the branch.
 

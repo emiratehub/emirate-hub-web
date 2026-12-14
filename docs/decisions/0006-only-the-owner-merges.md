@@ -1,5 +1,5 @@
 ---
-status: Accepted
+status: Superseded by ADR-0022
 date: 2026-12-14
 deciders: fasluolassery
 requirements: []

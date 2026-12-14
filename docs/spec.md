@@ -68,7 +68,7 @@ All made by the owner on 14 December 2026. Each becomes its own ADR when the rep
 | 0003 | Three repos: website, CRM dashboard, CRM backend | One combined repo |
 | 0004 | Website: new repo with the old history. Backend: transferred. Dashboard: existing copy updated | Empty start with no history |
 | 0005 | Same design, fix what's broken | Copy as is; redesign |
-| 0006 | Only the owner merges | Any teammate approves; two-person review |
+| 0006 | Only the owner merges (replaced by 0022) | Any teammate approves; two-person review |
 | 0007 | Public repos on the free plan, for full rule enforcement at no cost | Paid private; free private |
 | 0008 | The backend is public too, after a credentials check | Backend stays private |
 | 0009 | Basics plus tests for what matters | Basics only; minimum coverage |
@@ -84,12 +84,13 @@ All made by the owner on 14 December 2026. Each becomes its own ADR when the rep
 | 0019 | The backend asks Payload and saves a copy in the CRM database | Memory only; Payload pushes changes |
 | 0020 | Launch in three steps; Sanity kept 30 days | Everything in one go |
 | 0021 | The eight smaller decisions in section 10 | |
+| 0022 | The owner or Claude merges, after all checks pass | Only the owner |
 
 ### Accepted risks
 | Risk | What reduces it |
 |---|---|
 | No staging site | Full rehearsal on the owner's computer, three-step launch, quick way back |
-| One person merges and releases | Written runbooks; the owner can appoint a stand-in |
+| One person releases | Written runbooks; the owner can appoint a stand-in |
 | Website, CRM and API share one server | Daily backups kept off the server, uptime alerts, builds run on GitHub |
 
 ## 4. How it fits together
@@ -250,11 +251,11 @@ All were **Accepted** by the owner on 14 December 2026. "Test" means an automate
 | Branches | `type/issue-short-name` |
 | Commits and PR titles | Conventional Commits |
 | PRs | Say `Closes #N`, list the requirements, and show evidence |
-| Merging | Squash merge, by the owner only, after checks pass |
+| Merging | Squash merge, by the owner or Claude, after checks pass |
 | Tracking | One GitHub Project across the three repos, with a milestone per phase |
 | Tracing | `docs/traceability.md`, checked automatically |
-| Dependencies | Dependabot PRs, merged by the owner |
-| AI tools | Stay within the issue. Never merge, release or make a decision |
+| Dependencies | Dependabot PRs, merged by the owner or Claude |
+| AI tools | Stay within the issue. Never release or make a decision. Claude can merge after checks pass |
 | Writing | Plain English. No secrets, server details or customer data |
 
 **Checks on every PR:** build, types, lint, secret scan, tests, issue link, title format and the traceability check.

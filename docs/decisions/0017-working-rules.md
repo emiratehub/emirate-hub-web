@@ -33,6 +33,8 @@ Chosen: **option 1**. They are already proven in the owner's other projects.
 10. Dependabot PRs, merged by the owner.
 11. Plain English, with no customer data, passwords or server details.
 
+**Changed by [ADR-0022](0022-claude-can-merge-too.md):** Claude can now merge too, including Dependabot PRs.
+
 ## Consequences
 
 - Good: anyone can follow a change from need to release

@@ -3,7 +3,7 @@
 The rules in [`AGENTS.md`](AGENTS.md) apply to people and AI tools alike. The main ones:
 
 - Every change starts with an issue, and each pull request closes one.
-- All checks must pass, and then the owner merges.
+- All checks must pass, and then the owner or Claude merges.
 - Only the owner makes decisions. If something is undecided, open a Decision issue.
 - This repo is public. Never put passwords, server details or customer data in code, issues or pull requests.
 
