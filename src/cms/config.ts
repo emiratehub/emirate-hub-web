@@ -5,7 +5,7 @@ import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig } from 'payload'
 import sharp from 'sharp'
 
-import { Users } from './collections/Users'
+import { users } from './collections/Users'
 import type { CmsEnv } from './env'
 
 const root = process.cwd()
@@ -23,9 +23,9 @@ export const cmsConfig = ({ databaseUrl, secret, siteUrl }: CmsEnv) =>
     upload: { limits: { fileSize: 10 * 1024 * 1024 } },
     graphQL: { disable: true },
     telemetry: false,
-    collections: [Users],
+    collections: [users({ secureCookies: siteUrl.startsWith('https://') })],
     admin: {
-      user: Users.slug,
+      user: 'users',
       importMap: { baseDir: root },
       meta: { titleSuffix: ' | Emirate Hub admin', robots: 'noindex, nofollow' },
     },

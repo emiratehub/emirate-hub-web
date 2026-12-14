@@ -12,7 +12,8 @@ const read = (p: string) => readFileSync(path.join(root, p), 'utf8')
 const testDirs = ['tests/int', 'tests/e2e'].filter((dir) => existsSync(path.join(root, dir)))
 const testFiles = Object.fromEntries(
   testDirs.flatMap((dir) =>
-    readdirSync(path.join(root, dir))
+    // A test in a subfolder is named with its folder, for example `cms/accounts.spec.ts`.
+    readdirSync(path.join(root, dir), { recursive: true, encoding: 'utf8' })
       .filter((f) => f.endsWith('.spec.ts'))
       .map((f) => [f, read(path.join(dir, f))]),
   ),
