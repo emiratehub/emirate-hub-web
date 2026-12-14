@@ -1,4 +1,4 @@
-import type { CollectionBeforeValidateHook, TextField } from 'payload'
+import type { CollectionBeforeValidateHook, FieldAccess, TextField } from 'payload'
 
 import { isAdminField } from '../access'
 
@@ -13,23 +13,33 @@ const toWebName = (text: string) =>
     .slice(0, LONGEST)
     .replace(/^-|-$/g, '')
 
+const CHANGED_BY: Record<'admins' | 'nobody' | 'staff', { access: FieldAccess; help: string }> = {
+  admins: { access: isAdminField, help: 'Used in the web address. Only admins can change it once saved.' },
+  nobody: { access: () => false, help: "The CRM stores this name, so it can't change once saved." },
+  staff: { access: () => true, help: 'Used in the web address. Changing it later breaks links to it.' },
+}
+
 /**
  * The part of a web address that names an item, such as `visa-services`. The CRM uses it too.
- * If left empty, it's made from the field called `from`. Only admins can change it once saved,
- * or nobody if it's `locked`.
+ * If left empty, it's made from the field called `from`. `changedBy` says who
+ * can change it once saved.
  */
-export const webName = ({ from, locked = false }: { from: string; locked?: boolean }): TextField => ({
+export const webName = ({
+  from,
+  changedBy = 'admins',
+}: {
+  from: string
+  changedBy?: keyof typeof CHANGED_BY
+}): TextField => ({
   name: 'webName',
   label: 'Web name',
   type: 'text',
   required: true,
   unique: true,
-  access: { update: locked ? () => false : isAdminField },
+  access: { update: CHANGED_BY[changedBy].access },
   admin: {
     position: 'sidebar',
-    description: locked
-      ? "The CRM stores this name, so it can't change once saved. Leave it empty to make it from the title."
-      : 'Used in the web address, like visa-services. Leave it empty to make it from the title.',
+    description: `${CHANGED_BY[changedBy].help} Leave it empty to make it from the title.`,
   },
   hooks: {
     beforeDuplicate: [({ value }) => value && `${value.slice(0, LONGEST - 5)}-copy`],

@@ -51,7 +51,7 @@ const restoreAsDraft = (
   },
 })
 
-/** Drafts and earlier versions for a list. */
+/** Drafts, earlier versions and a bin for a list. */
 export const withDrafts = (
   collection: CollectionConfig,
   { onlyAdminsUnpublish = false }: { onlyAdminsUnpublish?: boolean } = {},
@@ -60,6 +60,7 @@ export const withDrafts = (
   const slug = collection.slug as CollectionSlug
   return {
     ...collection,
+    trash: true,
     versions: { drafts: true, maxPerDoc: VERSIONS_KEPT },
     access: { readVersions: isStaff, ...collection.access },
     endpoints: [

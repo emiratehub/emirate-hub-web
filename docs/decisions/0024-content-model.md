@@ -41,6 +41,7 @@ Publishing at a set time isn't included, because it needs a background job on th
 - Each website page is one settings page (a Payload global). Its sections are fixed groups, each with a "Show this section" switch.
 - A published page can't be unpublished, because the website would have nothing to show. Its sections can be switched off.
 - Restoring uses our own address instead of Payload's. Payload's "restore as draft" replaces what visitors see on a settings page, and skips the checks.
+- Payload lets anyone read binned items by asking for them, so every list hides its bin from visitors.
 - Web names are 60 characters at most: lowercase letters, numbers and single hyphens.
 
 ## Consequences

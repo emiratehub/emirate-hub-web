@@ -68,6 +68,10 @@ export interface Config {
   blocks: {};
   collections: {
     services: Service;
+    posts: Post;
+    categories: Category;
+    testimonials: Testimonial;
+    'legal-pages': LegalPage;
     media: Media;
     'lead-statuses': LeadStatus;
     users: User;
@@ -80,6 +84,10 @@ export interface Config {
   collectionsJoins: {};
   collectionsSelect: {
     services: ServicesSelect<false> | ServicesSelect<true>;
+    posts: PostsSelect<false> | PostsSelect<true>;
+    categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
+    'legal-pages': LegalPagesSelect<false> | LegalPagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'lead-statuses': LeadStatusesSelect<false> | LeadStatusesSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
@@ -133,7 +141,7 @@ export interface Service {
   id: string;
   title: string;
   /**
-   * Used in the web address, like visa-services. Leave it empty to make it from the title.
+   * Used in the web address. Only admins can change it once saved. Leave it empty to make it from the title.
    */
   webName: string;
   /**
@@ -218,6 +226,160 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts".
+ */
+export interface Post {
+  id: string;
+  title: string;
+  /**
+   * Shown on the blog page and under the title.
+   */
+  excerpt: string;
+  image: string | Media;
+  /**
+   * The reading time is worked out for you.
+   */
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  keyPoints?:
+    | {
+        text: string;
+        id?: string | null;
+      }[]
+    | null;
+  quote?: string | null;
+  /**
+   * Used in the web address. Changing it later breaks links to it. Leave it empty to make it from the title.
+   */
+  webName: string;
+  category: string | Category;
+  /**
+   * Filled in the first time you publish.
+   */
+  publishedOn?: string | null;
+  tags?: string[] | null;
+  author: {
+    name: string;
+    role?: string | null;
+    picture?: (string | null) | Media;
+  };
+  /**
+   * What people see on Google and in shared links. Empty boxes use the text on the page.
+   */
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    shareTitle?: string | null;
+    shareDescription?: string | null;
+    shareImage?: (string | null) | Media;
+    hideFromSearch?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * The filters on the blog page. A new name shows on every post in the category.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories".
+ */
+export interface Category {
+  id: string;
+  title: string;
+  /**
+   * Used in the web address. Changing it later breaks links to it. Leave it empty to make it from the title.
+   */
+  webName: string;
+  position: number;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials".
+ */
+export interface Testimonial {
+  id: string;
+  name: string;
+  role?: string | null;
+  company?: string | null;
+  quote: string;
+  picture?: (string | null) | Media;
+  rating: '1' | '2' | '3' | '4' | '5';
+  /**
+   * Where the picture sits in the section, in percent.
+   */
+  place: {
+    fromLeft: number;
+    fromTop: number;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * Privacy Policy and Terms.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-pages".
+ */
+export interface LegalPage {
+  id: string;
+  title: string;
+  content: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  /**
+   * Used in the web address. Only admins can change it once saved. Leave it empty to make it from the title.
+   */
+  webName: string;
+  /**
+   * What people see on Google and in shared links. Empty boxes use the text on the page.
+   */
+  seo?: {
+    title?: string | null;
+    description?: string | null;
+    shareTitle?: string | null;
+    shareDescription?: string | null;
+    shareImage?: (string | null) | Media;
+    hideFromSearch?: boolean | null;
+  };
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+  _status?: ('draft' | 'published') | null;
 }
 /**
  * The steps an enquiry goes through in the CRM. Changes here apply as soon as you save.
@@ -351,6 +513,22 @@ export interface PayloadLockedDocument {
         value: string | Service;
       } | null)
     | ({
+        relationTo: 'posts';
+        value: string | Post;
+      } | null)
+    | ({
+        relationTo: 'categories';
+        value: string | Category;
+      } | null)
+    | ({
+        relationTo: 'testimonials';
+        value: string | Testimonial;
+      } | null)
+    | ({
+        relationTo: 'legal-pages';
+        value: string | LegalPage;
+      } | null)
+    | ({
         relationTo: 'media';
         value: string | Media;
       } | null)
@@ -431,6 +609,105 @@ export interface ServicesSelect<T extends boolean = true> {
         description?: T;
         id?: T;
       };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        shareTitle?: T;
+        shareDescription?: T;
+        shareImage?: T;
+        hideFromSearch?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "posts_select".
+ */
+export interface PostsSelect<T extends boolean = true> {
+  title?: T;
+  excerpt?: T;
+  image?: T;
+  content?: T;
+  keyPoints?:
+    | T
+    | {
+        text?: T;
+        id?: T;
+      };
+  quote?: T;
+  webName?: T;
+  category?: T;
+  publishedOn?: T;
+  tags?: T;
+  author?:
+    | T
+    | {
+        name?: T;
+        role?: T;
+        picture?: T;
+      };
+  seo?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+        shareTitle?: T;
+        shareDescription?: T;
+        shareImage?: T;
+        hideFromSearch?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "categories_select".
+ */
+export interface CategoriesSelect<T extends boolean = true> {
+  title?: T;
+  webName?: T;
+  position?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "testimonials_select".
+ */
+export interface TestimonialsSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  company?: T;
+  quote?: T;
+  picture?: T;
+  rating?: T;
+  place?:
+    | T
+    | {
+        fromLeft?: T;
+        fromTop?: T;
+      };
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+  _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "legal-pages_select".
+ */
+export interface LegalPagesSelect<T extends boolean = true> {
+  title?: T;
+  content?: T;
+  webName?: T;
   seo?:
     | T
     | {

@@ -74,3 +74,24 @@ export const addPicture = async (cms: Cms, alt = 'A teal wall') => {
   const file = { data, mimetype: 'image/png', name: 'teal.png', size: data.length }
   return (await cms.payload.create({ collection: 'media', data: { alt }, file })).id
 }
+
+/** What the writing box saves for a few paragraphs, plus any other nodes. */
+export const writing = (text: string, ...others: object[]) => ({
+  root: {
+    type: 'root',
+    version: 1,
+    direction: 'ltr',
+    format: '',
+    indent: 0,
+    children: [paragraph({ type: 'text', version: 1, text, format: 0, mode: 'normal', style: '', detail: 0 }), ...others],
+  },
+})
+export const paragraph = (...children: object[]) => ({
+  type: 'paragraph',
+  version: 1,
+  direction: 'ltr',
+  format: '',
+  indent: 0,
+  textFormat: 0,
+  children,
+})

@@ -1,16 +1,20 @@
 import path from 'node:path'
 
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
-import { lexicalEditor } from '@payloadcms/richtext-lexical'
 import { buildConfig, type Config } from 'payload'
 import sharp from 'sharp'
 
 import { withActionLog } from './action-log/with-action-log'
+import { categories } from './collections/Categories'
 import { allowOneDefault, leadStatuses } from './collections/LeadStatuses'
+import { legalPages } from './collections/LegalPages'
 import { media } from './collections/Media'
+import { posts } from './collections/Posts'
 import { services } from './collections/Services'
+import { testimonials } from './collections/Testimonials'
 import { users } from './collections/Users'
 import type { CmsEnv } from './env'
+import { writingBox } from './writing-box'
 
 const root = process.cwd()
 
@@ -28,13 +32,17 @@ export const cmsConfig = (
     secret,
     // Without ensureIndexes, the first save on a new database can fail while indexes are being built.
     db: mongooseAdapter({ url: databaseUrl, ensureIndexes: true }),
-    editor: lexicalEditor(),
+    editor: writingBox,
     sharp,
     upload: { limits: { fileSize: 10 * 1024 * 1024 } },
     graphQL: { disable: true },
     telemetry: false,
     collections: [
       services,
+      posts,
+      categories,
+      testimonials,
+      legalPages,
       media({ mediaDir }),
       leadStatuses,
       users({ secureCookies: siteUrl.startsWith('https://') }),

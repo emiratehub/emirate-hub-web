@@ -59,7 +59,7 @@ export const leadStatuses: CollectionConfig = {
   },
   fields: [
     { name: 'title', label: 'Title', type: 'text', required: true },
-    webName({ from: 'title', locked: true }),
+    webName({ from: 'title', changedBy: 'nobody' }),
     {
       name: 'position',
       label: 'Position',
