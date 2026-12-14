@@ -23,6 +23,7 @@ beforeAll(async () => {
       withDrafts({ slug: 'deals', access, fields: [title] }, { onlyAdminsUnpublish: true }),
     ],
     globals: [
+      ...(config.globals ?? []),
       pageWithDrafts({
         slug: 'welcome',
         label: 'Welcome page',
