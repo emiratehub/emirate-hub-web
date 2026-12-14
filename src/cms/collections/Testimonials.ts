@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { binOrDelete, isAdmin, isStaff, publicOrStaff } from '../access'
+import { picture } from '../fields/links-to'
 import { withDrafts } from '../publishing'
 
 const percent = (name: string, label: string) => ({
@@ -32,7 +33,7 @@ export const testimonials: CollectionConfig = withDrafts({
     { name: 'role', label: 'Job title', type: 'text' },
     { name: 'company', label: 'Company', type: 'text' },
     { name: 'quote', label: 'What they said', type: 'textarea', required: true },
-    { name: 'picture', label: 'Picture', type: 'upload', relationTo: 'media' },
+    picture('picture', 'Picture', { optional: true }),
     {
       name: 'rating',
       label: 'Stars',

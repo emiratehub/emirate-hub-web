@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
-import { binOrDelete, isAdmin, isStaff, publicOrStaff } from '../access'
+import { binOrDelete, isAdmin, isStaff, notInBin, publicOrStaff } from '../access'
+import { picture } from '../fields/links-to'
 import { seo } from '../fields/seo'
 import { keepWhenRestoring, webName } from '../fields/web-name'
 import { withDrafts } from '../publishing'
@@ -39,7 +40,7 @@ export const posts: CollectionConfig = withDrafts({
       required: true,
       admin: { description: 'Shown on the blog page and under the title.' },
     },
-    { name: 'image', label: 'Main picture', type: 'upload', relationTo: 'media', required: true },
+    picture('image', 'Main picture'),
     {
       name: 'content',
       label: 'Post',
@@ -62,6 +63,7 @@ export const posts: CollectionConfig = withDrafts({
       type: 'relationship',
       relationTo: 'categories',
       required: true,
+      filterOptions: notInBin,
       admin: { position: 'sidebar' },
     },
     {
@@ -78,7 +80,7 @@ export const posts: CollectionConfig = withDrafts({
       fields: [
         { name: 'name', label: 'Name', type: 'text', required: true },
         { name: 'role', label: 'Job title', type: 'text' },
-        { name: 'picture', label: 'Picture', type: 'upload', relationTo: 'media' },
+        picture('picture', 'Picture', { optional: true }),
       ],
     },
     seo(),

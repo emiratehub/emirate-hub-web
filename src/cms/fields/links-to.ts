@@ -1,5 +1,7 @@
 import type { CollectionSlug, RelationshipField, UploadField, Where } from 'payload'
 
+import { notInBin } from '../access'
+
 type Options = { help?: string; optional?: boolean }
 type Many = Options & { most: number }
 
@@ -54,5 +56,6 @@ export const picture = (name: string, label: string, { help, optional }: Options
   type: 'upload',
   relationTo: 'media',
   required: !optional,
+  filterOptions: notInBin, // An earlier version can still point to a picture that was binned since.
   admin: { description: help },
 })

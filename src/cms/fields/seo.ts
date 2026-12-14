@@ -1,5 +1,7 @@
 import type { Field, GroupField } from 'payload'
 
+import { picture } from './links-to'
+
 /** ADR-0024 Q12: what search engines and shared links show. Empty boxes use the page's own text. */
 export const seo = (condition?: NonNullable<Field['admin']>['condition']): GroupField => ({
   name: 'seo',
@@ -14,7 +16,7 @@ export const seo = (condition?: NonNullable<Field['admin']>['condition']): Group
     { name: 'description', label: 'Search description', type: 'textarea' },
     { name: 'shareTitle', label: 'Sharing title', type: 'text' },
     { name: 'shareDescription', label: 'Sharing text', type: 'textarea' },
-    { name: 'shareImage', label: 'Sharing picture', type: 'upload', relationTo: 'media' },
+    picture('shareImage', 'Sharing picture', { optional: true }),
     { name: 'hideFromSearch', label: 'Hide from search engines', type: 'checkbox', defaultValue: false },
   ],
 })

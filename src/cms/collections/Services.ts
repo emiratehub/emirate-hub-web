@@ -1,7 +1,7 @@
 import type { CollectionConfig, Condition, UploadFieldSingleValidation } from 'payload'
 import { upload } from 'payload/shared'
 
-import { isAdmin, isAdminField, isStaff, publicOrStaff } from '../access'
+import { isAdmin, isAdminField, isStaff, notInBin, publicOrStaff } from '../access'
 import { seo } from '../fields/seo'
 import { keepWhenRestoring, webName } from '../fields/web-name'
 import { withDrafts } from '../publishing'
@@ -68,6 +68,7 @@ export const services: CollectionConfig = withDrafts(
         relationTo: 'media',
         admin: { condition: hasPage, description: 'A main service needs one.' },
         validate: neededForMain,
+        filterOptions: notInBin,
       },
       {
         name: 'keyFeatures',

@@ -1,0 +1,89 @@
+import {
+  APIError,
+  type CollectionBeforeChangeHook,
+  type CollectionBeforeDeleteHook,
+  type CollectionConfig,
+  type Config,
+  type PayloadRequest,
+  type Where,
+} from 'payload'
+
+type Doc = Record<string, unknown> & { id: string }
+
+const MOST_PLACES = 5
+const ALL = { limit: 0, pagination: false } as const
+const text = (label: unknown, otherwise: string) => (typeof label === 'string' ? label : otherwise)
+
+/**
+ * ADR-0024 Q10: where an item is used, such as `['Home page', 'Posts: How to start']`. Looks at what
+ * visitors see and at the newest draft. Earlier versions and the bin don't count.
+ *
+ * IDs are never repeated, so finding one anywhere in an item means it's used there. This covers
+ * every kind of field, including the writing box, without a list to keep up to date.
+ */
+export const whereUsed = async (req: PayloadRequest, collection: string, id: string) => {
+  const { config, db } = req.payload
+  const uses = (doc: unknown) => JSON.stringify(doc ?? null).includes(`"${id}"`)
+  const places: string[] = []
+
+  for (const { slug, label, versions } of config.globals) {
+    const newest = versions?.drafts
+      ? (await db.findGlobalVersions({ global: slug, limit: 1, pagination: false, sort: '-updatedAt', req })).docs
+      : []
+    if (uses(await db.findGlobal({ slug, req })) || uses(newest)) places.push(text(label, slug))
+  }
+
+  for (const { admin, auth, labels, slug, trash, versions } of config.collections) {
+    if (auth || slug === 'action-log' || slug.startsWith('payload-')) continue
+    const where: Where = trash ? { deletedAt: { exists: false } } : {}
+    const saved = (await db.find<Doc>({ collection: slug, where, ...ALL, req })).docs
+    const drafts = versions?.drafts
+      ? (await db.queryDrafts<Doc>({ collection: slug, ...ALL, req })).docs
+      : []
+    const newest = new Map(drafts.map((doc) => [String(doc.id), doc]))
+    for (const doc of saved) {
+      const draft = newest.get(String(doc.id))
+      const isItself = slug === collection && String(doc.id) === id
+      if (isItself || !(uses(doc) || uses(draft))) continue
+      const title = (draft ?? doc)[admin.useAsTitle ?? 'id'] ?? doc.id
+      places.push(`${text(labels.plural, slug)}: ${title}`)
+    }
+  }
+  return places
+}
+
+const refuseIfUsed = async (req: PayloadRequest, collection: string, id: string) => {
+  const places = await whereUsed(req, collection, id)
+  if (!places.length) return
+  const more = places.length - MOST_PLACES
+  const list = places.slice(0, MOST_PLACES).join(', ') + (more > 0 ? ` and ${more} more` : '')
+  throw new APIError(`This is still used in: ${list}. Remove it there first.`, 409, null, true)
+}
+
+const beforeBin: CollectionBeforeChangeHook = async ({ collection, data, operation, originalDoc, req }) => {
+  if (operation === 'update' && data.deletedAt && !originalDoc.deletedAt) {
+    await refuseIfUsed(req, collection.slug, String(originalDoc.id))
+  }
+  return data
+}
+
+const beforeDelete: CollectionBeforeDeleteHook = ({ collection, id, req }) =>
+  refuseIfUsed(req, collection.slug, String(id))
+
+const protect = (collection: CollectionConfig): CollectionConfig =>
+  collection.auth
+    ? collection
+    : {
+        ...collection,
+        hooks: {
+          ...collection.hooks,
+          beforeChange: [...(collection.hooks?.beforeChange ?? []), beforeBin],
+          beforeDelete: [...(collection.hooks?.beforeDelete ?? []), beforeDelete],
+        },
+      }
+
+/** Stops anything that's still used somewhere from being binned or deleted. */
+export const withInUseCheck = (config: Config): Config => ({
+  ...config,
+  collections: config.collections?.map(protect),
+})
