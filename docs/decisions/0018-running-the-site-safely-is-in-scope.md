@@ -25,4 +25,4 @@ Chosen: **option 1**. The areas are an admin action log, security, privacy, sear
 
 - Good: the site can be run and recovered by someone else
 - Cost: more work before launch
-- Accepted risks: no staging site, one person who merges and releases, and one server for the website, CRM and API
+- Accepted risks: no staging site, one person who releases, and one server for the website, CRM and API
