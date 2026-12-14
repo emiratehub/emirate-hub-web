@@ -307,16 +307,19 @@ it('REQ-050: if the log is broken, a wrong password still gets the usual answer'
   expect(res.status).toBe(401)
 })
 
-it('REQ-050: every collection is covered', async () => {
-  const ours = ['users', 'media', 'notes']
-  for (const slug of ours) {
-    const { hooks } = cms.payload.collections[slug as 'users'].config
+it('REQ-050: every collection and settings page is covered', async () => {
+  const { collections, globals } = cms.payload.config
+  // Payload's own housekeeping, such as each person's column choices, is not recorded.
+  const ours = collections.filter(({ slug }) => slug !== 'action-log' && !slug.startsWith('payload-'))
+  expect(ours.map(({ slug }) => slug)).toEqual(expect.arrayContaining(['users', 'media', 'notes']))
+  for (const { hooks, slug } of ours) {
     const names = [...hooks.afterChange, ...hooks.beforeDelete].map((hook) => hook.name)
     expect(names, slug).toEqual(expect.arrayContaining(['recordChange', 'recordDelete']))
   }
-  // Payload's own housekeeping, such as each person's column choices, is not recorded.
-  const others = Object.keys(cms.payload.collections).filter((slug) => !ours.includes(slug))
-  expect(others.filter((slug) => !slug.startsWith('payload-'))).toEqual(['action-log'])
+  expect(globals.map(({ slug }) => slug)).toContain('contact')
+  for (const { hooks, slug } of globals) {
+    expect(hooks.afterChange.map((hook) => hook.name), slug).toContain('recordGlobalChange')
+  }
 })
 
 it('REQ-050: entries are deleted after 12 months', async () => {

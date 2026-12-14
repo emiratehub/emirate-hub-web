@@ -28,6 +28,7 @@ export const actionLog: CollectionConfig = {
   slug: 'action-log',
   labels: { singular: 'Log entry', plural: 'Action log' },
   admin: {
+    group: 'Admin',
     useAsTitle: 'action',
     listSearchableFields: ['person', 'item', 'action'],
     defaultColumns: ['createdAt', 'person', 'action', 'area', 'item'],

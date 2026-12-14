@@ -13,6 +13,7 @@ export const media = ({ mediaDir }: { mediaDir: string }): CollectionConfig => (
   slug: 'media',
   labels: { singular: 'Image', plural: 'Images' },
   admin: {
+    group: 'Content',
     useAsTitle: 'alt',
     defaultColumns: ['filename', 'alt', 'updatedAt'],
     description: 'Pictures for the website: PNG, JPEG, WebP or AVIF, up to 10 MB.',

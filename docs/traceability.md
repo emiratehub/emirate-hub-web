@@ -11,14 +11,14 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-001 | 0013, 0023 | #28, #42 | #36, #43 | – | `cms/accounts.spec.ts` › REQ-001 | Done |
 | REQ-002 | 0013 | – | – | – | – | Accepted |
 | REQ-003 | 0013 | – | – | – | – | Accepted |
-| REQ-004 | 0013 | – | – | – | – | Accepted |
+| REQ-004 | 0013, 0024 | #47 | #55 | – | `cms/services.spec.ts` › REQ-004 | Accepted |
 | REQ-005 | 0013 | #28 | #36 | – | `cms/accounts.spec.ts` › REQ-005 | Done |
-| REQ-006 | 0005, 0024 | #46 | #54 | – | `cms/publishing.spec.ts` › REQ-006 | Accepted |
+| REQ-006 | 0005, 0024 | #46, #47 | #54, #55 | – | `cms/publishing.spec.ts` › REQ-006, `cms/services.spec.ts` › REQ-006 | Accepted |
 | REQ-007 | 0005 | – | – | – | – | Accepted |
-| REQ-008 | 0018, 0024 | #46 | #54 | – | `cms/publishing.spec.ts` › REQ-008 | Accepted |
+| REQ-008 | 0018, 0024 | #46, #47 | #54, #55 | – | `cms/publishing.spec.ts` › REQ-008, `cms/services.spec.ts` › REQ-008 | Accepted |
 | REQ-009 | 0012 | – | – | – | – | Accepted |
 | REQ-010 | 0002 | – | – | – | – | Accepted |
-| REQ-011 | 0002, 0019 | – | – | – | – | Accepted |
+| REQ-011 | 0002, 0019, 0024 | #47 | #55 | – | `cms/services.spec.ts` › REQ-011 | Accepted |
 | REQ-012 | 0011 | – | – | – | – | Accepted |
 | REQ-013 | 0015 | #30, #39, #42 | #38, #40, #43 | – | `cms/media.spec.ts` › REQ-013 | Done |
 | REQ-014 | 0005 | – | – | – | – | Accepted |

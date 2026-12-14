@@ -56,6 +56,7 @@ export const users = ({ secureCookies }: { secureCookies: boolean }): Collection
   slug: 'users',
   labels: { singular: 'Account', plural: 'Accounts' },
   admin: {
+    group: 'Admin',
     useAsTitle: 'name',
     defaultColumns: ['name', 'email', 'role'],
     description: 'People who can sign in here. These are separate from CRM accounts.',

@@ -1,0 +1,102 @@
+import type { CollectionConfig, Condition, UploadFieldSingleValidation } from 'payload'
+import { upload } from 'payload/shared'
+
+import { isAdmin, isAdminField, isStaff, publicOrStaff } from '../access'
+import { seo } from '../fields/seo'
+import { keepWhenRestoring, webName } from '../fields/web-name'
+import { withDrafts } from '../publishing'
+
+/** An offer only names a deal for the CRM, so it has none of the page's text. */
+const hasPage: Condition = (data) => data?.type !== 'offer'
+
+const neededForMain: UploadFieldSingleValidation = (value, options) =>
+  upload(value, { ...options, required: (options.data as { type?: string }).type === 'main' })
+
+/** REQ-011: service pages, home page cards, the enquiry form and the CRM all use this one list. */
+export const services: CollectionConfig = withDrafts(
+  {
+    slug: 'services',
+    labels: { singular: 'Service', plural: 'Services' },
+    admin: {
+      group: 'Content',
+      useAsTitle: 'title',
+      defaultColumns: ['title', 'type', 'position', '_status'],
+      description: 'The CRM only accepts enquiries for published services and offers in this list.',
+    },
+    defaultSort: 'position',
+    trash: true,
+    // REQ-004: only admins bin or delete a service.
+    access: { create: isStaff, read: publicOrStaff, update: isStaff, delete: isAdmin },
+    hooks: { beforeValidate: [keepWhenRestoring('webName', 'type')] },
+    fields: [
+      { name: 'title', label: 'Title', type: 'text', required: true },
+      webName({ from: 'title' }),
+      {
+        name: 'type',
+        label: 'Type',
+        type: 'select',
+        required: true,
+        defaultValue: 'main',
+        access: { update: isAdminField },
+        options: [
+          { label: 'Main service', value: 'main' },
+          { label: 'Additional service', value: 'additional' },
+          { label: 'Offer (no page of its own)', value: 'offer' },
+        ],
+        admin: {
+          position: 'sidebar',
+          description: 'Use an offer for a deal on the home page, like a license package.',
+        },
+      },
+      {
+        name: 'position',
+        label: 'Position',
+        type: 'number',
+        required: true,
+        min: 1,
+        admin: {
+          position: 'sidebar',
+          step: 1,
+          description: 'The order within its type. Position 1 shows as 01.',
+        },
+      },
+      { name: 'tag', label: 'Tag', type: 'text', required: true, admin: { condition: hasPage } },
+      { name: 'description', label: 'Description', type: 'textarea', required: true, admin: { condition: hasPage } },
+      {
+        name: 'image',
+        label: 'Picture',
+        type: 'upload',
+        relationTo: 'media',
+        admin: { condition: hasPage, description: 'A main service needs one.' },
+        validate: neededForMain,
+      },
+      {
+        name: 'keyFeatures',
+        label: "What's included",
+        labels: { singular: 'Line', plural: 'Lines' },
+        type: 'array',
+        required: true,
+        minRows: 1,
+        admin: { condition: hasPage },
+        fields: [{ name: 'text', label: 'Text', type: 'text', required: true }],
+      },
+      { name: 'timeline', label: 'How long it takes', type: 'text', required: true, admin: { condition: hasPage } },
+      { name: 'authority', label: 'Authority or area', type: 'text', required: true, admin: { condition: hasPage } },
+      {
+        name: 'steps',
+        label: 'Steps',
+        labels: { singular: 'Step', plural: 'Steps' },
+        type: 'array',
+        required: true,
+        minRows: 1,
+        admin: { condition: hasPage, description: 'They are numbered for you.' },
+        fields: [
+          { name: 'title', label: 'Title', type: 'text', required: true },
+          { name: 'description', label: 'Description', type: 'textarea', required: true },
+        ],
+      },
+      seo(hasPage),
+    ],
+  },
+  { onlyAdminsUnpublish: true },
+)

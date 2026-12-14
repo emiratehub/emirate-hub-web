@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { type Config, getPayload, handleEndpoints } from 'payload'
+import sharp from 'sharp'
 
 import { cmsConfig } from '../../../src/cms/config'
 
@@ -54,3 +55,22 @@ export const startCms = async (extend?: (config: Config) => Config) => {
 }
 
 export type Cms = Awaited<ReturnType<typeof startCms>>
+
+const PASSWORD = 'three camels at sunset'
+
+/** Makes one admin and one editor, and signs both in. */
+export const addStaff = async (cms: Cms) => {
+  const add = async (name: string, role: 'admin' | 'editor') => {
+    const email = `${name.toLowerCase()}@example.com`
+    await cms.payload.create({ collection: 'users', data: { email, password: PASSWORD, name, role } })
+    return cms.as(email, PASSWORD)
+  }
+  return { boss: await add('Boss', 'admin'), ed: await add('Ed', 'editor') }
+}
+
+/** Saves a small picture, and returns its ID. */
+export const addPicture = async (cms: Cms, alt = 'A teal wall') => {
+  const data = await sharp({ create: { width: 9, height: 9, channels: 3, background: 'teal' } }).png().toBuffer()
+  const file = { data, mimetype: 'image/png', name: 'teal.png', size: data.length }
+  return (await cms.payload.create({ collection: 'media', data: { alt }, file })).id
+}

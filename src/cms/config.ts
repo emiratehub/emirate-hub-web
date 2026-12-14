@@ -7,6 +7,7 @@ import sharp from 'sharp'
 
 import { withActionLog } from './action-log/with-action-log'
 import { media } from './collections/Media'
+import { services } from './collections/Services'
 import { users } from './collections/Users'
 import type { CmsEnv } from './env'
 
@@ -31,7 +32,11 @@ export const cmsConfig = (
     upload: { limits: { fileSize: 10 * 1024 * 1024 } },
     graphQL: { disable: true },
     telemetry: false,
-    collections: [users({ secureCookies: siteUrl.startsWith('https://') }), media({ mediaDir })],
+    collections: [
+      services,
+      media({ mediaDir }),
+      users({ secureCookies: siteUrl.startsWith('https://') }),
+    ],
     i18n: {
       translations: {
         en: {
