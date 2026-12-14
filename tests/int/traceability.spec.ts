@@ -45,4 +45,35 @@ describe('checkTraceability', () => {
   it('reports Done when the test file was deleted', () => {
     expect(run(req('REQ-001', 'Done'), row('REQ-001', proof, 'Done'))).toHaveLength(1)
   })
+
+  const done = (test: string, source?: string) =>
+    run(
+      req('REQ-001', 'Done'),
+      row('REQ-001', test, 'Done'),
+      source === undefined ? {} : { 'login.spec.ts': source },
+    )
+
+  it.each([
+    ['in a line comment', "// it('REQ-001: admin signs in', () => {})"],
+    ['in a block comment', "/* it('REQ-001: admin signs in', () => {}) */"],
+    ['in a skipped group', "describe.skip('login', () => { it('REQ-001: signs in', () => {}) })"],
+    ['beside a test marked only', "it.only('other', () => {}); it('REQ-001: signs in', () => {})"],
+  ])('reports Done when the test is %s', (_, source) => {
+    expect(done(proof, source)).toHaveLength(1)
+  })
+  it('still finds a test after a web address', () => {
+    const source = "const url = 'https://example.com'; it('REQ-001: signs in', () => {})"
+    expect(done(proof, source)).toEqual([])
+  })
+  it('reports proof that belongs to another requirement', () => {
+    const problems = run(
+      [req('REQ-001', 'Done'), req('REQ-002', 'Accepted')].join('\n'),
+      [row('REQ-001', '`a.spec.ts` › REQ-002', 'Done'), row('REQ-002', '–', 'Accepted')].join('\n'),
+      { 'a.spec.ts': "it('REQ-002: other', () => {})" },
+    )
+    expect(problems).toHaveLength(1)
+  })
+  it('reports a manual check with no details', () => {
+    expect(done('Manual:')).toHaveLength(1)
+  })
 })

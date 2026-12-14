@@ -24,5 +24,5 @@ Chosen: **option 3**. The owner wants full enforcement at no cost.
 
 ## Consequences
 
-- Good: failing or unreviewed changes can't be merged
+- Good: changes that fail a check can't be merged
 - Cost: anyone can read the code, docs and issues, so they must never hold secrets, server details or customer data
