@@ -9,15 +9,34 @@ import {
 } from 'payload'
 
 import { isStaff } from './access'
+import { problemInText } from './text-links'
 
 /** ADR-0024 Q6 */
 export const VERSIONS_KEPT = 50
 
 const refuse = (message: string, status: number) => new APIError(message, status, null, true)
 
-/** Payload tells only `beforeOperation` whether this save is a draft. `staysPublic` needs it later. */
-const noteDraft = (req: PayloadRequest, args: object) => {
-  req.context.savesDraft = 'draft' in args && args.draft === true
+type SaveArgs = {
+  data?: { _status?: string; deletedAt?: unknown }
+  draft?: boolean
+  unpublishAllLocales?: boolean
+}
+
+/**
+ * Payload checks only the boxes in the request when something is unpublished or binned. Refuse
+ * requests that use this to publish without the checks.
+ */
+const beforeSave = (req: PayloadRequest, args: object) => {
+  const { data, draft, unpublishAllLocales } = args as SaveArgs
+  // Only `beforeOperation` sees these as they were sent. The checks below need them later.
+  req.context.savesDraft = draft === true
+  req.context.asksToPublish = data?._status === 'published'
+  if (unpublishAllLocales && data?._status !== 'draft') {
+    throw refuse('Publish or unpublish, not both at once.', 400)
+  }
+  if (data?.deletedAt && (draft || data._status === 'published')) {
+    throw refuse("Something in the bin can't be published or saved as a draft.", 400)
+  }
 }
 
 /** Whether this save takes something off the website that visitors can see now. */
@@ -82,17 +101,26 @@ export const withDrafts = (
     hooks: {
       ...hooks,
       beforeOperation: [
-        ({ args, req }) => noteDraft(req, args),
+        ({ args, req }) => beforeSave(req, args),
         ...(hooks.beforeOperation ?? []),
       ],
       beforeChange: [
         // Refused before saving, because a bulk change keeps the items that were already saved.
         async ({ data, operation, originalDoc, req }) => {
+          const after = { ...originalDoc, ...data }
+          const leavesBin = originalDoc?.deletedAt && !after.deletedAt
+          // It may no longer pass the checks, which Payload skips here unless it's being published.
+          if (leavesBin && !req.context.asksToPublish) return { ...data, _status: 'draft' }
+          if (after._status === 'published' && !after.deletedAt) {
+            const itself = { relationTo: slug, value: String(originalDoc?.id) }
+            const problem = await problemInText(req, after, itself)
+            if (problem) throw refuse(problem, 400)
+          }
           if (!onlyAdminsUnpublish || operation !== 'update' || req.user?.role !== 'editor') return data
           const where = { id: { equals: originalDoc.id } }
           const findPublic = () =>
             req.payload.db.findOne<{ id: string; _status?: string }>({ collection: slug, where, req })
-          if (await takesDown(req, { ...originalDoc, ...data }, findPublic)) {
+          if (await takesDown(req, after, findPublic)) {
             throw refuse('Only an admin can take this off the website.', 403)
           }
           return data
@@ -121,7 +149,7 @@ export const pageWithDrafts = (global: GlobalConfig): GlobalConfig => {
     hooks: {
       ...hooks,
       beforeOperation: [
-        ({ args, req }) => noteDraft(req, args),
+        ({ args, req }) => beforeSave(req, args),
         ...(hooks.beforeOperation ?? []),
       ],
       beforeChange: [

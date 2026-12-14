@@ -142,9 +142,12 @@ const recordChange: CollectionAfterChangeHook = async ({ collection, data, doc, 
   }
   if (moved) await save(moved)
   if (collection.versions?.drafts) {
-    const onlyMoved = moved && !fields.length && wasPublic === nowPublic
-    if (onlyMoved) return doc
-    if (nowPublic && savesAs === 'published') await save('published', fields)
+    const published = nowPublic && savesAs === 'published'
+    if (moved && !(moved === 'restored' && published)) {
+      if (fields.length) await save('changed', fields)
+      return doc
+    }
+    if (published) await save('published', fields)
     else if (wasPublic && !nowPublic) await save('unpublished', fields)
     else await save('draft saved', fields)
   } else {
