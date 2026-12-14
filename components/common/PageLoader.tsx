@@ -58,7 +58,10 @@ export default function PageLoader() {
       const isDocumentLoading = document.readyState !== "complete";
 
       if (isDocumentLoading) {
-        queueMicrotask(() => setIsLoading(true));
+        let left = false;
+        queueMicrotask(() => {
+          if (!left) setIsLoading(true);
+        });
 
         const handleLoad = () => {
           try {
@@ -71,6 +74,9 @@ export default function PageLoader() {
         const fallback = setTimeout(handleLoad, 2000);
 
         return () => {
+          // Leaving the page: nothing else would hide the loader
+          left = true;
+          setIsLoading(false);
           window.removeEventListener("load", handleLoad);
           clearTimeout(fallback);
         };
@@ -106,7 +112,10 @@ export default function PageLoader() {
     const pendingImages = images.filter((img) => !img.complete && img.src);
 
     if (pendingImages.length > 0) {
-      queueMicrotask(() => setIsLoading(true));
+      let left = false;
+      queueMicrotask(() => {
+        if (!left) setIsLoading(true);
+      });
 
       let loadedCount = 0;
       const totalPending = pendingImages.length;
@@ -134,6 +143,9 @@ export default function PageLoader() {
       }, 1200);
 
       return () => {
+        // Leaving the page: nothing else would hide the loader
+        left = true;
+        setIsLoading(false);
         clearTimeout(safetyTimer);
         pendingImages.forEach((img) => {
           img.removeEventListener("load", onImageFinish);
