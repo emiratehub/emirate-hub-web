@@ -1,5 +1,5 @@
 interface StructuredDataProps {
-  data: Record<string, any> | Array<Record<string, any>>;
+  data: Record<string, unknown> | Array<Record<string, unknown>>;
 }
 
 export default function StructuredData({ data }: StructuredDataProps) {

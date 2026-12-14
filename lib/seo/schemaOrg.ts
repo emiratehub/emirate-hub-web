@@ -1,3 +1,5 @@
+import { BlogPost } from "@/types/blog/blog";
+import { ServiceItem } from "@/types/service/servicesList";
 import { GlobalSeoData, PageSeoData } from "@/types/seo";
 
 export function buildOrganizationSchema(globalSeo: GlobalSeoData) {
@@ -53,7 +55,7 @@ export function buildBreadcrumbSchema(items: { name: string; url: string }[]) {
   };
 }
 
-export function buildServiceSchema(service: any, globalSeo: GlobalSeoData) {
+export function buildServiceSchema(service: Pick<ServiceItem, "id" | "slug" | "title" | "description" | "image">, globalSeo: GlobalSeoData) {
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
   const serviceSlug = service.slug || service.id;
   const serviceUrl = `${siteUrl}/services/${serviceSlug}`;
@@ -79,7 +81,7 @@ export function buildServiceSchema(service: any, globalSeo: GlobalSeoData) {
   };
 }
 
-export function buildArticleSchema(blog: any, globalSeo: GlobalSeoData) {
+export function buildArticleSchema(blog: BlogPost & { _createdAt?: string; _updatedAt?: string }, globalSeo: GlobalSeoData) {
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
   const postSlug = blog.slug || blog.id;
   const postUrl = `${siteUrl}/blog/${postSlug}`;

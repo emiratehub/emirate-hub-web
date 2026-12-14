@@ -40,7 +40,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const serviceSlug = (service as any).slug || service.id || id;
+  const serviceSlug = service.slug || service.id || id;
   const canonicalUrl = `${siteUrl}/services/${serviceSlug}`;
 
   return {
@@ -93,7 +93,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   }
 
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const serviceSlug = (service as any).slug || service.id || id;
+  const serviceSlug = service.slug || service.id || id;
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", url: `${siteUrl}/` },
     { name: "Services", url: `${siteUrl}/services` },
@@ -106,7 +106,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   return (
     <main>
       <StructuredData data={[breadcrumbSchema, serviceSchema]} />
-      <ServiceDetail service={service as any} relatedServices={relatedServices} />
+      <ServiceDetail service={service} relatedServices={relatedServices} />
     </main>
   );
 }
