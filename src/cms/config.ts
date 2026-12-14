@@ -24,6 +24,16 @@ export const cmsConfig = ({ databaseUrl, secret, siteUrl }: CmsEnv) =>
     graphQL: { disable: true },
     telemetry: false,
     collections: [users({ secureCookies: siteUrl.startsWith('https://') })],
+    i18n: {
+      translations: {
+        en: {
+          // ADR-0023 P5: there is no email service yet.
+          authentication: {
+            forgotPasswordQuestion: 'Forgot your password? Ask an admin to set a new one.',
+          },
+        },
+      },
+    },
     admin: {
       user: 'users',
       importMap: { baseDir: root },
