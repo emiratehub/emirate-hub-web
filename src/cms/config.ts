@@ -2,9 +2,10 @@ import path from 'node:path'
 
 import { mongooseAdapter } from '@payloadcms/db-mongodb'
 import { lexicalEditor } from '@payloadcms/richtext-lexical'
-import { buildConfig } from 'payload'
+import { buildConfig, type Config } from 'payload'
 import sharp from 'sharp'
 
+import { withActionLog } from './action-log/with-action-log'
 import { media } from './collections/Media'
 import { users } from './collections/Users'
 import type { CmsEnv } from './env'
@@ -13,9 +14,12 @@ const root = process.cwd()
 
 export const cmsConfig = (
   { databaseUrl, secret, siteUrl }: CmsEnv,
-  { mediaDir = path.resolve(root, 'media') } = {},
-) =>
-  buildConfig({
+  {
+    mediaDir = path.resolve(root, 'media'),
+    extend = (config) => config,
+  }: { mediaDir?: string; extend?: (config: Config) => Config } = {},
+) => {
+  const config: Config = {
     serverURL: siteUrl,
     cors: [siteUrl],
     csrf: [siteUrl],
@@ -44,4 +48,6 @@ export const cmsConfig = (
       meta: { titleSuffix: ' | Emirate Hub admin', robots: 'noindex, nofollow' },
     },
     typescript: { outputFile: path.resolve(root, 'payload-types.ts') },
-  })
+  }
+  return buildConfig(withActionLog(extend(config)))
+}

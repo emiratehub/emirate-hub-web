@@ -69,6 +69,7 @@ export interface Config {
   collections: {
     users: User;
     media: Media;
+    'action-log': ActionLog;
     'payload-kv': PayloadKv;
     'payload-locked-documents': PayloadLockedDocument;
     'payload-preferences': PayloadPreference;
@@ -78,6 +79,7 @@ export interface Config {
   collectionsSelect: {
     users: UsersSelect<false> | UsersSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
+    'action-log': ActionLogSelect<false> | ActionLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
     'payload-preferences': PayloadPreferencesSelect<false> | PayloadPreferencesSelect<true>;
@@ -181,6 +183,39 @@ export interface Media {
       filename?: string | null;
     };
   };
+}
+/**
+ * Who did what. Nobody can change these entries. Each one is deleted after 12 months.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "action-log".
+ */
+export interface ActionLog {
+  id: string;
+  action:
+    | 'created'
+    | 'changed'
+    | 'draft saved'
+    | 'published'
+    | 'unpublished'
+    | 'binned'
+    | 'restored'
+    | 'deleted'
+    | 'signed in'
+    | 'signed out'
+    | 'sign-in failed'
+    | 'locked out'
+    | 'unlocked'
+    | 'password changed'
+    | 'role changed';
+  person: string;
+  area: string;
+  item?: string | null;
+  itemId?: string | null;
+  fields?: string[] | null;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -314,6 +349,21 @@ export interface MediaSelect<T extends boolean = true> {
               filename?: T;
             };
       };
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "action-log_select".
+ */
+export interface ActionLogSelect<T extends boolean = true> {
+  action?: T;
+  person?: T;
+  area?: T;
+  item?: T;
+  itemId?: T;
+  fields?: T;
+  expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

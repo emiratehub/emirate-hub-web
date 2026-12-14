@@ -1,0 +1,64 @@
+import type { Payload, PayloadRequest } from 'payload'
+
+import type { ACTIONS } from '../collections/ActionLog'
+
+export type Action = (typeof ACTIONS)[number]
+
+export type Entry = {
+  action: Action
+  area: string
+  item?: string
+  itemId?: string
+  /** Names of the changed fields. Never their values. */
+  fields?: string[]
+}
+
+type Person = { name?: string | null; email?: string | null }
+
+export const nameOf = ({ name, email }: Person) => (name ? `${name} (${email})` : String(email))
+
+const twelveMonthsFromNow = () => {
+  const date = new Date()
+  date.setFullYear(date.getFullYear() + 1) // ADR-0021 C7
+  return date.toISOString()
+}
+
+/**
+ * Saves one entry as part of the change it describes, so neither is kept without the other.
+ * If nobody is signed in, the person is "System", for example for `npm run create-admin`.
+ */
+export const record = async (req: PayloadRequest, entry: Entry, person?: Person) => {
+  const who = person ?? req.user
+  try {
+    await req.payload.create({
+      collection: 'action-log',
+      data: { ...entry, person: who ? nameOf(who) : 'System', expiresAt: twelveMonthsFromNow() },
+      depth: 0,
+      req,
+    })
+  } catch (error) {
+    req.context.actionLogFailed = true // See `undoIfNotRecorded`.
+    throw error
+  }
+}
+
+/** Saves an entry about a failed sign-in. A problem here never changes what the person sees. */
+export const recordFailedSignIn = async (
+  payload: Payload,
+  entry: Pick<Entry, 'action' | 'area'>,
+  person?: Person,
+) => {
+  try {
+    await payload.create({
+      collection: 'action-log',
+      data: {
+        ...entry,
+        person: person ? nameOf(person) : 'Unknown account',
+        expiresAt: twelveMonthsFromNow(),
+      },
+      depth: 0,
+    })
+  } catch (err) {
+    payload.logger.error({ err, msg: 'A failed sign-in could not be recorded in the action log.' })
+  }
+}

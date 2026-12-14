@@ -34,6 +34,8 @@ The owner chose the first option in each row when approving the Phase 1 plan.
 - `ensureIndexes` is on. Without it, the first save on a new database can fail.
 - Patched versions of four packages that Payload brings in are set under `overrides` in `package.json`. Remove each one when Payload itself uses a fixed version.
 - Images can be PNG, JPEG, WebP or AVIF, up to 10 MB. Visitors can view an image but can't list them all, and an image in the bin stops showing on the website.
+- A change and its log entry are saved together. If the entry can't be saved, the change is undone. Two exceptions: a failed sign-in gets its usual answer even if it can't be recorded, and an unlock is recorded just after it happens.
+- The log holds the names of changed fields, never their values.
 - `mongodb+srv://` database addresses are refused. The MongoDB driver that Payload uses has a published hole for them ([GHSA-qmhq-mh7j-xr7c](https://github.com/advisories/GHSA-qmhq-mh7j-xr7c)), fixed only in a driver version Payload doesn't support yet. Plain `mongodb://` addresses aren't affected.
 
 ## Consequences

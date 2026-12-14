@@ -3,20 +3,22 @@ import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
-import { getPayload, handleEndpoints } from 'payload'
+import { type Config, getPayload, handleEndpoints } from 'payload'
 
 import { cmsConfig } from '../../../src/cms/config'
 
 const SITE = 'http://localhost:3000'
 const SERVER = process.env.TEST_DATABASE_SERVER ?? 'mongodb://127.0.0.1:27018'
 
-/** Starts Payload on its own new database and image folder. `stop` deletes both. */
-export const startCms = async () => {
+/** Starts Payload on its own new database and image folder. `stop` deletes both.
+ * `extend` adds collections that exist only in a test. */
+export const startCms = async (extend?: (config: Config) => Config) => {
   const name = `test-${randomUUID()}`
   const databaseUrl = `${SERVER}/${name}?replicaSet=rs0&directConnection=true`
   const mediaDir = await mkdtemp(path.join(tmpdir(), 'cms-media-'))
-  const config = cmsConfig({ databaseUrl, secret: randomUUID(), siteUrl: SITE }, { mediaDir })
-  const payload = await getPayload({ config, key: name })
+  const config = cmsConfig({ databaseUrl, secret: randomUUID(), siteUrl: SITE }, { mediaDir, extend })
+  // Without a `key`, this is the same Payload that answers `request` below.
+  const payload = await getPayload({ config })
 
   /** Calls Payload's API the way a browser would, so access rules apply. */
   const request = (path: string, init?: RequestInit) =>
