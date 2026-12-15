@@ -42,6 +42,19 @@ it('REQ-020: every field in today\'s Sanity content is copied or dropped with a 
   expect(() => checkFields(today())).not.toThrow()
 })
 
+it('REQ-020: each recorded field name is listed as it is', () => {
+  for (const [type, paths] of Object.entries(TODAY)) {
+    const rules = FIELDS[type]
+    if (typeof rules?.dropped === 'string') continue
+    for (const path of paths) expect(rules, `${type}.${path}`).toHaveProperty([path])
+  }
+})
+
+it('a list of pictures is one field, as editors see it', () => {
+  const picture = { _type: 'image', asset: { _ref: 'image-x' } }
+  expect(fieldPaths({ _id: 'a', _type: 't', pictures: [picture, picture] })).toEqual(['pictures'])
+})
+
 it('REQ-020: a field nobody listed stops the import, by name', () => {
   const docs = [...today(), itemWith('emirateHomeHero', ['heading.newPart']), itemWith('brandNewType', ['title'])]
   expect(unknownFields(docs)).toEqual(['brandNewType (the whole type)', 'emirateHomeHero.heading.newPart'])

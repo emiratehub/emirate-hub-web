@@ -74,6 +74,7 @@ export interface Config {
     'legal-pages': LegalPage;
     media: Media;
     'lead-statuses': LeadStatus;
+    'import-records': ImportRecord;
     users: User;
     'action-log': ActionLog;
     'payload-kv': PayloadKv;
@@ -90,6 +91,7 @@ export interface Config {
     'legal-pages': LegalPagesSelect<false> | LegalPagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'lead-statuses': LeadStatusesSelect<false> | LeadStatusesSelect<true>;
+    'import-records': ImportRecordsSelect<false> | ImportRecordsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'action-log': ActionLogSelect<false> | ActionLogSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
@@ -438,6 +440,20 @@ export interface LeadStatus {
     border: string;
     text: string;
   };
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "import-records".
+ */
+export interface ImportRecord {
+  id: string;
+  source: string;
+  list: string;
+  itemId: string;
+  fingerprint: string;
+  importedAt: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -797,6 +813,19 @@ export interface LeadStatusesSelect<T extends boolean = true> {
         border?: T;
         text?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "import-records_select".
+ */
+export interface ImportRecordsSelect<T extends boolean = true> {
+  source?: T;
+  list?: T;
+  itemId?: T;
+  fingerprint?: T;
+  importedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

@@ -401,7 +401,8 @@ export const fieldPaths = (doc: SanityDoc) => {
   const paths = new Set<string>()
   const walk = (value: unknown, path: string) => {
     if (Array.isArray(value)) {
-      if (value.every((item) => !item || typeof item !== 'object')) paths.add(path)
+      const isPlain = (item: unknown) => !item || typeof item !== 'object' || isOneField(item)
+      if (value.every(isPlain)) paths.add(path)
       else value.forEach((item) => walk(item, `${path}[]`))
     } else if (value && typeof value === 'object' && !isOneField(value)) {
       for (const [key, inner] of Object.entries(value)) {

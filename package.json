@@ -18,6 +18,7 @@
     "check:traceability": "tsx scripts/check-traceability.ts",
     "import:snapshot": "tsx scripts/import/snapshot.ts",
     "import:fields": "tsx scripts/import/fields.ts",
+    "import": "tsx scripts/import/run.ts",
     "prepare": "husky"
   },
   "dependencies": {
