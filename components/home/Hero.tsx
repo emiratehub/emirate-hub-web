@@ -2,12 +2,11 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import rawHeroData from "@/data/home/hero.json";
 import { HeroData } from "@/types/home/hero";
 import HeroPanoramaBackground from "./HeroPanoramaBackground";
 
 interface HeroProps {
-  data?: HeroData | null;
+  data: HeroData & { serviceTitle?: string };
 }
 
 const renderHighlightedText = (
@@ -77,23 +76,15 @@ const renderHighlightedText = (
   );
 };
 
-const Hero = ({ data: propData }: HeroProps) => {
+const Hero = ({ data }: HeroProps) => {
   const router = useRouter();
   const [isClicked, setIsClicked] = useState(false);
-  const data: HeroData =
-    propData && propData.active !== false && propData.heading
-      ? propData
-      : (rawHeroData as unknown as HeroData);
-
-  if (!data.active) {
-    return null;
-  }
 
   const handleClick = () => {
     setIsClicked(true);
-    const serviceSlug = (data.serviceSlug || "business-incorporation").trim();
-    const rawTopic = data.heading?.highlightedText?.trim() || "UAE Business License";
-    const serviceTopic = rawTopic.replace(/\b\w/g, (char) => char.toUpperCase());
+    // The button asks about the service or offer picked on the Home page.
+    const serviceSlug = data.serviceSlug ?? "";
+    const serviceTopic = data.serviceTitle ?? "";
 
     window.dispatchEvent(
       new CustomEvent("select-contact-service", {
@@ -116,12 +107,8 @@ const Hero = ({ data: propData }: HeroProps) => {
   };
 
   // Safe background images resolution
-  const heroBackgroundImage =
-    data.backgroundImage || rawHeroData.backgroundImage || "/images/hero-panorama.jpg";
-  const heroBackgroundImages =
-    data.backgroundImages && data.backgroundImages.length > 0
-      ? data.backgroundImages
-      : rawHeroData.backgroundImages;
+  const heroBackgroundImage = data.backgroundImage;
+  const heroBackgroundImages = data.backgroundImages;
 
   const buttonBg = data.buttonBackgroundColor || "var(--brand-primary)";
   const buttonText = data.buttonTextColor || "var(--brand-white)";

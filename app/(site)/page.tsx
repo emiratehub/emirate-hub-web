@@ -8,21 +8,12 @@ import Service from "@/components/home/Service";
 import StructuredData from "@/components/seo/StructuredData";
 import Testimonials from "@/components/home/Testimonials";
 
-import {
-  getHomeHeroData,
-  getHomePricingData,
-  getHomeServicesData,
-  getHomeContactData,
-  getHomeBlogSectionData,
-  getHomeFaqData,
-  getHomeTestimonialsData,
-  getServicesSelectOptions,
-  getHomeSeoData,
-  getGlobalSeoData,
-} from "@/lib/sanity/api";
-import { generatePageMetadata } from "@/lib/seo/metadata";
+import { notFound } from "next/navigation";
 
-export const revalidate = 60;
+import { getHomeSeoData, getGlobalSeoData } from "@/lib/sanity/api";
+import { getHome, getPosts, getServices, getTestimonials } from "@/src/web/content";
+import { formChoices, homeSections } from "@/src/web/home";
+import { generatePageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [homeSeo, globalSeo] = await Promise.all([
@@ -33,27 +24,16 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [
-    heroData,
-    pricingData,
-    serviceData,
-    contactData,
-    blogData,
-    faqData,
-    testimonialsData,
-    serviceOptions,
-    globalSeo,
-  ] = await Promise.all([
-    getHomeHeroData(),
-    getHomePricingData(),
-    getHomeServicesData(),
-    getHomeContactData(),
-    getHomeBlogSectionData(),
-    getHomeFaqData(),
-    getHomeTestimonialsData(),
-    getServicesSelectOptions(),
+  const [home, posts, services, testimonials, globalSeo] = await Promise.all([
+    getHome(),
+    getPosts(),
+    getServices(),
+    getTestimonials(),
     getGlobalSeoData(),
   ]);
+  // REQ-015: never published, so there is nothing to show (no old text in its place).
+  if (!home) notFound();
+  const sections = homeSections(home, { posts, testimonials });
 
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
   const webPageSchema = {
@@ -74,15 +54,13 @@ export default async function Home() {
   return (
     <main>
       <StructuredData data={webPageSchema} />
-      {heroData?.active !== false && <Hero data={heroData} />}
-      {pricingData?.active !== false && <PriceCards data={pricingData} />}
-      {serviceData?.active !== false && <Service data={serviceData} />}
-      {contactData?.active !== false && (
-        <ContactUs data={contactData} serviceOptions={serviceOptions} />
-      )}
-      {testimonialsData?.active !== false && <Testimonials data={testimonialsData} />}
-      {blogData?.active !== false && <BlogsAndNews data={blogData} />}
-      {faqData?.active !== false && <Faq data={faqData} />}
+      {sections.hero && <Hero data={sections.hero} />}
+      {sections.pricing && <PriceCards data={sections.pricing} />}
+      {sections.services && <Service data={sections.services} />}
+      {sections.contact && <ContactUs data={sections.contact} serviceOptions={formChoices(services)} />}
+      {sections.testimonials && <Testimonials data={sections.testimonials} />}
+      {sections.blog && <BlogsAndNews data={sections.blog} />}
+      {sections.faq && <Faq data={sections.faq} />}
     </main>
   );
 }

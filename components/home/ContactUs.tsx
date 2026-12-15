@@ -5,7 +5,7 @@ import { motion, Variants } from "framer-motion";
 import { LuSparkles, LuClock, LuShieldCheck } from "react-icons/lu";
 import ContactForm from "@/components/common/ContactForm";
 import { HomeContactData } from "@/types/home/contact";
-import { ServiceSelectOption } from "@/lib/sanity/api";
+import type { SelectOption } from "@/types/common/contactForm";
 
 const headerVariants: Variants = {
   hidden: { opacity: 0, y: -20 },
@@ -20,34 +20,27 @@ const headerVariants: Variants = {
 };
 
 interface ContactUsProps {
-  data?: HomeContactData | null;
-  serviceOptions?: ServiceSelectOption[];
+  data: HomeContactData;
+  serviceOptions: SelectOption[];
 }
 
 export default function ContactUs({ data, serviceOptions }: ContactUsProps) {
-  if (data && data.active === false) {
-    return null;
-  }
-
-  const badgeText = data?.badge || "LET'S TALK BUSINESS";
-  const titlePrefix = data?.titlePrefix ?? "Connect With Our ";
-  const highlightedTitle = data?.highlightedTitle ?? "Experts";
+  const badgeText = data.badge;
+  const titlePrefix = data.titlePrefix;
+  const highlightedTitle = data.highlightedTitle;
   const description =
-    data?.description ||
-    "Have questions about setting up your company in the UAE? Send us a message and our certified setup advisors will get back to you promptly.";
-  const formTitle = data?.formTitle || "Send Us a Message";
+    data.description;
+  const formTitle = data.formTitle;
   const formDescription =
-    data?.formDescription ||
-    "Fill out the form below and our team will get in touch with you shortly.";
-  const advisorImage = data?.advisorImage || "/images/contact-person.jpg";
+    data.formDescription;
+  const advisorImage = data.advisorImage;
   const advisorStatusText =
-    data?.advisorStatusText || "Advisors Available Online";
+    data.advisorStatusText;
   const advisorCalloutText =
-    data?.advisorCalloutText ||
-    "Get free 1-on-1 personalized advisory tailored to your business goals.";
-  const responseTimeText = data?.responseTimeText || "24h Response";
+    data.advisorCalloutText;
+  const responseTimeText = data.responseTimeText;
   const confidentialityText =
-    data?.confidentialityText || "100% Confidential";
+    data.confidentialityText;
 
   return (
     <section
@@ -129,14 +122,14 @@ export default function ContactUs({ data, serviceOptions }: ContactUsProps) {
 
           {/* Photo Column (Second on mobile, Left side on desktop) */}
           <div className="order-2 lg:order-1 lg:col-span-5 relative min-h-95 sm:min-h-115 md:min-h-130 lg:min-h-full rounded-3xl overflow-hidden shadow-[0_12px_35px_rgba(0,0,0,0.08)] group">
-            <Image
+            {advisorImage && <Image
               src={advisorImage}
-              alt="Connect With Us - Business Consultation"
+              alt={data.advisorImageAlt ?? ""}
               fill
               className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
               priority
               sizes="(max-width: 1024px) 100vw, 40vw"
-            />
+            />}
             {/* Soft Dark Gradient Overlay at bottom for contrast */}
             <div className="absolute inset-0 bg-linear-to-t from-black/80 via-black/20 to-transparent" />
 
