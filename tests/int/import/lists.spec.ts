@@ -111,11 +111,11 @@ it('REQ-024: a picture with no description stops the import, by name', () => {
   expect(() => buildItems(unknown)).toThrow(/image-new has no description/)
 })
 
-it('REQ-024: a changed picture file updates the same image', async () => {
+it('REQ-024: a changed picture file is reported, not replaced', async () => {
   const changed = { ...copy, manifest: { ...copy.manifest, pictures: [{ ...copy.manifest.pictures[0] }] } }
   Object.assign(changed.manifest.pictures[0], await picture(`pictures/${P1}.png`, '#00ff00'))
   const report = await importItems(cms.payload, buildItems(changed).filter((item) => item.source === `picture:${P1}`), { write: true })
-  expect(report).toMatchObject({ updated: [`picture:${P1}`] })
+  expect(report.clashes.map((clash) => clash.source)).toEqual([`picture:${P1}`])
   expect((await find('media')).length).toBe(4)
 })
 

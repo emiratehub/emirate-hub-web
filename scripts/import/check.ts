@@ -10,13 +10,16 @@ import { loadEnvConfig } from '@next/env'
 import { type CollectionSlug, getPayload } from 'payload'
 
 import { missingTexts } from '../../src/import/compare'
-import { checkDatabase } from '../../src/import/run'
+import { checkDatabase, databaseNameIn } from '../../src/import/run'
 import type { SanityDoc } from '../../src/import/snapshot'
 
 const main = async () => {
   const { values } = parseArgs({ options: { from: { type: 'string' }, database: { type: 'string' } } })
   if (!values.from || !values.database) throw new Error('Use --from FOLDER --database NAME')
   loadEnvConfig(process.cwd(), true)
+  // Checked before connecting, because connecting can itself write to the database.
+  const named = databaseNameIn(process.env.DATABASE_URL ?? '')
+  if (named !== values.database) throw new Error(`DATABASE_URL names the database "${named}", not "${values.database}".`)
   const { default: config } = await import('../../payload.config')
   const payload = await getPayload({ config })
   checkDatabase(payload, values.database)

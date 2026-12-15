@@ -55,7 +55,7 @@ export type Report = {
   failed?: { source: string; error: string }
 }
 
-type ImportRecord = { id: string; source: string; itemId: string; fingerprint: string; importedAt: string }
+type ImportRecord = { id: string; source: string; itemId: string; fingerprint: string; importedAt: string; file?: string }
 type Doc = { id: string; updatedAt?: string }
 
 const RECORDS = 'import-records' as CollectionSlug
@@ -120,8 +120,14 @@ const decide = async (payload: Payload, item: Item, record: ImportRecord | undef
     if (record.fingerprint === print) return { action: 'unchanged' as const, print }
     const saved = await lastSaved(payload, item, record.itemId)
     if (!saved) return { action: 'clash' as const, print, reason: 'It was deleted in Payload.' }
-    if (new Date(saved) > new Date(record.importedAt)) {
+    // Any save since, whatever the two computers' clocks say: this was Payload's own time of the import.
+    if (new Date(saved).getTime() !== new Date(record.importedAt).getTime()) {
       return { action: 'clash' as const, print, reason: 'Someone changed it in Payload since the last import.' }
+    }
+    // Payload deletes the old file before it saves, so a failure then would break the picture.
+    if (item.file && record.file && record.file !== item.file.sha256) {
+      const reason = 'The picture file changed in Sanity. Upload the new file to this image by hand.'
+      return { action: 'clash' as const, print, reason }
     }
     return { action: 'update' as const, print }
   }
@@ -150,11 +156,20 @@ const write = async (
   print: string,
 ) => {
   const req = await createLocalReq({ context: { actingAs: IMPORTER }, user: IMPORT_ACCOUNT }, payload)
-  await initTransaction(req)
+  const inTransaction = await initTransaction(req)
   try {
-    const draft = item.status === 'draft'
+    // Without one, an item could be saved and its record not, and the next run would call it hand-made.
+    if (!inTransaction) {
+      throw new Error("This database can't keep each item and its record together. It needs a replica set. Nothing was written.")
+    }
+    const where = { id: { equals: record?.itemId } }
+    const isPublic =
+      record && 'collection' in item && (await payload.db.findOne<Doc & { _status?: string }>({ collection: item.collection, where, req }))?._status === 'published'
+    // Saving a draft leaves what visitors see, so switching an item off is an unpublish.
+    const draft = item.status === 'draft' && !isPublic
     const full = item.status ? { ...data, _status: item.status } : data
-    const file = item.file && (await readPicture(item.file))
+    // Only a new picture gets its file. A changed file is reported instead (see `decide`).
+    const file = !record && item.file ? await readPicture(item.file) : undefined
     let id: string
     if ('global' in item) {
       await payload.updateGlobal({ slug: item.global, data: full as never, draft, req, overrideAccess: true })
@@ -166,7 +181,8 @@ const write = async (
       id = String((await payload.create({ collection: item.collection, data: full as never, draft, file, req })).id)
     }
     const importedAt = (await lastSaved(payload, item, id, req)) ?? new Date().toISOString()
-    const fields = { list: 'global' in item ? item.global : item.collection, itemId: id, fingerprint: print, importedAt }
+    const list = 'global' in item ? item.global : item.collection
+    const fields = { list, itemId: id, fingerprint: print, importedAt, file: item.file?.sha256 }
     if (record) {
       await payload.db.updateOne({ collection: RECORDS, id: record.id, data: fields, req })
     } else {
@@ -227,6 +243,9 @@ export const importItems = async (payload: Payload, items: Item[], { write: writ
   }
   return report
 }
+
+/** The database a `mongodb://` address names, read without connecting, or '' if it names none. */
+export const databaseNameIn = (url: string) => /^mongodb:\/\/[^/]*\/([^?]*)/.exec(url.trim())?.[1] ?? ''
 
 /** REQ-022: the database's name, typed by the person, must match the one Payload is connected to. */
 export const checkDatabase = (payload: Payload, name: string) => {

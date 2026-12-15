@@ -23,5 +23,7 @@ export const importRecords: CollectionConfig = {
     { name: 'fingerprint', type: 'text', required: true },
     // When Payload last saved the item, so a change made by hand is noticed.
     { name: 'importedAt', type: 'date', required: true },
+    // For a picture: the checksum of the file imported, so a changed file is noticed.
+    { name: 'file', type: 'text' },
   ],
 }

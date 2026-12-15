@@ -454,6 +454,7 @@ export interface ImportRecord {
   itemId: string;
   fingerprint: string;
   importedAt: string;
+  file?: string | null;
   updatedAt: string;
   createdAt: string;
 }
@@ -826,6 +827,7 @@ export interface ImportRecordsSelect<T extends boolean = true> {
   itemId?: T;
   fingerprint?: T;
   importedAt?: T;
+  file?: T;
   updatedAt?: T;
   createdAt?: T;
 }
