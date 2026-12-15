@@ -421,7 +421,7 @@ The import stops if Sanity has a field that isn't listed here (REQ-020, ADR-0025
 | Sanity field | Goes to | Or dropped, because |
 |---|---|---|
 | `logo` | `header-footer.logo` | |
-| `logoAlt` | `media.alt` | |
+| `logoAlt` | | It said "emirate-logo", so the logo gets a better description (ADR-0025 R7) |
 | `navLinks[].name` | `header-footer.menu[].label` | |
 | `navLinks[].href` | `header-footer.menu[].page` | |
 | `ctaText` | `header-footer.buttonText` | |

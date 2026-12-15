@@ -29,6 +29,13 @@ const offer = (title = 'Visa offer') =>
 const homeDraft = (data: object) =>
   ed('POST', '/globals/home?draft=true', { ...data, _status: 'draft' })
 
+/** Sets the services in the published footer, skipping the page's other required boxes. */
+const footer = async (footerServices: string[]) => {
+  const { db } = cms.payload
+  const save = (await db.findGlobal({ slug: 'header-footer' })) ? db.updateGlobal : db.createGlobal
+  await save.call(db, { slug: 'header-footer', data: { footerServices } })
+}
+
 const refused = async (list: string, id: string, place: string) => {
   const res = await bin(list, id)
   expect(res.status).toBe(409)
@@ -45,6 +52,7 @@ afterAll(() => cms?.stop())
 beforeEach(async () => {
   await cms.payload.db.deleteMany({ collection: 'posts', where: {} })
   await homeDraft({ hero: { images: [], service: null }, pricing: { cards: [] }, seo: { shareImage: null } })
+  await footer([])
   image = await addPicture(cms)
 })
 
@@ -75,6 +83,24 @@ it('a service picked for a price card cannot be binned or deleted', async () => 
   expect(res.body.errors[0].message).toContain('Home page')
   expect((await boss('DELETE', `/services/${id}`)).status).toBe(409)
   expect((await boss('GET', `/services/${id}`)).status).toBe(200)
+})
+
+it('ADR-0025 R9: a service a published page uses cannot be unpublished', async () => {
+  const id = await offer('Footer offer')
+  await footer([id])
+  const res = await boss('PATCH', `/services/${id}`, { _status: 'draft' })
+  expect(res.status).toBe(409)
+  expect(res.body.errors[0].message).toBe('This is still used in: Header and footer. Remove it there first.')
+  expect((await cms.call('GET', `/services/${id}`)).status).toBe(200)
+  // Saving a draft of it, or changing it, still works.
+  expect((await boss('PATCH', `/services/${id}?draft=true`, { title: 'New', _status: 'draft' })).status).toBe(200)
+})
+
+it('ADR-0025 R9: a service used only in a page draft can be unpublished', async () => {
+  const id = await offer('Draft-only offer')
+  expect((await homeDraft({ pricing: { cards: [{ title: 'Card', service: id }] } })).status).toBe(200)
+  const res = await boss('PATCH', `/services/${id}`, { _status: 'draft' })
+  expect(res.status, JSON.stringify(res.body)).toBe(200)
 })
 
 it('a category with posts cannot be binned', async () => {

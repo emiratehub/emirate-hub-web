@@ -16,12 +16,12 @@ const text = (label: unknown, otherwise: string) => (typeof label === 'string' ?
 
 /**
  * ADR-0024 Q10: where an item is used, such as `['Home page', 'Posts: How to start']`. Looks at what
- * visitors see and at the newest draft. Earlier versions and the bin don't count.
+ * visitors see and, unless `publishedOnly`, at the newest draft. Earlier versions and the bin don't count.
  *
  * IDs are never repeated, so finding one anywhere in an item means it's used there. This covers
  * every kind of field, including the writing box, without a list to keep up to date.
  */
-export const whereUsed = async (req: PayloadRequest, collection: string, id: string) => {
+export const whereUsed = async (req: PayloadRequest, collection: string, id: string, publishedOnly = false) => {
   const { config, db } = req.payload
   const uses = (doc: unknown) => JSON.stringify(doc ?? null).includes(`"${id}"`)
   const places: string[] = []
@@ -30,14 +30,14 @@ export const whereUsed = async (req: PayloadRequest, collection: string, id: str
     const newest = versions?.drafts
       ? (await db.findGlobalVersions({ global: slug, limit: 1, pagination: false, sort: '-updatedAt', req })).docs
       : []
-    if (uses(await db.findGlobal({ slug, req })) || uses(newest)) places.push(text(label, slug))
+    if (uses(await db.findGlobal({ slug, req })) || (!publishedOnly && uses(newest))) places.push(text(label, slug))
   }
 
   for (const { admin, auth, labels, slug, trash, versions } of config.collections) {
     if (auth || slug === 'action-log' || slug === 'import-records' || slug.startsWith('payload-')) continue
     const where: Where = trash ? { deletedAt: { exists: false } } : {}
     const saved = (await db.find<Doc>({ collection: slug, where, ...ALL, req })).docs
-    const drafts = versions?.drafts
+    const drafts = versions?.drafts && !publishedOnly
       ? (await db.queryDrafts<Doc>({ collection: slug, ...ALL, req })).docs
       : []
     const newest = new Map(drafts.map((doc) => [String(doc.id), doc]))
@@ -52,8 +52,8 @@ export const whereUsed = async (req: PayloadRequest, collection: string, id: str
   return places
 }
 
-const refuseIfUsed = async (req: PayloadRequest, collection: string, id: string) => {
-  const places = await whereUsed(req, collection, id)
+const refuseIfUsed = async (req: PayloadRequest, collection: string, id: string, publishedOnly = false) => {
+  const places = await whereUsed(req, collection, id, publishedOnly)
   if (!places.length) return
   const more = places.length - MOST_PLACES
   const list = places.slice(0, MOST_PLACES).join(', ') + (more > 0 ? ` and ${more} more` : '')
@@ -67,6 +67,17 @@ const beforeBin: CollectionBeforeChangeHook = async ({ collection, data, operati
   return data
 }
 
+/** ADR-0025 R9: a service that a published page uses stays on the website. */
+const beforeUnpublish: CollectionBeforeChangeHook = async ({ collection, data, operation, originalDoc, req }) => {
+  if (collection.slug !== 'services' || operation !== 'update' || req.context.savesDraft) return data
+  const after = { ...originalDoc, ...data }
+  if (after._status !== 'draft' || after.deletedAt) return data
+  const where = { id: { equals: originalDoc.id } }
+  const saved = await req.payload.db.findOne<Doc>({ collection: collection.slug, where, req })
+  if (saved?._status === 'published') await refuseIfUsed(req, collection.slug, String(originalDoc.id), true)
+  return data
+}
+
 const beforeDelete: CollectionBeforeDeleteHook = ({ collection, id, req }) =>
   refuseIfUsed(req, collection.slug, String(id))
 
@@ -77,7 +88,7 @@ const protect = (collection: CollectionConfig): CollectionConfig =>
         ...collection,
         hooks: {
           ...collection.hooks,
-          beforeChange: [...(collection.hooks?.beforeChange ?? []), beforeBin],
+          beforeChange: [...(collection.hooks?.beforeChange ?? []), beforeBin, beforeUnpublish],
           beforeDelete: [...(collection.hooks?.beforeDelete ?? []), beforeDelete],
         },
       }
