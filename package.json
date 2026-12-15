@@ -17,6 +17,7 @@
     "generate:importmap": "npm run payload -- generate:importmap",
     "check:traceability": "tsx scripts/check-traceability.ts",
     "import:snapshot": "tsx scripts/import/snapshot.ts",
+    "import:fields": "tsx scripts/import/fields.ts",
     "prepare": "husky"
   },
   "dependencies": {
