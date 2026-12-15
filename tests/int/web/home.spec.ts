@@ -61,3 +61,20 @@ it('REQ-010: the form lists published main services, then additional ones, never
   ]
   expect(formChoices(services as never).map((choice) => choice.slug)).toEqual(['visa-services', 'banking', 'tax-readiness'])
 })
+
+it('REQ-015: an empty field shows nothing, not built-in wording', () => {
+  const bare = homeSections({ hero: { shown: true }, faq: { shown: true } } as never, { posts: [], testimonials: [] })
+  expect(bare.hero).toMatchObject({ subheading: '', description: '', buttonText: '' })
+  expect(bare.faq?.faqs ?? []).toEqual([])
+})
+
+it('REQ-015: the home page keeps no page content in code', async () => {
+  const { readFileSync, readdirSync } = await import('node:fs')
+  const files = [
+    ...readdirSync('components/home').map((f) => `components/home/${f}`),
+    'components/common/ContactForm.tsx',
+    'app/(site)/page.tsx',
+  ]
+  const kept = files.filter((f) => /from ["']@\/data\//.test(readFileSync(f, 'utf8')))
+  expect(kept).toEqual([])
+})
