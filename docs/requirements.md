@@ -22,11 +22,11 @@ Each requirement has a permanent ID that is never reused.
 | REQ-013 | Images need alt text | Spec | 1 | Done |
 | REQ-014 | Privacy Policy and Terms are real, editable pages, linked from the footer | Spec | 4 | Accepted |
 | REQ-015 | No page content is kept as a backup in code. If Payload is down, visitors see the last good page | Spec | 4 | Accepted |
-| REQ-020 | Every Sanity field is imported or listed as dropped with a reason | Spec | 3 | Accepted |
-| REQ-021 | The import can be repeated without creating duplicates | Spec | 3 | Accepted |
-| REQ-022 | The import writes nothing unless the database is confirmed by name | Spec | 3 | Accepted |
+| REQ-020 | Every Sanity field is imported or listed as dropped with a reason | Spec | 3 | Done |
+| REQ-021 | The import can be repeated without creating duplicates | Spec | 3 | Done |
+| REQ-022 | The import writes nothing unless the database is confirmed by name | Spec | 3 | Done |
 | REQ-023 | Each page matches the old site at phone, tablet and desktop size, except for approved differences | Spec | 4 | Accepted |
-| REQ-024 | Used stock photos are stored in our own media library | Spec | 3 | Accepted |
+| REQ-024 | Used stock photos are stored in our own media library | Spec | 3 | Done |
 | REQ-030 | `robots.txt` and the sitemap work and list the right pages | Spec | 4 | Accepted |
 | REQ-031 | Every current public address still works or redirects. The internal guide under `/html/` is removed | Spec | 4 | Accepted |
 | REQ-032 | Titles, descriptions, share images and structured data match today's, except for approved fixes | Spec | 4 | Accepted |
