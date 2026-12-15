@@ -9,7 +9,7 @@ import { loadEnvConfig } from '@next/env'
 import { getPayload } from 'payload'
 
 import { buildItems } from '../../src/import/build'
-import { type Report, runImport } from '../../src/import/run'
+import { databaseNameIn, type Report, runImport } from '../../src/import/run'
 
 const list = (title: string, sources: string[]) => (sources.length ? [`${title}: ${sources.join(', ')}`] : [])
 
@@ -36,7 +36,7 @@ const main = async () => {
   }
   loadEnvConfig(process.cwd(), true)
   // Checked before connecting, because connecting can itself write to the database.
-  const named = /^mongodb:\/\/[^/]*\/([^?]*)/.exec(process.env.DATABASE_URL ?? '')?.[1] ?? ''
+  const named = databaseNameIn(process.env.DATABASE_URL ?? '')
   if (named !== values.database) {
     throw new Error(`DATABASE_URL names the database "${named}", not "${values.database}". Nothing was written.`)
   }

@@ -19,6 +19,7 @@
     "import:snapshot": "tsx scripts/import/snapshot.ts",
     "import:fields": "tsx scripts/import/fields.ts",
     "import": "tsx scripts/import/run.ts",
+    "import:check": "tsx scripts/import/check.ts",
     "prepare": "husky"
   },
   "dependencies": {
