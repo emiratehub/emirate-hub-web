@@ -25,8 +25,8 @@ const twelveMonthsFromNow = () => {
 
 /**
  * Saves one entry as part of the change it describes, so neither is kept without the other.
- * If nobody is signed in, the person is `req.context.actingAs`, such as "Content import", or else
- * "System", for example for `npm run create-admin`.
+ * The person is `req.context.actingAs` when set, such as "Content import". Otherwise it's whoever is
+ * signed in, or "System" if nobody is, for example for `npm run create-admin`.
  */
 export const record = async (req: PayloadRequest, entry: Entry, person?: Person) => {
   const who = person ?? req.user
@@ -38,7 +38,7 @@ export const record = async (req: PayloadRequest, entry: Entry, person?: Person)
       collection: 'action-log',
       data: {
         ...entry,
-        person: who ? nameOf(who) : typeof req.context.actingAs === 'string' ? req.context.actingAs : 'System',
+        person: typeof req.context.actingAs === 'string' ? req.context.actingAs : who ? nameOf(who) : 'System',
         expiresAt: twelveMonthsFromNow(),
         createdAt: now,
         updatedAt: now,

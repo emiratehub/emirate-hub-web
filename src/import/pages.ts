@@ -1,0 +1,395 @@
+import { PAGE_SEO, REDIRECTED } from './code-texts'
+import { type Copy, ofType, page, pictureId, positionOf, webNameOf } from './copy'
+import { HERO_OFFER, priceCardOffer } from './lists'
+import { pictureRef } from './pictures'
+import { type Item, ref } from './run'
+
+/** The website pages and the settings pages (ADR-0025). */
+
+/** Sanity content is checked field by field in `fields.ts`, so it is read loosely here. */
+interface Doc {
+  readonly [field: string]: Doc | undefined
+}
+
+/** A list inside Sanity content, or none. */
+const list = (value: unknown) => (Array.isArray(value) ? value : []) as Doc[]
+
+const one = (copy: Copy, type: string): Doc => (page<object>(copy, type) as Doc | undefined) ?? {}
+const shown = (doc: Doc) => (doc.active as unknown) !== false
+const picture = (image: unknown) => {
+  const id = pictureId(image)
+  return id ? pictureRef(id) : undefined
+}
+const texts = (list: unknown) => ((list as string[] | undefined) ?? []).map((text) => ({ text }))
+/** Sanity writes "3,999". */
+const price = (value: unknown) => Number(String(value).replace(/[^0-9.]/g, ''))
+
+/** The import source of the service with this web name, following the site's own redirects. */
+const serviceRef = (copy: Copy, webName: string) => {
+  const name = REDIRECTED[webName] ?? webName
+  const main = ofType<Doc>(copy, 'emirateCorporateService').find((s) => webNameOf(s.slug) === name)
+  if (main) return ref(`emirateCorporateService:${main._id}`)
+  const extra = list(one(copy, 'emirateAdditionalServicesSection').services).find(
+    (s) => String(s.id).trim() === name,
+  )
+  if (extra) return ref(`emirateAdditionalServicesSection:${name}`)
+  throw new Error(`No service has the web name "${webName}".`)
+}
+
+/** ADR-0025 R2: a question asked twice becomes one, with both answers. */
+export const mergeQuestions = (questions: { question: string; answer: string }[]) => {
+  const merged = new Map<string, { question: string; answer: string }>()
+  for (const { question, answer } of questions) {
+    const key = question.trim().toLowerCase()
+    const first = merged.get(key)
+    if (!first) merged.set(key, { question: question.trim(), answer: answer.trim() })
+    else if (!first.answer.includes(answer.trim())) first.answer = `${first.answer}\n\n${answer.trim()}`
+  }
+  return [...merged.values()]
+}
+
+const home = (copy: Copy): Item => {
+  const hero = one(copy, 'emirateHomeHero')
+  const pricing = one(copy, 'emirateHomePricing')
+  const services = one(copy, 'emirateHomeServices')
+  const contact = one(copy, 'emirateHomeContact')
+  const testimonials = one(copy, 'emirateHomeTestimonials')
+  const blog = one(copy, 'emirateHomeBlogSection')
+  const faq = one(copy, 'emirateHomeFaq')
+  const cards = list(pricing.cards)
+  const serviceCards = list(services.services)
+  return {
+    source: 'page:home',
+    global: 'home',
+    status: 'published',
+    data: {
+      hero: {
+        shown: shown(hero),
+        before: hero.heading?.prefix,
+        highlight: hero.heading?.highlightedText,
+        highlightBold: hero.heading?.highlightedBoldKeyword,
+        subheading: hero.subheading,
+        text: hero.description,
+        images: list(hero.backgroundImages).map(picture),
+        buttonText: hero.buttonText,
+        service: ref(HERO_OFFER),
+      },
+      pricing: {
+        shown: shown(pricing),
+        badge: pricing.badge,
+        title: pricing.title,
+        highlight: pricing.highlightedTitle,
+        text: pricing.description,
+        cards: cards.map((card) => ({
+          title: card.title,
+          service: ref(priceCardOffer(String(card._key))),
+          tagline: card.tagline,
+          badge: card.badge,
+          icon: String(card.icon).trim(),
+          priceLabel: card.startingAt,
+          price: price(card.price),
+          features: texts(card.features),
+          popular: Boolean(card.isPopular),
+        })),
+        featuresHeading: cards[0]?.featuresHeading,
+        buttonText: cards[0]?.buttonText,
+      },
+      services: {
+        shown: shown(services),
+        badge: services.badge,
+        before: services.titlePrefix,
+        highlight: services.highlightedTitle,
+        after: services.titleSuffix,
+        text: services.description,
+        services: serviceCards.map((card) => serviceRef(copy, webNameOf(card.slug))),
+        cardButtonText: serviceCards[0]?.buttonText,
+        buttonText: services.viewAllButtonText,
+      },
+      contact: {
+        shown: shown(contact),
+        badge: contact.badge,
+        title: contact.titlePrefix,
+        highlight: contact.highlightedTitle,
+        text: contact.description,
+        formTitle: contact.formTitle,
+        formText: contact.formDescription,
+        picture: picture(contact.advisorImage),
+        statusText: contact.advisorStatusText,
+        calloutText: contact.advisorCalloutText,
+        privacyText: contact.confidentialityText,
+        responseText: contact.responseTimeText,
+      },
+      testimonials: {
+        shown: shown(testimonials),
+        title: testimonials.title,
+        text: testimonials.description,
+        buttonText: testimonials.buttonText,
+      },
+      // ADR-0025 R6: off, and no posts picked, until one of the draft posts is published.
+      blog: { shown: false, title: blog.title, subtitle: blog.subtitle, posts: [], buttonText: blog.viewAllText },
+      faq: {
+        shown: shown(faq),
+        title: faq.title,
+        subtitle: faq.subtitle,
+        picture: picture(faq.image),
+        questions: mergeQuestions(list(faq.faqs) as unknown as { question: string; answer: string }[]),
+      },
+      seo: PAGE_SEO.home,
+    },
+  }
+}
+
+const about = (copy: Copy): Item => {
+  const hero = one(copy, 'emirateAboutHero')
+  const vision = one(copy, 'emirateAboutVision')
+  const location = one(copy, 'emirateAboutLocation')
+  const cards = location.cards ?? {}
+  return {
+    source: 'page:about',
+    global: 'about',
+    status: 'published',
+    data: {
+      hero: {
+        shown: shown(hero),
+        title: hero.title,
+        highlight: hero.highlightedTitle,
+        text: hero.bottomDescription,
+        cardTitle: hero.centerCard?.title,
+        cardText: hero.centerCard?.description,
+        topLeft: picture(hero.images?.topLeft),
+        bottomLeft: picture(hero.images?.bottomLeft),
+        topRight: picture(hero.images?.topRight),
+        bottomRight: picture(hero.images?.bottomRight),
+      },
+      vision: {
+        shown: shown(vision),
+        title: vision.header?.title,
+        subtitle: vision.header?.subtitle,
+        visionTitle: vision.vision?.title,
+        visionText: vision.vision?.description,
+        missionTitle: vision.mission?.title,
+        missionText: vision.mission?.description,
+        first: picture(vision.images?.column1),
+        second: picture(vision.images?.column2),
+        third: picture(vision.images?.column3),
+        fourth: picture(vision.images?.column4),
+      },
+      location: {
+        shown: shown(location),
+        badge: location.badge,
+        title: location.header?.titlePrefix,
+        highlight: location.header?.highlight,
+        text: location.header?.description,
+        buttonText: location.buttonText,
+        addressLabel: cards.headOffice?.badge,
+        hoursLabel: cards.workingHours?.badge,
+        accessLabel: cards.accessibility?.badge,
+        accessTitle: cards.accessibility?.title,
+        accessText: cards.accessibility?.description,
+      },
+      seo: PAGE_SEO.about,
+    },
+  }
+}
+
+const servicesPage = (copy: Copy): Item => {
+  const hero = one(copy, 'emirateServicesHero')
+  const extra = one(copy, 'emirateAdditionalServicesSection')
+  const faq = one(copy, 'emirateServicesFaq')
+  const banner = one(copy, 'emirateServicesCta')
+  const main = ofType<Doc>(copy, 'emirateCorporateService')[0] ?? {}
+  const firstExtra = list(extra.services)[0] ?? {}
+  const questions = [...list(faq.items)].sort((a, b) => positionOf(a.number, 99) - positionOf(b.number, 99))
+  return {
+    source: 'page:services-page',
+    global: 'services-page',
+    status: 'published',
+    data: {
+      hero: {
+        shown: shown(hero),
+        title: hero.title,
+        highlight: hero.highlightedTitle,
+        subheading: hero.subheading,
+        text: hero.description,
+        buttonText: hero.buttonText,
+        picture: picture(hero.backgroundImage),
+      },
+      words: {
+        mainFeaturesHeading: main.featuresHeading,
+        mainButtonText: main.buttonText,
+        additionalFeaturesHeading: firstExtra.featuresHeading,
+        additionalButtonText: firstExtra.buttonText,
+      },
+      additional: {
+        shown: shown(extra),
+        badge: extra.sectionHeader?.badge,
+        title: extra.sectionHeader?.titlePrefix,
+        highlight: extra.sectionHeader?.highlightedTitle,
+        text: extra.sectionHeader?.description,
+      },
+      faq: {
+        shown: shown(faq),
+        badge: faq.sectionHeader?.badge,
+        title: faq.sectionHeader?.titlePrefix,
+        highlight: faq.sectionHeader?.highlightedTitle,
+        text: faq.sectionHeader?.description,
+        searchHint: faq.sectionHeader?.searchPlaceholder,
+        questions: questions.map(({ category, question, answer }) => ({ category, question, answer })),
+        helpTitle: faq.helpBox?.title,
+        helpText: faq.helpBox?.description,
+        helpButtonText: faq.helpBox?.buttonText,
+        helpWhatsappText: faq.helpBox?.whatsappText,
+      },
+      banner: {
+        shown: shown(banner),
+        badge: banner.tag,
+        title: banner.title,
+        text: banner.description,
+        buttonText: banner.buttonText,
+      },
+      seo: PAGE_SEO['services-page'],
+    },
+  }
+}
+
+const blogPage = (copy: Copy): Item => {
+  const hero = one(copy, 'emirateBlogHero')
+  return {
+    source: 'page:blog-page',
+    global: 'blog-page',
+    status: 'published',
+    data: {
+      hero: {
+        shown: shown(hero),
+        badge: hero.badge,
+        title: hero.title,
+        highlight: hero.highlightedTitle,
+        subtitle: hero.subtitle,
+        text: hero.description,
+        stats: list(hero.stats).map(({ value, label }) => ({ value, label })),
+      },
+      seo: PAGE_SEO['blog-page'],
+    },
+  }
+}
+
+const PLATFORMS: Record<string, string> = {
+  linkedin: 'linkedin',
+  instagram: 'instagram',
+  'x (twitter)': 'twitter',
+  x: 'twitter',
+  twitter: 'twitter',
+  facebook: 'facebook',
+  youtube: 'youtube',
+}
+
+/** `https://wa.me/971509432297` becomes `+971509432297`, spaced like the phone when it's the same. */
+const whatsappNumber = (link: string, phone: string) => {
+  const digits = link.replace(/\D/g, '')
+  return phone.replace(/\D/g, '') === digits ? phone : `+${digits}`
+}
+
+/** "Iris+Bay+Tower,+Business+Bay,+Dubai" in the map's address becomes the place to show. */
+const mapPlace = (embed: string) => {
+  const query = new URL(embed.replace('{zoom}', '15')).searchParams.get('q')
+  if (!query) throw new Error('The map address has no place in it.')
+  return query
+}
+
+const companyDetails = (copy: Copy): Item => {
+  const footer = one(copy, 'emirateFooter')
+  const navbar = one(copy, 'emirateNavbar')
+  const seo = one(copy, 'emirateGlobalSeo')
+  const location = one(copy, 'emirateAboutLocation')
+  const office = location.cards?.headOffice ?? {}
+  const schedule = list(location.cards?.workingHours?.schedule)
+  const phone = String(footer.phone).trim()
+  return {
+    source: 'settings:company-details',
+    global: 'company-details',
+    data: {
+      name: seo.siteName,
+      legalName: seo.organizationName,
+      about: seo.organizationDescription,
+      phone,
+      whatsapp: whatsappNumber(String(navbar.whatsappUrl), phone),
+      // ADR-0025 R1: the email visitors see in the footer.
+      email: String(footer.email).trim(),
+      address: { unit: office.unit, building: office.building, area: seo.addressLocality, country: seo.addressCountry },
+      mapLink: location.googleMapsUrl,
+      mapPlace: mapPlace(String(location.mapEmbedUrl)),
+      hours: schedule.map((line) => {
+        const [opens, closes] = String(line.hours).split(/\s+[–-]\s+/)
+        return line.isClosed ? { days: line.days, closed: true } : { days: line.days, closed: false, opens, closes }
+      }),
+      social: list(seo.socialLinks).map((link) => {
+        const platform = PLATFORMS[String(link.platform).trim().toLowerCase()]
+        if (!platform) throw new Error(`Payload has no social platform called "${link.platform}".`)
+        return { platform, link: link.url }
+      }),
+    },
+  }
+}
+
+/** `services/visa-services` and `/services/visa-services` both name the service `visa-services`. */
+const serviceLink = (href: string) => {
+  const match = /^\/?services\/([a-z0-9-]+)\/?$/.exec(href.trim())
+  if (!match) throw new Error(`The footer link "${href}" isn't a service page.`)
+  return match[1]
+}
+
+const headerFooter = (copy: Copy): Item => {
+  const footer = one(copy, 'emirateFooter')
+  const navbar = one(copy, 'emirateNavbar')
+  const links = (value: unknown) => list(value).map(({ name, href }) => ({ label: name, page: href }))
+  return {
+    source: 'settings:header-footer',
+    global: 'header-footer',
+    data: {
+      logo: picture(navbar.logo),
+      footerLogo: picture(footer.logo),
+      menu: links(navbar.navLinks),
+      buttonText: navbar.ctaText,
+      footerText: footer.description,
+      quickLinks: links(footer.quickLinks),
+      footerServices: list(footer.coreServices).map((link) => serviceRef(copy, serviceLink(String(link.href)))),
+      copyright: footer.copyrightText,
+    },
+  }
+}
+
+/** ADR-0025 R4: the 10 brand colours start at their defaults. */
+const brand = (): Item => ({ source: 'settings:brand', global: 'brand', data: {} })
+
+const searchTracking = (copy: Copy): Item => {
+  const seo = one(copy, 'emirateGlobalSeo')
+  return {
+    source: 'settings:search-tracking',
+    global: 'search-tracking',
+    data: {
+      siteName: seo.siteName,
+      defaultTitle: seo.defaultSeoTitle,
+      defaultDescription: seo.defaultMetaDescription,
+      tagManager: { on: Boolean(seo.gtmEnabled), code: seo.gtmContainerId },
+      analytics: { on: Boolean(seo.gaEnabled), code: seo.gaMeasurementId },
+      pixel: { on: false },
+    },
+  }
+}
+
+/** Each page, and the Sanity items it is made from. A page with none of them in the copy is skipped. */
+const PAGES: [(copy: Copy) => Item, string[]][] = [
+  [companyDetails, ['emirateFooter', 'emirateNavbar', 'emirateGlobalSeo', 'emirateAboutLocation']],
+  [headerFooter, ['emirateFooter', 'emirateNavbar']],
+  [brand, ['emirateGlobalSeo']],
+  [searchTracking, ['emirateGlobalSeo']],
+  [home, ['emirateHomeHero', 'emirateHomePricing', 'emirateHomeServices', 'emirateHomeContact', 'emirateHomeFaq']],
+  [about, ['emirateAboutHero', 'emirateAboutVision', 'emirateAboutLocation']],
+  [servicesPage, ['emirateServicesHero', 'emirateServicesFaq', 'emirateServicesCta']],
+  [blogPage, ['emirateBlogHero']],
+]
+
+/** After the lists, because pages link to services, posts and pictures. */
+export const pages = (copy: Copy): Item[] =>
+  PAGES.filter(([, types]) => copy.docs.some((doc) => types.includes(doc._type))).map(([build]) => build(copy))
+

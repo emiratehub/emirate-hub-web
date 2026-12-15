@@ -242,7 +242,7 @@ The import stops if Sanity has a field that isn't listed here (REQ-020, ADR-0025
 | `cards.accessibility.description` | `about.location.accessText` | |
 | `cards.headOffice.unit` | `company-details.address.unit` | |
 | `cards.headOffice.building` | `company-details.address.building` | |
-| `cards.headOffice.location` | `company-details.address.area` | |
+| `cards.headOffice.location` | | The area and the country together, which Company details keeps apart |
 | `cards.workingHours.schedule[].days` | `company-details.hours[].days` | |
 | `cards.workingHours.schedule[].hours` | `company-details.hours[].opens` | |
 | `cards.workingHours.schedule[].isClosed` | `company-details.hours[].closed` | |
@@ -480,7 +480,7 @@ The import stops if Sanity has a field that isn't listed here (REQ-020, ADR-0025
 | `supportEmail` | | ADR-0025 R1: visitors see the footer's email |
 | `supportPhone` | | Entered once in Company details |
 | `addressStreet` | | Entered once in Company details |
-| `addressLocality` | | Entered once in Company details |
+| `addressLocality` | `company-details.address.area` | |
 | `addressCountry` | `company-details.address.country` | |
 | `googleMapsUrl` | | Entered once in Company details |
 | `workingHours` | | Entered once in Company details |

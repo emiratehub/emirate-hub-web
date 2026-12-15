@@ -21,6 +21,14 @@ import type { Manifest, SanityDoc } from './snapshot'
 
 export const IMPORTER = 'Content import'
 
+/**
+ * Who the import acts as. Payload doesn't pass its "skip the access rules" setting to the link
+ * check on pages (Payload 3.96, `globals/operations/update.js`), so a picture link on a page is
+ * refused when nobody is signed in. Acting as an admin passes that check. The action log names
+ * "Content import", not this account, and nothing is saved under its ID.
+ */
+const IMPORT_ACCOUNT = { id: 'content-import', collection: 'users', role: 'admin', name: IMPORTER } as never
+
 /** Stands for the Payload ID of another imported item, which may not exist yet. */
 export type Ref = { $import: string }
 export const ref = (source: string): Ref => ({ $import: source })
@@ -141,7 +149,7 @@ const write = async (
   record: ImportRecord | undefined,
   print: string,
 ) => {
-  const req = await createLocalReq({ context: { actingAs: IMPORTER } }, payload)
+  const req = await createLocalReq({ context: { actingAs: IMPORTER }, user: IMPORT_ACCOUNT }, payload)
   await initTransaction(req)
   try {
     const draft = item.status === 'draft'
