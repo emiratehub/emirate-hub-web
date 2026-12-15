@@ -16,6 +16,7 @@
     "generate:types": "npm run payload -- generate:types",
     "generate:importmap": "npm run payload -- generate:importmap",
     "check:traceability": "tsx scripts/check-traceability.ts",
+    "import:snapshot": "tsx scripts/import/snapshot.ts",
     "prepare": "husky"
   },
   "dependencies": {
