@@ -23,7 +23,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-013 | 0015 | #30, #39, #42 | #38, #40, #43 | – | `cms/media.spec.ts` › REQ-013 | Done |
 | REQ-014 | 0005 | – | – | – | – | Accepted |
 | REQ-015 | 0005 | – | – | – | – | Accepted |
-| REQ-020 | 0005, 0025 | #65 | #71 | – | `import/snapshot.spec.ts` › REQ-020 | Accepted |
+| REQ-020 | 0005, 0025 | #65, #66 | #71, #72 | – | `import/snapshot.spec.ts` › REQ-020, `import/fields.spec.ts` › REQ-020 | Accepted |
 | REQ-021 | 0005 | – | – | – | – | Accepted |
 | REQ-022 | 0014 | – | – | – | – | Accepted |
 | REQ-023 | 0005 | – | – | – | – | Accepted |
