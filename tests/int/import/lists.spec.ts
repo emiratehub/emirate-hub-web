@@ -6,9 +6,13 @@ import sharp from 'sharp'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 
 import { ALT_TEXT } from '../../../src/import/alt-text'
-import { buildItems } from '../../../src/import/build'
+import { lists } from '../../../src/import/lists'
+import { pictures } from '../../../src/import/pictures'
 import type { Copy } from '../../../src/import/copy'
 import { importItems, type Item } from '../../../src/import/run'
+
+/** Only the lists: this copy has bits of the home page, not enough to publish it. */
+const buildItems = (copy: Copy) => [...pictures(copy), ...lists(copy)]
 import type { SanityDoc } from '../../../src/import/snapshot'
 import { STOCK_PHOTOS } from '../../../src/import/stock-photos'
 import { type Cms, startCms } from '../cms/helpers'

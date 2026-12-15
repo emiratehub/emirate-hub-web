@@ -1,7 +1,7 @@
 import { ADDITIONAL_PICTURE, additionalDetails, HERO_OFFER_TITLE } from './code-texts'
 import { type Copy, ofType, page, pictureId, positionOf, webNameOf } from './copy'
 import { pictureRef, stockRef } from './pictures'
-import { type Item, ref } from './run'
+import type { Item } from './run'
 
 /** The lists: services, offers, lead statuses, categories, testimonials and draft posts. */
 
@@ -53,7 +53,7 @@ const mainServices = (copy: Copy): Item[] =>
         keyFeatures: texts(service.keyFeatures),
         timeline: service.timeline,
         authority: service.jurisdiction,
-        steps: service.steps.map(({ title, description }) => ({ title, description })),
+        steps: (service.steps ?? []).map(({ title, description }) => ({ title, description })),
       },
     }))
 
