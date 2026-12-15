@@ -10,24 +10,14 @@ import {
   FiRotateCcw,
 } from "react-icons/fi";
 import { LuSparkles, LuBuilding2 } from "react-icons/lu";
-import rawLocationData from "@/data/about/location.json";
 import { LocationData } from "@/types/about/location";
 
 interface OfficeLocationMapProps {
-  data?: LocationData | null;
+  data: LocationData;
 }
 
-export default function OfficeLocationMap({ data: propData }: OfficeLocationMapProps) {
-  const data: LocationData =
-    propData && propData.active !== false && propData.header
-      ? propData
-      : (rawLocationData as unknown as LocationData);
-
+export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
   const [zoom, setZoom] = useState(data.defaultZoom || 16);
-
-  if (!data.active) {
-    return null;
-  }
 
   const handleZoomIn = () => {
     setZoom((prev) => Math.min(prev + 1, data.maxZoom || 19));
@@ -41,19 +31,13 @@ export default function OfficeLocationMap({ data: propData }: OfficeLocationMapP
     setZoom(data.defaultZoom || 16);
   };
 
-  const mapSrc = (data.mapEmbedUrl || rawLocationData.mapEmbedUrl).replace(
+  const mapSrc = data.mapEmbedUrl.replace(
     "{zoom}",
     zoom.toString()
   );
 
-  const cards = data.cards || rawLocationData.cards;
-  const headOffice = cards.headOffice || rawLocationData.cards.headOffice;
-  const accessibility =
-    cards.accessibility || rawLocationData.cards.accessibility;
-  const workingHours =
-    cards.workingHours || rawLocationData.cards.workingHours;
-  const schedule =
-    workingHours.schedule || rawLocationData.cards.workingHours.schedule;
+  const { headOffice, accessibility, workingHours } = data.cards;
+  const schedule = workingHours.schedule;
 
   return (
     <section
@@ -198,13 +182,13 @@ export default function OfficeLocationMap({ data: propData }: OfficeLocationMapP
             {/* CTA Button: Open in Google Maps */}
             <div className="pt-2">
               <a
-                href={data.googleMapsUrl || rawLocationData.googleMapsUrl}
+                href={data.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-primary text-white font-medium text-sm hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] transition-all shadow-md hover:shadow-lg transform active:scale-[0.98]"
               >
                 <FiExternalLink className="w-4 h-4" />
-                <span>{data.buttonText || rawLocationData.buttonText}</span>
+                <span>{data.buttonText}</span>
               </a>
             </div>
           </div>

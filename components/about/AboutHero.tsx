@@ -3,35 +3,26 @@
 import Image from "next/image";
 import Link from "next/link";
 import { FiChevronRight, FiUsers } from "react-icons/fi";
-import rawAboutHeroData from "@/data/about/aboutHero.json";
 import { AboutHeroData } from "@/types/about/aboutHero";
 
 interface AboutHeroProps {
-  data?: AboutHeroData | null;
+  data: AboutHeroData;
 }
 
-export default function AboutHero({ data: propData }: AboutHeroProps) {
-  const data: AboutHeroData =
-    propData && propData.active !== false && propData.title
-      ? propData
-      : (rawAboutHeroData as unknown as AboutHeroData);
+export default function AboutHero({ data }: AboutHeroProps) {
 
-  if (!data.active) {
-    return null;
-  }
+  const breadcrumb = data.breadcrumb;
+  const centerCard = data.centerCard;
+  const images = data.images;
 
-  const breadcrumb = data.breadcrumb || rawAboutHeroData.breadcrumb;
-  const centerCard = data.centerCard || rawAboutHeroData.centerCard;
-  const images = data.images || rawAboutHeroData.images;
-
-  const topLeftSrc = images?.topLeft?.src || "/images/about/about-1.jpg";
-  const topLeftAlt = images?.topLeft?.alt || "Emirate Hub Team Collaboration";
-  const bottomLeftSrc = images?.bottomLeft?.src || "/images/about/about-2.jpg";
-  const bottomLeftAlt = images?.bottomLeft?.alt || "Executive Advisory Meeting";
-  const topRightSrc = images?.topRight?.src || "/images/about/about-3.jpg";
-  const topRightAlt = images?.topRight?.alt || "Corporate Strategy Planning";
-  const bottomRightSrc = images?.bottomRight?.src || "/images/about/about-4.jpg";
-  const bottomRightAlt = images?.bottomRight?.alt || "Emirate Hub Business Consultants";
+  const topLeftSrc = images?.topLeft?.src;
+  const topLeftAlt = images?.topLeft?.alt;
+  const bottomLeftSrc = images?.bottomLeft?.src;
+  const bottomLeftAlt = images?.bottomLeft?.alt;
+  const topRightSrc = images?.topRight?.src;
+  const topRightAlt = images?.topRight?.alt;
+  const bottomRightSrc = images?.bottomRight?.src;
+  const bottomRightAlt = images?.bottomRight?.alt;
 
   return (
     <section
@@ -44,14 +35,14 @@ export default function AboutHero({ data: propData }: AboutHeroProps) {
           {/* Breadcrumb Navigation */}
           <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600 mb-4 bg-gray-100 border border-gray-200 px-4 py-1.5 rounded-full shadow-xs">
             <Link
-              href={breadcrumb.parentHref || "/"}
+              href={breadcrumb.parentHref}
               className="hover:text-gray-900 transition-colors"
             >
-              {breadcrumb.parentLabel || "Home"}
+              {breadcrumb.parentLabel}
             </Link>
             <FiChevronRight className="w-3.5 h-3.5 text-gray-400" />
             <span className="text-primary font-semibold">
-              {breadcrumb.label || "About Us"}
+              {breadcrumb.label}
             </span>
           </div>
 
@@ -78,25 +69,29 @@ export default function AboutHero({ data: propData }: AboutHeroProps) {
           <div className="hidden md:flex md:col-span-4 flex-col gap-4 sm:gap-5 lg:gap-6 justify-between">
             {/* Top Left Image */}
             <div className="relative w-full aspect-4/3 rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-500 group bg-gray-100 border border-gray-200/80">
-              <Image
-                src={topLeftSrc}
-                alt={topLeftAlt}
-                fill
-                priority
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              {topLeftSrc && (
+                <Image
+                  src={topLeftSrc}
+                  alt={topLeftAlt}
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              )}
             </div>
 
             {/* Bottom Left Image */}
             <div className="relative w-full aspect-4/3 rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-500 group bg-gray-100 border border-gray-200/80">
-              <Image
-                src={bottomLeftSrc}
-                alt={bottomLeftAlt}
-                fill
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              {bottomLeftSrc && (
+                <Image
+                  src={bottomLeftSrc}
+                  alt={bottomLeftAlt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              )}
             </div>
           </div>
 
@@ -155,25 +150,29 @@ export default function AboutHero({ data: propData }: AboutHeroProps) {
           <div className="hidden md:flex md:col-span-4 flex-col gap-4 sm:gap-5 lg:gap-6 justify-between">
             {/* Top Right Image */}
             <div className="relative w-full aspect-4/3 rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-500 group bg-gray-100 border border-gray-200/80">
-              <Image
-                src={topRightSrc}
-                alt={topRightAlt}
-                fill
-                priority
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              {topRightSrc && (
+                <Image
+                  src={topRightSrc}
+                  alt={topRightAlt}
+                  fill
+                  priority
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              )}
             </div>
 
             {/* Bottom Right Image */}
             <div className="relative w-full aspect-4/3 rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-500 group bg-gray-100 border border-gray-200/80">
-              <Image
-                src={bottomRightSrc}
-                alt={bottomRightAlt}
-                fill
-                sizes="(max-width: 768px) 100vw, 33vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              />
+              {bottomRightSrc && (
+                <Image
+                  src={bottomRightSrc}
+                  alt={bottomRightAlt}
+                  fill
+                  sizes="(max-width: 768px) 100vw, 33vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                />
+              )}
             </div>
           </div>
         </div>

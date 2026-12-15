@@ -6,21 +6,19 @@ import { motion, AnimatePresence } from "framer-motion";
 import { FiSearch, FiX, FiPlus, FiMinus, FiArrowRight, FiHelpCircle } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { LuSparkles } from "react-icons/lu";
-import rawFaqData from "@/data/service/faq.json";
 import { FaqData } from "@/types/service/faq";
 
 interface ServicesFaqProps {
-  data?: FaqData | null;
+  data: FaqData;
 }
 
-export default function ServicesFaq({ data: propData }: ServicesFaqProps) {
-  const data: FaqData = propData || rawFaqData;
+export default function ServicesFaq({ data }: ServicesFaqProps) {
   const [openId, setOpenId] = useState<number | string | null>(1);
   const [searchQuery, setSearchQuery] = useState("");
 
-  const sectionHeader = data.sectionHeader || rawFaqData.sectionHeader;
-  const helpBox = data.helpBox || rawFaqData.helpBox;
-  const items = data.items || rawFaqData.items;
+  const sectionHeader = data.sectionHeader;
+  const helpBox = data.helpBox;
+  const items = data.items;
 
   const toggleFaq = (id: number | string) => {
     setOpenId(openId === id ? null : id);
@@ -90,7 +88,7 @@ export default function ServicesFaq({ data: propData }: ServicesFaqProps) {
                 type="text"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder={sectionHeader.searchPlaceholder || "Search questions by topic..."}
+                placeholder={sectionHeader.searchPlaceholder}
                 className="w-full pl-12 pr-10 py-3.5 rounded-2xl bg-white border border-gray-200/90 shadow-sm text-sm text-gray-800 placeholder-gray-400 focus:outline-none focus:border-primary focus:ring-2 focus:ring-primary/20 transition-all"
               />
               {searchQuery && (
@@ -196,7 +194,7 @@ export default function ServicesFaq({ data: propData }: ServicesFaqProps) {
           <div className="rounded-3xl bg-linear-to-r from-gray-900 via-(--brand-darkBackground) to-gray-900 p-8 sm:p-10 md:p-12 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="max-w-xl text-center md:text-left">
               <h3 className="text-xl sm:text-2xl font-bold tracking-tight mb-2">
-                {helpBox.title || "Still have specific questions?"}
+                {helpBox.title}
               </h3>
               <p className="text-gray-300 text-xs sm:text-sm leading-relaxed font-light">
                 {helpBox.description ||
@@ -205,10 +203,10 @@ export default function ServicesFaq({ data: propData }: ServicesFaqProps) {
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
-                href={helpBox.buttonHref || "/#contact-us"}
+                href={helpBox.buttonHref}
                 className="px-6 py-3.5 rounded-full bg-primary hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] text-white font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-md flex items-center gap-2 cursor-pointer active:scale-95"
               >
-                <span>{helpBox.buttonText || "REQUEST ADVISORY CALL"}</span>
+                <span>{helpBox.buttonText}</span>
                 <FiArrowRight className="w-4 h-4" />
               </Link>
               {helpBox.whatsappHref && (
@@ -219,7 +217,7 @@ export default function ServicesFaq({ data: propData }: ServicesFaqProps) {
                   className="px-6 py-3.5 rounded-full bg-white/10 hover:bg-white/20 border border-white/20 text-white font-semibold text-xs tracking-wider uppercase transition-all duration-300 flex items-center gap-2 cursor-pointer active:scale-95"
                 >
                   <FaWhatsapp className="w-4 h-4 text-emerald-400" />
-                  <span>{helpBox.whatsappText || "CHAT ON WHATSAPP"}</span>
+                  <span>{helpBox.whatsappText}</span>
                 </a>
               )}
             </div>

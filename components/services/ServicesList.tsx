@@ -4,22 +4,18 @@ import { useEffect, useState, useMemo, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { FiArrowRight, FiCheck } from "react-icons/fi";
-import rawServicesListData from "@/data/service/servicesList.json";
-import { ServicesListData, ServiceItem } from "@/types/service/servicesList";
+import { ServiceItem } from "@/types/service/servicesList";
 
 interface ServicesListProps {
-  services?: ServiceItem[];
-  data?: ServicesListData | null;
+  services: ServiceItem[];
 }
 
-export default function ServicesList({ services: propServices, data: propData }: ServicesListProps) {
-  const data: ServicesListData = propData || (rawServicesListData as ServicesListData);
+export default function ServicesList({ services }: ServicesListProps) {
   const [activeHash, setActiveHash] = useState<string>("");
 
   const activeServices = useMemo(() => {
-    const rawList = propServices && propServices.length > 0 ? propServices : data.services;
-    return rawList.filter((service) => service.active !== false);
-  }, [propServices, data.services]);
+    return services.filter((service) => service.active !== false);
+  }, [services]);
 
   useEffect(() => {
     const scrollToHash = () => {
@@ -169,10 +165,7 @@ export default function ServicesList({ services: propServices, data: propData }:
             const serviceId = service.slug || service.id;
             const isTargeted = activeHash === serviceId;
             const features = service.keyFeatures || service.features || [];
-            const serviceImage =
-              typeof service.image === "string" && service.image.trim().length > 0
-                ? service.image.trim()
-                : `/images/service-${(index % 3) + 1}.jpg`;
+            const serviceImage = service.image.trim();
 
             return (
               <div
@@ -195,13 +188,15 @@ export default function ServicesList({ services: propServices, data: propData }:
                       href={`/services/${serviceId}`}
                       className="block relative w-full max-w-lg mx-auto lg:max-w-none aspect-[4/3] sm:aspect-[16/10] md:aspect-[16/10] lg:aspect-[4/3] rounded-3xl overflow-hidden shadow-[0_12px_35px_rgba(0,0,0,0.08)] group bg-gray-200 cursor-pointer"
                     >
-                      <Image
-                        src={serviceImage}
-                        alt={service.title}
-                        fill
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        sizes="(max-width: 1024px) 100vw, 50vw"
-                      />
+                      {serviceImage && (
+                        <Image
+                          src={serviceImage}
+                          alt={service.title}
+                          fill
+                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          sizes="(max-width: 1024px) 100vw, 50vw"
+                        />
+                      )}
                       {/* Number Overlay Badge */}
                       <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white text-xs sm:text-sm font-bold px-3 py-1.5 rounded-full border border-white/20">
                         {service.number}
@@ -242,7 +237,7 @@ export default function ServicesList({ services: propServices, data: propData }:
                     {features.length > 0 && (
                       <div className="space-y-2 mb-6 sm:mb-7">
                         <h3 className="text-xs font-bold uppercase tracking-wider text-gray-400">
-                          {service.featuresHeading || "Key Highlights:"}
+                          {service.featuresHeading}
                         </h3>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                           {features.map((feature: string, fIdx: number) => (
