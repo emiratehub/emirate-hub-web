@@ -27,7 +27,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-021 | 0005, 0025 | #67 | #73 | – | `import/run.spec.ts` › REQ-021 | Accepted |
 | REQ-022 | 0014, 0025 | #67 | #73 | – | `import/run.spec.ts` › REQ-022 | Accepted |
 | REQ-023 | 0005 | – | – | – | – | Accepted |
-| REQ-024 | 0015, 0025 | #65 | #71 | – | `import/snapshot.spec.ts` › REQ-024 | Accepted |
+| REQ-024 | 0015, 0025 | #65, #68 | #71, #74 | – | `import/snapshot.spec.ts` › REQ-024, `import/lists.spec.ts` › REQ-024 | Accepted |
 | REQ-030 | 0005 | – | – | – | – | Accepted |
 | REQ-031 | 0005 | #17 | #26 | – | `redirects.spec.ts` › REQ-031 | Accepted |
 | REQ-032 | 0005, 0021 | – | – | – | – | Accepted |

@@ -14,7 +14,8 @@ import {
 } from 'payload'
 
 import { checkFields } from './fields'
-import type { SanityDoc } from './snapshot'
+import type { Copy } from './copy'
+import type { Manifest, SanityDoc } from './snapshot'
 
 /** REQ-021 and REQ-022 (ADR-0025): puts a saved copy of Sanity into Payload. */
 
@@ -30,6 +31,8 @@ type Common = {
   data: Record<string, unknown>
   /** For lists and pages with drafts. */
   status?: 'draft' | 'published'
+  /** For a picture: the file in the saved copy. */
+  file?: { path: string; name: string; sha256: string }
 }
 export type Item = Common & ({ collection: CollectionSlug } | { global: GlobalSlug })
 
@@ -58,7 +61,7 @@ const fingerprint = (item: Item) => {
       : value && typeof value === 'object'
         ? Object.fromEntries(Object.keys(value).sort().map((key) => [key, sorted((value as never)[key])]))
         : value
-  return createHash('sha256').update(JSON.stringify(sorted({ data: item.data, status: item.status }))).digest('hex')
+  return createHash('sha256').update(JSON.stringify(sorted({ data: item.data, status: item.status, file: item.file && { name: item.file.name, sha256: item.file.sha256 } }))).digest('hex')
 }
 
 const isRef = (value: unknown): value is Ref =>
@@ -143,15 +146,16 @@ const write = async (
   try {
     const draft = item.status === 'draft'
     const full = item.status ? { ...data, _status: item.status } : data
+    const file = item.file && (await readPicture(item.file))
     let id: string
     if ('global' in item) {
       await payload.updateGlobal({ slug: item.global, data: full as never, draft, req, overrideAccess: true })
       id = item.global
     } else if (record) {
-      const options = { collection: item.collection, id: record.itemId, data: full as never, draft, req }
+      const options = { collection: item.collection, id: record.itemId, data: full as never, draft, file, req }
       id = String((await payload.update({ ...options, overrideAccess: true })).id)
     } else {
-      id = String((await payload.create({ collection: item.collection, data: full as never, draft, req })).id)
+      id = String((await payload.create({ collection: item.collection, data: full as never, draft, file, req })).id)
     }
     const importedAt = (await lastSaved(payload, item, id, req)) ?? new Date().toISOString()
     const fields = { list: 'global' in item ? item.global : item.collection, itemId: id, fingerprint: print, importedAt }
@@ -166,6 +170,13 @@ const write = async (
     await killTransaction(req)
     throw error
   }
+}
+
+const TYPES: Record<string, string> = { '.avif': 'image/avif', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp' }
+
+const readPicture = async ({ path: file, name }: NonNullable<Item['file']>) => {
+  const data = await readFile(file)
+  return { data, name, size: data.length, mimetype: TYPES[path.extname(file).toLowerCase()] ?? 'application/octet-stream' }
 }
 
 const messageOf = (error: unknown) => {
@@ -220,10 +231,12 @@ export const checkDatabase = (payload: Payload, name: string) => {
 /** Reads a saved copy, checks every field is accounted for, and imports it. */
 export const runImport = async (
   payload: Payload,
-  options: { from: string; database: string; write?: boolean; build: (docs: SanityDoc[]) => Item[] },
+  options: { from: string; database: string; write?: boolean; build: (copy: Copy) => Item[] },
 ) => {
   checkDatabase(payload, options.database)
-  const docs = JSON.parse(await readFile(path.join(options.from, 'documents.json'), 'utf8')) as SanityDoc[]
+  const read = async (file: string) => JSON.parse(await readFile(path.join(options.from, file), 'utf8')) as unknown
+  const docs = (await read('documents.json')) as SanityDoc[]
   checkFields(docs)
-  return importItems(payload, options.build(docs), { write: options.write })
+  const copy = { folder: options.from, docs, manifest: (await read('manifest.json')) as Manifest }
+  return importItems(payload, options.build(copy), { write: options.write })
 }

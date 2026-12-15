@@ -42,6 +42,7 @@ beforeEach(async () => {
 
 const run = async (docs: SanityDoc[], options: { write?: boolean; database?: string } = {}) => {
   await writeFile(path.join(dir, 'documents.json'), JSON.stringify(docs))
+  await writeFile(path.join(dir, 'manifest.json'), JSON.stringify({ pictures: [], stockPhotos: [] }))
   const database = options.database ?? cms.payload.db.connection.name
   return runImport(cms.payload, { from: dir, database, write: options.write ?? true, build: buildItems })
 }
