@@ -7,15 +7,7 @@ import { usePathname, useRouter } from "next/navigation";
 import { FiMenu, FiX, FiPhone, FiArrowRight } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
 import { motion, AnimatePresence } from "framer-motion";
-import { NavbarData } from "@/types/common/navbar";
-
-const defaultNavLinks = [
-  { label: "Home", href: "/" },
-  { label: "About Us", href: "/about" },
-  { label: "Services", href: "/services" },
-  { label: "Blogs", href: "/blog" },
-  { label: "Contact Us", href: "/#contact-us" },
-];
+import type { SiteData } from "@/src/web/site";
 
 // usePathname already re-renders the bar on navigation, so there is nothing to subscribe to.
 const noSubscription = () => () => {};
@@ -25,47 +17,20 @@ function subscribeToScroll(onChange: () => void) {
   return () => window.removeEventListener("scroll", onChange);
 }
 
-const DEFAULT_PHONE = "+971 50 943 2297";
-const DEFAULT_WHATSAPP_URL = "https://wa.me/971509432297";
-const DEFAULT_LOGO_ALT = "emirate-logo";
-
-const DEFAULT_NAV_BG = "#E2E8F0";
-const DEFAULT_NAV_LINK = "#000000";
-const DEFAULT_NAV_LINK_ACTIVE = "#C62F34";
-const DEFAULT_NAV_PHONE = "#000000";
-
-function isLightColor(hex?: string): boolean {
-  if (!hex || !hex.startsWith("#")) return false;
-  const clean = hex.replace("#", "");
-  if (clean.length < 6) return false;
-  const r = parseInt(clean.substring(0, 2), 16);
-  const g = parseInt(clean.substring(2, 4), 16);
-  const b = parseInt(clean.substring(4, 6), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.5;
-}
-
 interface NavbarProps {
-  data?: NavbarData | null;
+  data: SiteData;
 }
 
 export default function Navbar({ data }: NavbarProps) {
-  const navLinks = data?.navLinks?.length
-    ? data.navLinks
-      .filter((link) => link.name && link.href)
-      .map((link) => ({ label: link.name, href: link.href }))
-    : defaultNavLinks;
-  const phone = data?.phone || DEFAULT_PHONE;
-  const phoneHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
-  const whatsappUrl = data?.whatsappUrl || DEFAULT_WHATSAPP_URL;
+  const navLinks = data.menu.map((link) => ({ label: link.name, href: link.href }));
+  const { phone, phoneHref, whatsappUrl } = data;
 
-  const isLightBg = isLightColor(data?.backgroundColor || DEFAULT_NAV_BG);
-
+  // ADR-0011: the header uses the brand colours (R4: its old shades merge into these).
   const colorVars = {
-    "--nav-bg": data?.backgroundColor || DEFAULT_NAV_BG,
-    "--nav-link": data?.linkColor || DEFAULT_NAV_LINK,
-    "--nav-link-active": data?.activeLinkColor || DEFAULT_NAV_LINK_ACTIVE,
-    "--nav-phone": data?.phoneColor || DEFAULT_NAV_PHONE,
+    "--nav-bg": "var(--brand-lines)",
+    "--nav-link": "var(--brand-darkBackground)",
+    "--nav-link-active": "var(--brand-primary)",
+    "--nav-phone": "var(--brand-darkBackground)",
   } as React.CSSProperties;
 
   const pathname = usePathname();
@@ -254,10 +219,8 @@ export default function Navbar({ data }: NavbarProps) {
       >
         <div
           className={`w-full transition-colors duration-300 ${showSolidNavbar
-              ? `bg-(--nav-bg)/85 backdrop-blur-md shadow-lg ${isLightBg ? "border-b border-black/10" : "border-b border-white/10"
-              }`
-              : `bg-(--nav-bg)/35 backdrop-blur-md ${isLightBg ? "border-b border-black/10" : "border-b border-white/10"
-              }`
+              ? `bg-(--nav-bg)/85 backdrop-blur-md shadow-lg border-b border-black/10`
+              : `bg-(--nav-bg)/35 backdrop-blur-md border-b border-black/10`
             }`}
         >
           <div className="site-container">
@@ -265,14 +228,14 @@ export default function Navbar({ data }: NavbarProps) {
               {/* Logo */}
               <div className="shrink-0 flex items-center">
                 <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="inline-flex justify-start items-center">
-                  <Image
-                    src={data?.logo || "/images/logo.png"}
-                    alt={data?.logoAlt || DEFAULT_LOGO_ALT}
+                  {data.logo && <Image
+                    src={data.logo.url}
+                    alt={data.logo.alt}
                     width={320}
                     height={100}
                     priority
                     className="h-auto w-52 sm:w-60 md:w-60 lg:w-60 xl:w-72 2xl:w-80 max-h-17.5 sm:max-h-18 lg:max-h-15 cursor-pointer object-contain object-left"
-                  />
+                  />}
                 </Link>
               </div>
 
@@ -286,7 +249,7 @@ export default function Navbar({ data }: NavbarProps) {
                       key={index}
                       href={link.href}
                       onClick={(e) => handleNavClick(e, link.href)}
-                      style={isActive ? { color: "var(--nav-link-active, #C62F34)" } : undefined}
+                      style={isActive ? { color: "var(--nav-link-active)" } : undefined}
                       className={`text-[13px] tracking-wide transition-colors ${isActive
                           ? "font-semibold"
                           : "text-(--nav-link)/80 hover:text-(--nav-link)"
@@ -307,8 +270,7 @@ export default function Navbar({ data }: NavbarProps) {
                   aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
                   aria-expanded={isMobileMenuOpen}
                   style={{ color: "var(--nav-link)" }}
-                  className={`flex items-center justify-center w-10 h-10 rounded-lg ${isLightBg ? "hover:bg-black/5" : "hover:bg-white/10"
-                    } transition-colors cursor-pointer`}
+                  className={`flex items-center justify-center w-10 h-10 rounded-lg hover:bg-black/5 transition-colors cursor-pointer`}
                 >
                   {isMobileMenuOpen ? <FiX size={26} /> : <FiMenu size={26} />}
                 </button>
@@ -324,8 +286,7 @@ export default function Navbar({ data }: NavbarProps) {
                 animate={{ opacity: 1, height: "auto" }}
                 exit={{ opacity: 0, height: 0 }}
                 transition={{ duration: 0.28, ease: "easeInOut" }}
-                className={`lg:hidden bg-(--nav-bg)/95 backdrop-blur-xl ${isLightBg ? "border-t border-black/10" : "border-t border-white/10"
-                  } overflow-hidden shadow-2xl`}
+                className={`lg:hidden bg-(--nav-bg)/95 backdrop-blur-xl border-t border-black/10 overflow-hidden shadow-2xl`}
               >
                 <div className="site-container py-5 flex flex-col space-y-2">
                   {navLinks.map((link, index) => {
@@ -339,11 +300,10 @@ export default function Navbar({ data }: NavbarProps) {
                           setIsMobileMenuOpen(false);
                           handleNavClick(e, link.href);
                         }}
-                        style={isActive ? { color: "var(--nav-link-active, #C62F34)" } : undefined}
+                        style={isActive ? { color: "var(--nav-link-active)" } : undefined}
                         className={`text-sm font-medium py-2.5 px-3.5 rounded-xl transition-all duration-200 flex items-center justify-between ${isActive
-                            ? `font-semibold ${isLightBg ? "bg-black/5" : "bg-white/5"}`
-                            : `text-(--nav-link)/85 hover:text-(--nav-link) ${isLightBg ? "hover:bg-black/5" : "hover:bg-white/5"
-                            }`
+                            ? `font-semibold bg-black/5`
+                            : `text-(--nav-link)/85 hover:text-(--nav-link) hover:bg-black/5`
                           }`}
                       >
                         <span>{link.label}</span>
@@ -369,7 +329,6 @@ export default function Navbar({ data }: NavbarProps) {
           target="_blank"
           rel="noopener noreferrer"
           aria-label="Chat on WhatsApp"
-          style={data?.whatsappIconColor ? { backgroundColor: data.whatsappIconColor } : undefined}
           className="group relative flex items-center justify-center w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#25D366] text-white shadow-[0_4px_18px_rgba(37,211,102,0.45)] hover:shadow-[0_6px_24px_rgba(37,211,102,0.65)] hover:scale-110 active:scale-95 transition-all duration-300"
         >
           <FaWhatsapp className="w-6 h-6 sm:w-7 sm:h-7 transition-transform duration-300 group-hover:scale-110" />
@@ -384,8 +343,7 @@ export default function Navbar({ data }: NavbarProps) {
         <a
           href={phoneHref}
           aria-label={`Call ${phone}`}
-          style={data?.mobileIconColor ? { backgroundColor: data.mobileIconColor } : undefined}
-          className="group relative flex items-center justify-center w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#E02126] text-white shadow-[0_4px_18px_rgba(224,33,38,0.45)] hover:shadow-[0_6px_24px_rgba(224,33,38,0.65)] hover:scale-110 active:scale-95 transition-all duration-300"
+          className="group relative flex items-center justify-center w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-(--brand-primary) text-white shadow-[0_4px_18px_color-mix(in_srgb,var(--brand-primary)_45%,transparent)] hover:shadow-[0_6px_24px_color-mix(in_srgb,var(--brand-primary)_65%,transparent)] hover:scale-110 active:scale-95 transition-all duration-300"
         >
           <FiPhone className="w-5 h-5 sm:w-6 sm:h-6 transition-transform duration-300 group-hover:scale-110" />
 

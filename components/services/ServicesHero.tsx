@@ -38,8 +38,8 @@ export default function ServicesHero({ data }: ServicesHeroProps) {
   const buttonText = data?.buttonText || "CONNECT WITH AN EXPERT";
   const buttonHref = data?.buttonHref || "/#contact-us";
 
-  const buttonBg = data?.buttonBackgroundColor || "#E02126";
-  const buttonTextColor = data?.buttonTextColor || "#FFFFFF";
+  const buttonBg = data?.buttonBackgroundColor || "var(--brand-primary)";
+  const buttonTextColor = data?.buttonTextColor || "var(--brand-white)";
 
   const handleClick = () => {
     setIsClicked(true);
@@ -129,7 +129,7 @@ export default function ServicesHero({ data }: ServicesHeroProps) {
               </span>
               <span
                 style={data?.highlightColor ? { color: data.highlightColor } : undefined}
-                className="relative inline-block isolate text-[#E02126] font-bold"
+                className="relative inline-block isolate text-(--brand-primary) font-bold"
               >
                 <span
                   aria-hidden="true"

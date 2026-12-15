@@ -1,22 +1,27 @@
 @import "tailwindcss";
 
 :root {
-  /* Base colors */
-  --background: #ffffff;
-  --foreground: #171717;
+  /* REQ-012: the brand colours. The layout replaces these with the Brand page's colours. */
+  --brand-primary: #e02126;
+  --brand-heading: #111827;
+  --brand-text: #4b5563;
+  --brand-quietText: #6b7280;
+  --brand-textOnDark: #d1d5db;
+  --brand-white: #ffffff;
+  --brand-darkBackground: #000000;
+  --brand-warmBackground: #faf9f6;
+  --brand-coolBackground: #f8f6fb;
+  --brand-lines: #e2e8f0;
 
-  /* Brand colors */
-  --primary: #e02126;
-  --secondary: #000000;
-
-  /* Text colors on colored backgrounds */
-  --primary-foreground: #ffffff;
-  --secondary-foreground: #ffffff;
-
-  /* Optional UI colors */
-  --muted: #6b7280;
-  --border: #e5e7eb;
-  --card: #ffffff;
+  --background: var(--brand-white);
+  --foreground: var(--brand-heading);
+  --primary: var(--brand-primary);
+  --secondary: var(--brand-darkBackground);
+  --primary-foreground: var(--brand-white);
+  --secondary-foreground: var(--brand-white);
+  --muted: var(--brand-quietText);
+  --border: var(--brand-lines);
+  --card: var(--brand-white);
 }
 
 @theme inline {
@@ -33,6 +38,28 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
   --color-card: var(--card);
+
+  /* REQ-012 and ADR-0025 R4: Tailwind's own colours, as used across the components, become the
+     nearest brand colour, so a change on the Brand page reaches every page. */
+  --color-white: var(--brand-white);
+  --color-black: var(--brand-darkBackground);
+  --color-gray-950: var(--brand-heading);
+  --color-gray-900: var(--brand-heading);
+  --color-gray-800: var(--brand-heading);
+  --color-gray-700: var(--brand-text);
+  --color-gray-600: var(--brand-text);
+  --color-gray-500: var(--brand-quietText);
+  --color-gray-400: var(--brand-quietText);
+  --color-gray-300: var(--brand-textOnDark);
+  --color-gray-200: var(--brand-lines);
+  --color-gray-100: var(--brand-coolBackground);
+  --color-gray-50: var(--brand-coolBackground);
+  --color-red-700: color-mix(in srgb, var(--brand-primary) 85%, black);
+  --color-red-600: var(--brand-primary);
+  --color-red-500: var(--brand-primary);
+  --color-rose-400: color-mix(in srgb, var(--brand-primary) 75%, white);
+  --color-red-200: color-mix(in srgb, var(--brand-primary) 30%, white);
+  --color-red-50: color-mix(in srgb, var(--brand-primary) 6%, white);
 
   /* Fonts */
   --font-sans: var(--font-inter);
@@ -69,7 +96,7 @@
 }
 
 html {
-  background-color: #000000;
+  background-color: var(--brand-darkBackground);
 }
 
 body {

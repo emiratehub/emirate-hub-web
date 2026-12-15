@@ -35,7 +35,7 @@ export default function OurVision({ data: propData }: OurVisionProps) {
   return (
     <section
       style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
-      className="py-16 md:py-24 bg-linear-to-b from-[#F8F6FB] via-white to-[#F8F6FB] overflow-hidden"
+      className="py-16 md:py-24 bg-linear-to-b from-(--brand-coolBackground) via-white to-(--brand-coolBackground) overflow-hidden"
     >
       <div className="site-container">
         {/* Section Header */}

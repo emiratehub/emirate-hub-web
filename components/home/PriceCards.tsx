@@ -135,7 +135,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
 
   return (
     <section
-      className="py-16 md:py-24 bg-[#F8F6FB] overflow-hidden"
+      className="py-16 md:py-24 bg-(--brand-coolBackground) overflow-hidden"
       style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
     >
       <div className="site-container">
@@ -196,13 +196,13 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
               Boolean(card.badge?.toLowerCase().includes("popular"));
 
             const cardBg =
-              card.cardBackgroundColor || (isCenterOrPopular ? "#E02126" : "#FFFFFF");
+              card.cardBackgroundColor || (isCenterOrPopular ? "var(--brand-primary)" : "var(--brand-white)");
             const btnBg =
-              card.buttonBackgroundColor || (isCenterOrPopular ? "#FFFFFF" : "transparent");
+              card.buttonBackgroundColor || (isCenterOrPopular ? "var(--brand-white)" : "transparent");
             const btnText =
-              card.buttonTextColor || (isCenterOrPopular ? "#E02126" : "#000000");
+              card.buttonTextColor || (isCenterOrPopular ? "var(--brand-primary)" : "var(--brand-darkBackground)");
             const btnBorder =
-              card.buttonBorderColor || (isCenterOrPopular ? "#000000" : "#000000");
+              card.buttonBorderColor || (isCenterOrPopular ? "var(--brand-darkBackground)" : "var(--brand-darkBackground)");
 
             return (
               <motion.div
@@ -214,7 +214,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                 }}
                 className={`group relative rounded-3xl p-7 md:p-9 shadow-[0_8px_30px_rgba(0,0,0,0.04)] hover:-translate-y-2 transition-all duration-300 ease-out flex flex-col justify-between border ${
                   isCenterOrPopular
-                    ? "text-white shadow-xl hover:shadow-[0_20px_50px_rgba(224,33,38,0.28)]"
+                    ? "text-white shadow-xl hover:shadow-[0_20px_50px_color-mix(in_srgb,_var(--brand-primary)_28%,_transparent)]"
                     : "text-gray-900 border-gray-100/90 hover:border-secondary/30 hover:shadow-[0_20px_45px_rgba(0,0,0,0.08)]"
                 } ${isLastCard ? "md:col-span-2 lg:col-span-1" : ""}`}
               >

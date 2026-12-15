@@ -5,7 +5,7 @@ import { FiArrowLeft } from "react-icons/fi";
 
 export default function ComingSoon() {
   return (
-    <div className="min-h-screen w-full bg-[#0d0e12] text-white flex flex-col justify-between items-center px-6 pt-36 md:pt-44 pb-12 select-none relative overflow-hidden">
+    <div className="min-h-screen w-full bg-(--brand-darkBackground) text-white flex flex-col justify-between items-center px-6 pt-36 md:pt-44 pb-12 select-none relative overflow-hidden">
       {/* Subtle Background Glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-primary/20 rounded-full blur-[140px] pointer-events-none" />
 

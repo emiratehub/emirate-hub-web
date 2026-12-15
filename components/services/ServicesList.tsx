@@ -124,7 +124,7 @@ export default function ServicesList({ services: propServices, data: propData }:
   }
 
   return (
-    <section className="py-12 sm:py-16 md:py-20 bg-[#F2F3EE]/60 overflow-hidden">
+    <section className="py-12 sm:py-16 md:py-20 bg-(--brand-warmBackground)/60 overflow-hidden">
       <div className="site-container">
         {/* Category Pills Navigation Bar */}
         <div className="mb-8 sm:mb-10 md:mb-12">
@@ -264,7 +264,7 @@ export default function ServicesList({ services: propServices, data: propData }:
                     <div className="flex flex-wrap items-center gap-3">
                       <Link
                         href={`/services/${serviceId}`}
-                        className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-primary bg-primary text-white hover:bg-[#c8191e] font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer active:scale-95"
+                        className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-primary bg-primary text-white hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer active:scale-95"
                       >
                         <span>VIEW DETAILS</span>
                         <FiArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300 ease-in-out" />

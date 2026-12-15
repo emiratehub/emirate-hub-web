@@ -46,7 +46,7 @@ export default function ServicesFaq({ data: propData }: ServicesFaqProps) {
   return (
     <section
       style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
-      className="py-20 md:py-28 bg-[#F7F8F4] relative overflow-hidden"
+      className="py-20 md:py-28 bg-(--brand-warmBackground) relative overflow-hidden"
     >
       {/* Decorative Radial Background Lights */}
       <div className="absolute top-0 right-1/4 w-125 h-125 bg-primary/5 rounded-full blur-[120px] pointer-events-none" />
@@ -193,7 +193,7 @@ export default function ServicesFaq({ data: propData }: ServicesFaqProps) {
 
         {/* Help / Contact Callout Box */}
         {helpBox && helpBox.active !== false && (
-          <div className="rounded-3xl bg-linear-to-r from-gray-900 via-[#07172e] to-gray-900 p-8 sm:p-10 md:p-12 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="rounded-3xl bg-linear-to-r from-gray-900 via-(--brand-darkBackground) to-gray-900 p-8 sm:p-10 md:p-12 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6">
             <div className="max-w-xl text-center md:text-left">
               <h3 className="text-xl sm:text-2xl font-bold tracking-tight mb-2">
                 {helpBox.title || "Still have specific questions?"}
@@ -206,7 +206,7 @@ export default function ServicesFaq({ data: propData }: ServicesFaqProps) {
             <div className="flex flex-wrap items-center gap-3 shrink-0">
               <Link
                 href={helpBox.buttonHref || "/#contact-us"}
-                className="px-6 py-3.5 rounded-full bg-primary hover:bg-[#c8191e] text-white font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-md flex items-center gap-2 cursor-pointer active:scale-95"
+                className="px-6 py-3.5 rounded-full bg-primary hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] text-white font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-md flex items-center gap-2 cursor-pointer active:scale-95"
               >
                 <span>{helpBox.buttonText || "REQUEST ADVISORY CALL"}</span>
                 <FiArrowRight className="w-4 h-4" />

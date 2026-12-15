@@ -67,9 +67,9 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
   };
 
   return (
-    <div className="bg-[#FAF9F6]/60 min-h-screen">
+    <div className="bg-(--brand-warmBackground)/60 min-h-screen">
       {/* Top Header Hero */}
-      <section className="relative w-full overflow-hidden bg-[#0A0D14] text-white pt-28 sm:pt-36 pb-14 sm:pb-20">
+      <section className="relative w-full overflow-hidden bg-(--brand-darkBackground) text-white pt-28 sm:pt-36 pb-14 sm:pb-20">
         {/* Ambient Glows */}
         <div className="absolute top-0 right-1/4 -mt-20 w-80 h-80 bg-primary/15 rounded-full blur-[100px] pointer-events-none" />
         <div className="absolute bottom-0 left-1/4 -mb-20 w-80 h-80 bg-red-600/10 rounded-full blur-[120px] pointer-events-none" />
@@ -359,7 +359,7 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
           {/* Sticky Sidebar (4 Columns) */}
           <aside className="lg:col-span-4 space-y-8 sticky top-28">
             {/* Direct Consultation Card */}
-            <div className="p-6 sm:p-7 rounded-3xl bg-[#0F131C] text-white border border-white/10 shadow-xl relative overflow-hidden">
+            <div className="p-6 sm:p-7 rounded-3xl bg-(--brand-darkBackground) text-white border border-white/10 shadow-xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-2xl pointer-events-none" />
               
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-primary mb-2">
@@ -390,7 +390,7 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
               <button
                 type="button"
                 onClick={() => router.push("/#contact-us")}
-                className="w-full py-3 rounded-full bg-primary hover:bg-[#c8191e] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 rounded-full bg-primary hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Book Free Consultation</span>
                 <FiArrowUpRight className="w-4 h-4" />

@@ -73,7 +73,7 @@ export default function ServicesCta({
           </p>
           <Link
             href={finalBtnHref}
-            className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-primary hover:bg-[#c8191e] text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 shadow-lg hover:shadow-primary/30 active:scale-95 cursor-pointer"
+            className="inline-flex items-center gap-3 px-8 py-4 rounded-full bg-primary hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 shadow-lg hover:shadow-primary/30 active:scale-95 cursor-pointer"
           >
             <span>{finalBtnText}</span>
             <FiArrowRight className="w-4 h-4" />

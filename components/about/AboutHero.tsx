@@ -108,7 +108,7 @@ export default function AboutHero({ data: propData }: AboutHeroProps) {
                   ? { backgroundColor: data.cardBackgroundColor }
                   : undefined
               }
-              className="w-full rounded-2xl sm:rounded-3xl bg-[#0d1015] border border-white/10 shadow-2xl p-6 sm:p-8 lg:p-9 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-90 md:min-h-full"
+              className="w-full rounded-2xl sm:rounded-3xl bg-(--brand-darkBackground) border border-white/10 shadow-2xl p-6 sm:p-8 lg:p-9 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-90 md:min-h-full"
             >
               {/* Geometric Background Pattern SVG Overlay */}
               <div

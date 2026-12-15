@@ -8,6 +8,11 @@ export const brand = adminSettings({
   description: 'The colours of the whole website. Use colour codes like #E02126.',
   read: everyone,
   fields: [
+    {
+      name: 'readability',
+      type: 'ui',
+      admin: { components: { Field: '/src/cms/fields/contrast-warning#ContrastWarning' } },
+    },
     colour({ name: 'primary', label: 'Brand red', defaultValue: '#E02126', description: 'Buttons and coloured words.' }),
     colour({ name: 'heading', label: 'Headings', defaultValue: '#111827' }),
     colour({ name: 'text', label: 'Text', defaultValue: '#4B5563' }),

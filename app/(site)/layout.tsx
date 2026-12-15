@@ -6,7 +6,10 @@ import Footer from "@/components/common/Footer";
 import PageLoader from "@/components/common/PageLoader";
 import Analytics, { AnalyticsHead, AnalyticsBody } from "@/components/analytics/Analytics";
 import StructuredData from "@/components/seo/StructuredData";
-import { getFooterData, getNavbarData, getGlobalSeoData } from "@/lib/sanity/api";
+import { getGlobalSeoData } from "@/lib/sanity/api";
+import { getLegalPages, getPosts, getSettings } from "@/src/web/content";
+import { brandStyle } from "@/src/web/brand";
+import { siteData } from "@/src/web/site";
 import { buildOrganizationSchema, buildWebSiteSchema } from "@/lib/seo/schemaOrg";
 
 const geistSans = Geist({
@@ -98,11 +101,13 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [navbarData, footerData, globalSeo] = await Promise.all([
-    getNavbarData(),
-    getFooterData(),
+  const [settings, legalPages, posts, globalSeo] = await Promise.all([
+    getSettings(),
+    getLegalPages(),
+    getPosts(),
     getGlobalSeoData(),
   ]);
+  const site = siteData(settings, { legalPages, hasPosts: posts.length > 0 });
 
   const organizationSchema = buildOrganizationSchema(globalSeo);
   const webSiteSchema = buildWebSiteSchema(globalSeo);
@@ -111,6 +116,7 @@ export default async function RootLayout({
     <html
       lang="en"
       className={`${inter.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased bg-black`}
+      style={brandStyle(settings.brand) as React.CSSProperties}
     >
       <head>
         <AnalyticsHead seoData={globalSeo} />
@@ -150,9 +156,9 @@ fbq('track', 'PageView');`,
         <AnalyticsBody seoData={globalSeo} />
         <StructuredData data={[organizationSchema, webSiteSchema]} />
         <PageLoader />
-        <Navbar data={navbarData} />
+        {site && <Navbar data={site} />}
         <main>{children}</main>
-        <Footer data={footerData} />
+        {site && <Footer data={site} />}
       </body>
     </html>
   );

@@ -78,7 +78,7 @@ export default function WhyChooseUs() {
   const currentTab = tabsData.find((t) => t.id === activeTab) || tabsData[1];
 
   return (
-    <section className="py-16 md:py-24 bg-[#F2F3EE] overflow-hidden">
+    <section className="py-16 md:py-24 bg-(--brand-warmBackground) overflow-hidden">
       <div className="site-container">
         {/* Main Section Title */}
         <div className="text-center mb-10 md:mb-14">

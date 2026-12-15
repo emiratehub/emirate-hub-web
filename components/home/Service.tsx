@@ -71,7 +71,7 @@ export default function Service({ data: propData }: ServiceProps) {
 
   return (
     <section
-      className="py-16 md:py-24 lg:py-28 bg-[#F2F3EE]/50 overflow-hidden"
+      className="py-16 md:py-24 lg:py-28 bg-(--brand-warmBackground)/50 overflow-hidden"
       style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
     >
       <div className="site-container">
@@ -174,7 +174,7 @@ export default function Service({ data: propData }: ServiceProps) {
                     <Link href={`/services/${service.slug}`}>
                       <h3
                         style={{
-                          "--service-title-color": service.cardTitleColor || "#111827",
+                          "--service-title-color": service.cardTitleColor || "var(--brand-heading)",
                         } as React.CSSProperties}
                         className="text-4xl font-bold text-[var(--service-title-color)] tracking-tight leading-tight mb-4 hover:text-primary transition-colors cursor-pointer"
                       >
@@ -193,7 +193,7 @@ export default function Service({ data: propData }: ServiceProps) {
                     <div>
                       <Link
                         href={`/services/${service.slug}`}
-                        className="group inline-flex items-center gap-2.5 text-primary hover:text-[#c8191e] font-bold text-sm tracking-wider uppercase transition-colors duration-200 cursor-pointer"
+                        className="group inline-flex items-center gap-2.5 text-primary hover:text-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] font-bold text-sm tracking-wider uppercase transition-colors duration-200 cursor-pointer"
                       >
                         <span className="relative pb-0.5 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary group-hover:after:w-full after:transition-all after:duration-300">
                           {service.buttonText || "LEARN MORE"}
@@ -267,7 +267,7 @@ export default function Service({ data: propData }: ServiceProps) {
                     <Link href={`/services/${service.slug}`}>
                       <h3
                         style={{
-                          "--service-title-color": service.cardTitleColor || "#111827",
+                          "--service-title-color": service.cardTitleColor || "var(--brand-heading)",
                         } as React.CSSProperties}
                         className="text-2xl sm:text-3xl font-bold text-[var(--service-title-color)] tracking-tight leading-tight mb-3 hover:text-primary transition-colors cursor-pointer"
                       >
@@ -286,7 +286,7 @@ export default function Service({ data: propData }: ServiceProps) {
                     <div className="mt-auto">
                       <Link
                         href={`/services/${service.slug}`}
-                        className="group inline-flex items-center gap-2.5 text-primary hover:text-[#c8191e] font-bold text-xs sm:text-sm tracking-wider uppercase transition-colors duration-200 cursor-pointer"
+                        className="group inline-flex items-center gap-2.5 text-primary hover:text-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] font-bold text-xs sm:text-sm tracking-wider uppercase transition-colors duration-200 cursor-pointer"
                       >
                         <span className="relative pb-0.5 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary group-hover:after:w-full after:transition-all after:duration-300">
                           {service.buttonText || "LEARN MORE"}
