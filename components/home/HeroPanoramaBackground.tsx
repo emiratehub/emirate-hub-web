@@ -8,7 +8,7 @@ interface HeroPanoramaBackgroundProps {
 }
 
 export default function HeroPanoramaBackground({
-  imageSrc = "/images/hero-panorama.jpg",
+  imageSrc = "",
   images,
 }: HeroPanoramaBackgroundProps) {
   const containerRef = useRef<HTMLDivElement>(null);

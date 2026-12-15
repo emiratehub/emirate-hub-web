@@ -16,6 +16,7 @@ export interface HomeContactData {
   submitButtonBackgroundColor?: string;
   submitButtonTextColor?: string;
   advisorImage?: string;
+  advisorImageAlt?: string;
   advisorStatusText?: string;
   advisorCalloutText?: string;
   confidentialityText?: string;

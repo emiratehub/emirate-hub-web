@@ -3,65 +3,19 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiChevronRight } from "react-icons/fi";
-import { HomeFaqData, HomeFaqItem } from "@/types/home/faq";
-
-const defaultFaqData: HomeFaqItem[] = [
-  {
-    id: 1,
-    question: "How much does setting up a business in Dubai cost?",
-    answer:
-      "The cost of setting up a business in Dubai depends on the license type, jurisdiction (Freezone vs. Mainland), and visa requirements. Basic Freezone company setup packages typically start from AED 12,500.",
-  },
-  {
-    id: 2,
-    question: "Can I own 100% of my company in Dubai?",
-    answer:
-      "Yes! Foreign entrepreneurs can retain 100% foreign ownership of their business in all UAE Freezones as well as across most Mainland commercial and industrial activities without requiring a UAE local partner.",
-  },
-  {
-    id: 3,
-    question: "Do I have to be physically in the UAE to set up a business?",
-    answer:
-      "No, initial company incorporation can be completed remotely from anywhere in the world. You will only need to visit Dubai briefly for Emirates ID biometrics and medical fitness tests.",
-  },
-  {
-    id: 4,
-    question: "How much does setting up a business in Dubai cost?",
-    answer:
-      "Full setup packages include trade license issuance, corporate registration, virtual office address, and visa allocation. Emirate Hub provides transparent pricing with zero hidden fees.",
-  },
-  {
-    id: 5,
-    question: "Can I own 100% of my company in Dubai?",
-    answer:
-      "Under the latest UAE Commercial Companies Law, 100% foreign ownership is fully guaranteed across over 1,000+ commercial activities on the Mainland and 100% across all Freezones.",
-  },
-  {
-    id: 6,
-    question: "Do I have to be physically in the UAE to set up a business?",
-    answer:
-      "Our team handles all initial document submissions, authority approvals, and name reservations electronically so you can stay focused on your business.",
-  },
-];
+import { HomeFaqData } from "@/types/home/faq";
 
 interface FaqProps {
-  data?: HomeFaqData | null;
+  data: HomeFaqData;
 }
 
 export default function Faq({ data }: FaqProps) {
   const [openId, setOpenId] = useState<string | number | null>(null);
 
-  if (data && data.active === false) {
-    return null;
-  }
-
-  const items =
-    data?.faqs && data.faqs.length > 0 ? data.faqs : defaultFaqData;
-  const sectionTitle = data?.title || "FAQ";
-  const sectionSubtitle = data?.subtitle || "Questions ? Look here.";
-  const faqImage =
-    data?.image ||
-    "https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?q=80&w=1200&auto=format&fit=crop";
+  const items = data.faqs ?? [];
+  const sectionTitle = data.title;
+  const sectionSubtitle = data.subtitle;
+  const faqImage = data.image;
 
   const toggleFaq = (id: string | number) => {
     setOpenId(openId === id ? null : id);

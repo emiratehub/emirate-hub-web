@@ -5,11 +5,10 @@ import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FiArrowRight } from "react-icons/fi";
-import rawServiceData from "@/data/home/service.json";
 import { HomeServiceData } from "@/types/home/service";
 
 interface ServiceProps {
-  data?: HomeServiceData | null;
+  data: HomeServiceData;
 }
 
 export default function Service({ data: propData }: ServiceProps) {
@@ -18,10 +17,7 @@ export default function Service({ data: propData }: ServiceProps) {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
 
-  const data: HomeServiceData =
-    propData && propData.active !== false && propData.services?.length
-      ? propData
-      : (rawServiceData as unknown as HomeServiceData);
+  const data = propData;
 
   const handleScroll = useCallback(() => {
     const container = scrollContainerRef.current;
@@ -45,9 +41,6 @@ export default function Service({ data: propData }: ServiceProps) {
     setActiveMobileIndex(closestIdx);
   }, []);
 
-  if (!data.active) {
-    return null;
-  }
 
   const activeServices = data.services.filter(
     (service) => service.active !== false
@@ -196,7 +189,7 @@ export default function Service({ data: propData }: ServiceProps) {
                         className="group inline-flex items-center gap-2.5 text-primary hover:text-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] font-bold text-sm tracking-wider uppercase transition-colors duration-200 cursor-pointer"
                       >
                         <span className="relative pb-0.5 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary group-hover:after:w-full after:transition-all after:duration-300">
-                          {service.buttonText || "LEARN MORE"}
+                          {service.buttonText}
                         </span>
                         <FiArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300 ease-in-out" />
                       </Link>
@@ -289,7 +282,7 @@ export default function Service({ data: propData }: ServiceProps) {
                         className="group inline-flex items-center gap-2.5 text-primary hover:text-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] font-bold text-xs sm:text-sm tracking-wider uppercase transition-colors duration-200 cursor-pointer"
                       >
                         <span className="relative pb-0.5 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary group-hover:after:w-full after:transition-all after:duration-300">
-                          {service.buttonText || "LEARN MORE"}
+                          {service.buttonText}
                         </span>
                         <FiArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300 ease-in-out" />
                       </Link>

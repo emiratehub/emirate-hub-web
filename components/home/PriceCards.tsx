@@ -17,7 +17,6 @@ import {
   LuTrendingUp,
   LuZap,
 } from "react-icons/lu";
-import rawPricingData from "@/data/home/pricing.json";
 import { PricingData } from "@/types/home/pricing";
 
 // Dynamic icon mapping helper
@@ -81,20 +80,14 @@ const headerVariants: Variants = {
 };
 
 interface PriceCardsProps {
-  data?: PricingData | null;
+  data: PricingData;
 }
 
 export default function PriceCards({ data: propData }: PriceCardsProps) {
   const router = useRouter();
   const [clickedId, setClickedId] = useState<number | string | null>(null);
-  const data: PricingData =
-    propData && propData.active !== false && propData.cards?.length
-      ? propData
-      : (rawPricingData as unknown as PricingData);
+  const data = propData;
 
-  if (!data.active) {
-    return null;
-  }
 
   const handleEnquire = (
     href?: string,
@@ -222,7 +215,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                 {isCenterOrPopular && (
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 bg-white text-primary text-[11px] font-extrabold tracking-widest uppercase px-4 py-1 rounded-full shadow-md flex items-center gap-1.5 select-none border border-primary/20">
                     <LuSparkles className="w-3.5 h-3.5 text-primary" />
-                    <span>{card.badge || "MOST POPULAR"}</span>
+                    <span>{card.badge}</span>
                   </div>
                 )}
 
@@ -308,7 +301,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                         isCenterOrPopular ? "text-white/75" : "text-gray-400"
                       }`}
                     >
-                      {card.featuresHeading || "What's Included:"}
+                      {card.featuresHeading}
                     </span>
                     {card.features.map((feature, fIndex) => (
                       <div key={fIndex} className="flex items-start gap-2.5">
@@ -357,7 +350,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                         : "bg-[var(--card-btn-bg)] text-[var(--card-btn-text)] border-[var(--card-btn-border)] hover:bg-secondary hover:text-secondary-foreground"
                     } ${isClicked ? "opacity-75 scale-95" : ""}`}
                   >
-                    <span>{card.buttonText || "ENQUIRE NOW"}</span>
+                    <span>{card.buttonText}</span>
                     <LuArrowRight className="w-4 h-4 group-hover/btn:translate-x-1.5 transition-transform duration-300 ease-in-out" />
                   </button>
                 </div>

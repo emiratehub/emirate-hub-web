@@ -9,20 +9,16 @@ import {
   FiChevronDown,
   FiSearch,
 } from "react-icons/fi";
-import rawContactFormData from "@/data/common/contactForm.json";
-import { ContactFormData, SelectOption } from "@/types/common/contactForm";
+import { SelectOption } from "@/types/common/contactForm";
 import { ALL_COUNTRIES, CountryOption } from "@/lib/countries";
 import { submitContactLead } from "@/lib/api/leads";
-import { ServiceSelectOption } from "@/lib/sanity/api";
 
 interface ContactFormProps {
   subtitle?: string;
   className?: string;
-  serviceOptions?: ServiceSelectOption[];
+  serviceOptions: SelectOption[];
 }
 
-const contactFormData: ContactFormData = rawContactFormData as ContactFormData;
-const DEFAULT_OPTIONS: SelectOption[] = contactFormData.options || [];
 const COUNTRY_OPTIONS: CountryOption[] = ALL_COUNTRIES;
 
 const normalizeKey = (str?: string | null): string => {
@@ -117,22 +113,12 @@ export default function ContactForm({
   );
 
   const baseOptions = useMemo<SelectOption[]>(() => {
-    let list: SelectOption[] = [];
-    if (serviceOptions && serviceOptions.length > 0) {
-      list = serviceOptions.map((s) => ({
-        label: s.label || s.title,
-        value: s.slug || s.value,
-        slug: s.slug || s.value,
-        title: s.title || s.label,
-      }));
-    } else {
-      list = DEFAULT_OPTIONS.map((opt) => ({
-        label: opt.label,
-        value: opt.value,
-        slug: opt.value,
-        title: opt.label,
-      }));
-    }
+    const list: SelectOption[] = serviceOptions.map((s) => ({
+      label: s.label || s.title || "",
+      value: s.slug || s.value,
+      slug: s.slug || s.value,
+      title: s.title || s.label,
+    }));
 
     const seenSlugs = new Set<string>();
     const seenLabels = new Set<string>();
@@ -376,7 +362,7 @@ export default function ContactForm({
               required
             >
               <option value="" className="whitespace-nowrap">
-                {contactFormData.selectPlaceholder || "Select"}
+                Select Service
               </option>
               {allOptions.map((option: SelectOption) => {
                 const optKey = option.slug || option.value;

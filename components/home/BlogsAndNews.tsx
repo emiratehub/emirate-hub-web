@@ -4,24 +4,17 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FiArrowRight } from "react-icons/fi";
-import rawBlogData from "@/data/home/blog.json";
 import { HomeBlogData } from "@/types/home/blog";
 
 interface BlogsAndNewsProps {
-  data?: HomeBlogData | null;
+  data: HomeBlogData;
 }
 
 export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
   const router = useRouter();
   const [isClicked, setIsClicked] = useState(false);
-  const data: HomeBlogData =
-    propData && propData.active !== false && propData.blogs?.length
-      ? propData
-      : (rawBlogData as unknown as HomeBlogData);
+  const data = propData;
 
-  if (!data.active) {
-    return null;
-  }
 
   const activeBlogs = (data.blogs || []).filter((blog) => blog.active !== false);
 
@@ -80,13 +73,13 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
             lg:shrink lg:col-span-7 snap-start">
               {/* Mobile View (< lg): Same card style as Card 2 */}
               <Link
-                href={`/blog#${blog1.id}`}
+                href={`/blog/${blog1.id}`}
                 className="lg:hidden bg-white rounded-2xl md:rounded-3xl border border-gray-200/80 overflow-hidden shadow-sm 
                 flex flex-col h-full min-h-95 md:min-h-105 group cursor-pointer hover:shadow-md transition-all duration-300"
               >
                 <div className="h-48 md:h-56 overflow-hidden relative shrink-0">
                   <img
-                    src={blog1.image || "/images/blog-1.jpg"}
+                    src={blog1.image}
                     alt={blog1.title}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
@@ -120,12 +113,12 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
 
               {/* Desktop View (>= lg): Featured Dark Overlay Card */}
               <Link
-                href={`/blog#${blog1.id}`}
+                href={`/blog/${blog1.id}`}
                 className="hidden lg:flex relative overflow-hidden rounded-2xl md:rounded-3xl h-full min-h-95 md:min-h-105 flex-col 
                 justify-end p-6 md:p-8 group cursor-pointer shadow-sm"
               >
                 <img
-                  src={blog1.image || "/images/blog-1.jpg"}
+                  src={blog1.image}
                   alt={blog1.title}
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
@@ -153,13 +146,13 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
             <div className="w-[85vw] max-w-85 sm:w-90 sm:max-w-90 md:w-100 md:max-w-100 lg:w-auto lg:max-w-none shrink-0 
             lg:shrink lg:col-span-5 snap-start">
               <Link
-                href={`/blog#${blog2.id}`}
+                href={`/blog/${blog2.id}`}
                 className="bg-white rounded-2xl md:rounded-3xl border border-gray-200/80 overflow-hidden shadow-sm 
                 flex flex-col h-full min-h-95 md:min-h-105 group cursor-pointer hover:shadow-md transition-all duration-300 "
               >
                 <div className="h-48 md:h-56 overflow-hidden relative shrink-0">
                   <img
-                    src={blog2.image || "/images/blog-2.jpg"}
+                    src={blog2.image}
                     alt={blog2.title}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
@@ -198,14 +191,14 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
             <div className="w-[85vw] max-w-85 sm:w-90 sm:max-w-90 md:w-100 md:max-w-100 lg:w-auto lg:max-w-none shrink-0 
             lg:shrink lg:col-span-7 snap-start">
               <Link
-                href={`/blog#${blog3.id}`}
+                href={`/blog/${blog3.id}`}
                 className="bg-white rounded-2xl md:rounded-3xl border border-gray-200/80 overflow-hidden shadow-sm flex 
                 flex-col lg:grid lg:grid-cols-12 h-full min-h-95 md:min-h-105 group cursor-pointer hover:shadow-md transition-all 
                 duration-300 "
               >
                 <div className="h-48 md:h-56 lg:h-full lg:col-span-5 relative overflow-hidden shrink-0">
                   <img
-                    src={blog3.image || "/images/blog-3.jpg"}
+                    src={blog3.image}
                     alt={blog3.title}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
@@ -244,13 +237,13 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
             <div className="w-[85vw] max-w-85 sm:w-90 sm:max-w-90 md:w-100 md:max-w-100 lg:w-auto lg:max-w-none shrink-0 lg:shrink 
             lg:col-span-5 snap-start">
               <Link
-                href={`/blog#${blog4.id}`}
+                href={`/blog/${blog4.id}`}
                 className="bg-white rounded-2xl md:rounded-3xl border border-gray-200/80 overflow-hidden shadow-sm flex flex-col 
                 h-full min-h-95 md:min-h-105 group cursor-pointer hover:shadow-md transition-all duration-300 "
               >
                 <div className="h-48 md:h-56 overflow-hidden relative shrink-0">
                   <img
-                    src={blog4.image || "/images/blog-4.jpg"}
+                    src={blog4.image}
                     alt={blog4.title}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />

@@ -4,19 +4,15 @@ import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LuChevronLeft, LuChevronRight, LuStar } from "react-icons/lu";
 import { useRouter } from "next/navigation";
-import rawTestimonialsData from "@/data/home/testimonials.json";
 import { TestimonialsData, TestimonialItem } from "@/types/home/testimonials";
 
 interface TestimonialsProps {
-  data?: TestimonialsData | null;
+  data: TestimonialsData;
 }
 
-export default function Testimonials({ data: propData }: TestimonialsProps = {}) {
+export default function Testimonials({ data: propData }: TestimonialsProps) {
   const router = useRouter();
-  const data: TestimonialsData =
-    propData && propData.active !== false && propData.testimonials && propData.testimonials.length > 0
-      ? propData
-      : (rawTestimonialsData as unknown as TestimonialsData);
+  const data = propData;
 
   if (data.active === false) {
     return null;
@@ -212,7 +208,7 @@ function TestimonialsContent({
           {data.buttonText && (
             <button
               type="button"
-              onClick={() => router.push(data.buttonHref || "/coming-soon")}
+              onClick={() => router.push(data.buttonHref || "/#contact-us")}
               className="px-7 sm:px-8 py-2.5 sm:py-3 rounded-full bg-black text-white text-xs sm:text-sm font-semibold tracking-wider hover:bg-primary transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer active:scale-95"
             >
               {data.buttonText}
@@ -299,7 +295,7 @@ function TestimonialsContent({
                       }`}
                     >
                       <img
-                        src={item.image || "/images/contact-person.jpg"}
+                        src={item.image}
                         alt={item.name}
                         className={`w-full h-full object-cover transition-transform duration-500 ${
                           isActive ? "scale-105" : "grayscale-15 group-hover:grayscale-0"
