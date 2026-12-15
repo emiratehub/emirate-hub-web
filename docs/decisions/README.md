@@ -32,3 +32,4 @@ How GitHub enforces ADR-0006 and ADR-0007: [repo rules](../runbooks/repo-rules.m
 | [0022](0022-claude-can-merge-too.md) | Let Claude merge pull requests too | Accepted | 2026-12-14 |
 | [0023](0023-payload-base-settings.md) | Choose how accounts, images and the action log work | Accepted | 2026-12-14 |
 | [0024](0024-content-model.md) | Choose how content is stored, published and protected | Accepted | 2026-12-14 |
+| [0026](0026-website.md) | Choose how the website reads, previews and tracks | Accepted | 2026-12-15 |

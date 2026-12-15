@@ -24,6 +24,7 @@ import { home } from './globals/Home'
 import { searchTracking } from './globals/SearchTracking'
 import { servicesPage } from './globals/ServicesPage'
 import { withInUseCheck } from './in-use'
+import { withRefresh } from './refresh'
 import { writingBox } from './writing-box'
 
 const root = process.cwd()
@@ -81,5 +82,5 @@ export const cmsConfig = (
     },
     typescript: { outputFile: path.resolve(root, 'payload-types.ts') },
   }
-  return buildConfig(withActionLog(withInUseCheck(extend(config))))
+  return buildConfig(withActionLog(withRefresh(withInUseCheck(extend(config)))))
 }
