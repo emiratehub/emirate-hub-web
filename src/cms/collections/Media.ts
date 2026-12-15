@@ -3,10 +3,15 @@ import type { Access, CollectionConfig } from 'payload'
 import { binOrDelete, isAdmin, isStaff } from '../access'
 import { cleanUploadedImage, hasText } from '../clean-image'
 
-/** The website shows images to everyone, except those in the bin. Only staff can list them. */
+/**
+ * The website shows images to everyone, except those in the bin. Only staff can list them. The
+ * website's own server reads pictures linked from content (`readsForWebsite`, set only by
+ * `src/web/read.ts`, never by a request from outside).
+ */
 const canRead: Access = (args) => {
   if (isStaff(args)) return true
-  return args.isReadingStaticFile ? { deletedAt: { exists: false } } : false
+  const forWebsite = args.isReadingStaticFile || args.req.context.readsForWebsite === true
+  return forWebsite ? { deletedAt: { exists: false } } : false
 }
 
 export const media = ({ mediaDir }: { mediaDir: string }): CollectionConfig => ({

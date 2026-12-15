@@ -153,7 +153,7 @@ export default function BlogsList({
     <section
       id="blogs-feed"
       style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
-      className="py-16 sm:py-20 md:py-28 bg-[#F8FAFC] text-gray-900"
+      className="py-16 sm:py-20 md:py-28 bg-(--brand-coolBackground) text-gray-900"
     >
       <div className="site-container">
         {/* Category Filter Pills - Only rendered if categories exist */}
@@ -228,7 +228,7 @@ export default function BlogsList({
             <button
               type="button"
               onClick={() => handleCategoryChange("all")}
-              className="px-6 py-3 rounded-full bg-primary text-white text-xs font-bold uppercase tracking-wider shadow-sm hover:bg-[#c8191e] transition-all cursor-pointer"
+              className="px-6 py-3 rounded-full bg-primary text-white text-xs font-bold uppercase tracking-wider shadow-sm hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] transition-all cursor-pointer"
             >
               Show All Articles
             </button>

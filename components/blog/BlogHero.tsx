@@ -26,7 +26,7 @@ export default function BlogHero({ data: propData }: BlogHeroProps = {}) {
   return (
     <section
       style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
-      className="relative w-full overflow-hidden bg-[#0A0D14] text-white pt-28 sm:pt-36 md:pt-40 pb-16 sm:pb-20 md:pb-24"
+      className="relative w-full overflow-hidden bg-(--brand-darkBackground) text-white pt-28 sm:pt-36 md:pt-40 pb-16 sm:pb-20 md:pb-24"
     >
       {/* Dynamic Ambient Background Glows */}
       <div className="absolute top-0 right-1/4 -mt-32 w-96 h-96 bg-primary/15 rounded-full blur-[120px] pointer-events-none" />

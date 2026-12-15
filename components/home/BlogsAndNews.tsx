@@ -95,7 +95,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                   <div>
                     <h3
                       style={{
-                        "--blog-title-color": data.cardTitleColor || "#111827",
+                        "--blog-title-color": data.cardTitleColor || "var(--brand-heading)",
                       } as React.CSSProperties}
                       className="text-lg md:text-xl font-bold text-[var(--blog-title-color)] leading-snug mb-3 group-hover:text-primary 
                     transition-colors line-clamp-2"
@@ -168,7 +168,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                   <div>
                     <h3
                       style={{
-                        "--blog-title-color": data.cardTitleColor || "#111827",
+                        "--blog-title-color": data.cardTitleColor || "var(--brand-heading)",
                       } as React.CSSProperties}
                       className="text-lg md:text-xl font-bold text-[var(--blog-title-color)] leading-snug mb-3 group-hover:text-primary 
                     transition-colors line-clamp-2"
@@ -214,7 +214,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                   <div>
                     <h3
                       style={{
-                        "--blog-title-color": data.cardTitleColor || "#111827",
+                        "--blog-title-color": data.cardTitleColor || "var(--brand-heading)",
                       } as React.CSSProperties}
                       className="text-lg md:text-xl font-bold text-[var(--blog-title-color)] leading-snug mb-3 group-hover:text-primary 
                     transition-colors line-clamp-2"
@@ -259,7 +259,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                   <div>
                     <h3
                       style={{
-                        "--blog-title-color": data.cardTitleColor || "#111827",
+                        "--blog-title-color": data.cardTitleColor || "var(--brand-heading)",
                       } as React.CSSProperties}
                       className="text-lg md:text-xl font-bold text-[var(--blog-title-color)] leading-snug mb-3 group-hover:text-primary 
                     transition-colors line-clamp-2"
@@ -305,8 +305,8 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
             {/* Button Text */}
             <span
               style={{
-                "--btn-text-color": data.buttonTextColor || "#1F2937",
-                "--btn-hover-text-color": data.buttonHoverTextColor || "#FFFFFF",
+                "--btn-text-color": data.buttonTextColor || "var(--brand-heading)",
+                "--btn-hover-text-color": data.buttonHoverTextColor || "var(--brand-white)",
               } as React.CSSProperties}
               className={`relative z-10 text-base md:text-lg tracking-widest font-normal text-[var(--btn-text-color)] group-hover:text-[var(--btn-hover-text-color)] group-active:text-[var(--btn-hover-text-color)] transition-colors duration-300 uppercase pl-3 ${
                 isClicked ? "text-white!" : ""
@@ -318,8 +318,8 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
             {/* Right Arrow */}
             <FiArrowRight
               style={{
-                "--btn-arrow-color": data.buttonArrowColor || data.buttonColor || "#E02126",
-                "--btn-hover-text-color": data.buttonHoverTextColor || "#FFFFFF",
+                "--btn-arrow-color": data.buttonArrowColor || data.buttonColor || "var(--brand-primary)",
+                "--btn-hover-text-color": data.buttonHoverTextColor || "var(--brand-white)",
               } as React.CSSProperties}
               className={`relative z-10 w-7 h-7 text-[var(--btn-arrow-color)] group-hover:text-[var(--btn-hover-text-color)] group-active:text-[var(--btn-hover-text-color)] group-hover:translate-x-2 group-active:translate-x-2 transition-all duration-300 ease-in-out ${
                 isClicked ? "text-white! translate-x-2" : ""

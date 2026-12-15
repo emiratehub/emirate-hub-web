@@ -17,70 +17,9 @@ import {
   FiExternalLink,
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
-import {
-  FooterData,
-  FooterLink,
-  FooterSocialLink,
-  FooterSocialPlatform,
-} from "@/types/common/footer";
+import type { SiteData } from "@/src/web/site";
 
-const GOOGLE_MAPS_URL =
-  "https://www.google.com/maps/search/?api=1&query=Iris+Bay+Tower+Business+Bay+Dubai";
-
-const DEFAULT_DESCRIPTION =
-  "Dubai's leading corporate advisory and business setup firm. Empowering entrepreneurs and global enterprises to establish and scale across the UAE.";
-
-const defaultQuickLinks = [
-  { name: "Home", href: "/" },
-  { name: "About Us", href: "/about" },
-  { name: "Services", href: "/services" },
-  { name: "Blogs", href: "/blog" },
-  { name: "Contact Us", href: "/#contact-us" },
-];
-
-const defaultCoreServices = [
-  { name: "Business Incorporation", href: "/services/business-incorporation" },
-  { name: "Visa Services", href: "/services/visa-services" },
-  { name: "PRO & Government Liaison", href: "/services/pro-government-liaison" },
-  {
-    name: "Corporate Bank Account",
-    href: "/services/banking",
-  },
-  {
-    name: "Corporate Tax & VAT",
-    href: "/services/tax-readiness",
-  },
-];
-
-const DEFAULT_OFFICE_TITLE = "Head Office";
-const DEFAULT_OFFICE_UNIT = "2204, 22nd Floor, Iris Bay Tower";
-const DEFAULT_OFFICE_LOCATION = "Business Bay, Dubai, United Arab Emirates";
-const DEFAULT_PHONE = "+971 50 943 2297";
-const DEFAULT_EMAIL = "info@emiratehub.ae";
-const DEFAULT_WORKING_HOURS = "Mon - Fri: 9:00 AM - 6:00 PM";
-const DEFAULT_COPYRIGHT_TEXT = "© 2026 Emirate Hub Corporate Services. All rights reserved.";
-
-// Color defaults aligned with active Sanity data
-const DEFAULT_FOOTER_BG = "#E2E8F0";
-const DEFAULT_COLUMN_TITLE_COLOR = "#E02126";
-const DEFAULT_HEADING_COLOR = "#000000";
-const DEFAULT_TEXT_COLOR = "#141414";
-const DEFAULT_LINK_COLOR = "#000000";
-const DEFAULT_CONTACT_TEXT_COLOR = "#000000";
-const DEFAULT_CONTACT_ICON_COLOR = "#000000";
-const DEFAULT_OFFICE_CARD_BG = "#E2E8F0";
-const DEFAULT_COPYRIGHT_COLOR = "#000000";
-const DEFAULT_SOCIAL_ICON_COLOR = "#000000";
-
-const defaultSocialLinks: FooterSocialLink[] = [
-  { platform: "instagram", url: "#" },
-  { platform: "youtube", url: "#" },
-  { platform: "linkedin", url: "#" },
-  { platform: "facebook", url: "#" },
-  { platform: "twitter", url: "#" },
-];
-
-const socialIcons: Record<FooterSocialPlatform, { icon: IconType; label: string }> = {
+const socialIcons: Record<string, { icon: IconType; label: string }> = {
   instagram: { icon: FaInstagram, label: "Instagram" },
   youtube: { icon: FaYoutube, label: "YouTube" },
   linkedin: { icon: FaLinkedinIn, label: "LinkedIn" },
@@ -88,93 +27,31 @@ const socialIcons: Record<FooterSocialPlatform, { icon: IconType; label: string 
   twitter: { icon: FaXTwitter, label: "X Twitter" },
 };
 
-function normalizeHref(href: string) {
-  if (/^(https?:|mailto:|tel:|\/|#)/.test(href)) return href;
-  return `/${href}`;
-}
-
-function toLinks(links: FooterLink[] | undefined, fallback: FooterLink[]) {
-  const valid = (links || []).filter((link) => link.name && link.href);
-  if (valid.length === 0) return fallback;
-  return valid.map((link) => ({ name: link.name, href: normalizeHref(link.href) }));
-}
-
-function splitHours(value?: string) {
-  const index = value?.indexOf(": ") ?? -1;
-  if (!value || index === -1) return null;
-  return { label: value.slice(0, index + 1), hours: value.slice(index + 2) };
-}
-
-function isLightColor(hex?: string): boolean {
-  if (!hex || !hex.startsWith("#")) return false;
-  const clean = hex.replace("#", "");
-  if (clean.length < 6) return false;
-  const r = parseInt(clean.substring(0, 2), 16);
-  const g = parseInt(clean.substring(2, 4), 16);
-  const b = parseInt(clean.substring(4, 6), 16);
-  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
-  return luminance > 0.5;
-}
-
 interface FooterProps {
-  data?: FooterData | null;
+  data: SiteData;
 }
 
 export default function Footer({ data }: FooterProps) {
-  const quickLinks = toLinks(data?.quickLinks, defaultQuickLinks);
-  const coreServices = toLinks(data?.coreServices, defaultCoreServices);
-  const socialLinks = data?.socialLinks?.filter(
-    (link) => link.url && socialIcons[link.platform]
-  ).length
-    ? data.socialLinks.filter((link) => link.url && socialIcons[link.platform])
-    : defaultSocialLinks;
+  const { quickLinks, footerServices: coreServices, legal, phone, phoneHref, email, hours } = data;
+  const socialLinks = data.social.filter((link) => socialIcons[link.platform]);
 
-  const description = data?.description || DEFAULT_DESCRIPTION;
-  const officeTitle = data?.headOffice?.title || DEFAULT_OFFICE_TITLE;
-  const officeUnit = data?.headOffice?.unit || DEFAULT_OFFICE_UNIT;
-  const officeLocation =
-    data?.headOffice?.location || DEFAULT_OFFICE_LOCATION;
-  const mapsUrl = data?.headOffice?.mapsUrl || GOOGLE_MAPS_URL;
-  const phone = data?.phone || DEFAULT_PHONE;
-  const phoneHref = `tel:${phone.replace(/[^\d+]/g, "")}`;
-  const email = data?.email || DEFAULT_EMAIL;
-  const weekdayHours = splitHours(data?.workingHours || DEFAULT_WORKING_HOURS) || {
-    label: "Mon – Fri:",
-    hours: "9:00 AM – 6:00 PM",
-  };
-  const copyrightText =
-    data?.copyrightText || DEFAULT_COPYRIGHT_TEXT;
+  // ADR-0011: the footer uses the brand colours (R4: its old shades merge into these).
+  const backgroundColor = "var(--brand-lines)";
+  const ink = "var(--brand-darkBackground)";
+  const contactIconColor = ink;
+  const contactTextColor = ink;
+  const linkColor = ink;
+  const columnTitleStyle = { color: "var(--brand-primary)" };
+  const headingStyle = { color: ink };
+  const textStyle = { color: ink };
+  const linkStyle = { color: ink };
+  const contactTextStyle = { color: ink };
+  const contactIconStyle = { color: ink };
+  const copyrightStyle = { color: ink };
+  const socialIconStyle = { color: ink };
+  const officeCardStyle = { backgroundColor: "var(--brand-lines)", borderColor: "rgba(0, 0, 0, 0.1)" };
 
-  // Active Sanity color values with Sanity-matched fallbacks
-  const backgroundColor = data?.backgroundColor || DEFAULT_FOOTER_BG;
-  const isLightBg = isLightColor(backgroundColor);
-
-  const columnTitleColor = data?.columnTitleColor || DEFAULT_COLUMN_TITLE_COLOR;
-  const headingColor = data?.headingColor || DEFAULT_HEADING_COLOR;
-  const textColor = data?.textColor || DEFAULT_TEXT_COLOR;
-  const linkColor = data?.linkColor || DEFAULT_LINK_COLOR;
-  const contactTextColor = data?.contactTextColor || DEFAULT_CONTACT_TEXT_COLOR;
-  const contactIconColor = data?.contactIconColor || DEFAULT_CONTACT_ICON_COLOR;
-  const copyrightColor = data?.copyrightColor || DEFAULT_COPYRIGHT_COLOR;
-  const socialIconColor = data?.socialIconColor || DEFAULT_SOCIAL_ICON_COLOR;
-
-  const columnTitleStyle = { color: columnTitleColor };
-  const headingStyle = { color: headingColor };
-  const textStyle = { color: textColor };
-  const linkStyle = { color: linkColor };
-  const contactTextStyle = { color: contactTextColor };
-  const contactIconStyle = { color: contactIconColor };
-  const copyrightStyle = { color: copyrightColor };
-  const socialIconStyle = { color: socialIconColor };
-
-  const officeCardStyle = {
-    backgroundColor:
-      data?.officeCardBg || (isLightBg ? DEFAULT_OFFICE_CARD_BG : "rgba(255, 255, 255, 0.05)"),
-    borderColor:
-      data?.officeCardBorder || (isLightBg ? "rgba(0, 0, 0, 0.1)" : "rgba(255, 255, 255, 0.1)"),
-  };
-
-  const dividerBorderColor = isLightBg ? "rgba(0, 0, 0, 0.12)" : "rgba(255, 255, 255, 0.1)";
+  const dividerBorderColor = "rgba(0, 0, 0, 0.12)";
 
   return (
     <footer
@@ -195,19 +72,21 @@ export default function Footer({ data }: FooterProps) {
             <div>
               {/* Logo */}
               <Link href="/" className="inline-block mb-3 sm:mb-4">
-                <Image
-                  src={data?.logo || "/images/logo.png"}
-                  alt={data?.logoAlt || "Emirate Hub"}
-                  width={180}
-                  height={60}
-                  className="h-auto w-32 sm:w-36 md:w-44"
-                />
+                {data.footerLogo && (
+                  <Image
+                    src={data.footerLogo.url}
+                    alt={data.footerLogo.alt}
+                    width={180}
+                    height={60}
+                    className="h-auto w-32 sm:w-36 md:w-44"
+                  />
+                )}
               </Link>
               <p
                 style={textStyle}
                 className="text-xs sm:text-sm font-light leading-relaxed max-w-sm mb-4 sm:mb-6"
               >
-                {description}
+                {data.footerText}
               </p>
 
               {/* Office Location Card */}
@@ -218,7 +97,7 @@ export default function Footer({ data }: FooterProps) {
                 <div className="flex items-start gap-3 sm:gap-3.5">
                   <div
                     style={{
-                      backgroundColor: `${contactIconColor}20`,
+                      backgroundColor: `color-mix(in srgb, ${contactIconColor} 12%, transparent)`,
                       color: contactIconColor,
                     }}
                     className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl flex items-center justify-center shrink-0 mt-0.5"
@@ -230,22 +109,22 @@ export default function Footer({ data }: FooterProps) {
                       style={headingStyle}
                       className="text-xs font-semibold uppercase tracking-wider mb-0.5 sm:mb-1"
                     >
-                      {officeTitle}
+                      Head Office
                     </h4>
                     <p
                       style={textStyle}
                       className="text-xs sm:text-sm font-medium leading-snug"
                     >
-                      {officeUnit}
+                      {data.address.firstLine}
                     </p>
                     <p
                       style={textStyle}
                       className="text-xs leading-normal mt-0.5 opacity-90"
                     >
-                      {officeLocation}
+                      {data.address.secondLine}
                     </p>
                     <a
-                      href={mapsUrl}
+                      href={data.mapLink}
                       target="_blank"
                       rel="noopener noreferrer"
                       style={{ color: contactIconColor }}
@@ -345,28 +224,18 @@ export default function Footer({ data }: FooterProps) {
                 Working Hours
               </h3>
               <div className="space-y-2.5 text-xs sm:text-sm font-light mb-6">
-                <div>
-                  <p style={headingStyle} className="font-medium">
-                    {weekdayHours.label}
-                  </p>
-                  <p style={textStyle}>{weekdayHours.hours}</p>
-                </div>
-                <div>
-                  <p style={headingStyle} className="font-medium">
-                    Saturday:
-                  </p>
-                  <p style={textStyle}>10:00 AM – 3:00 PM</p>
-                </div>
-                <div>
-                  <p style={headingStyle} className="font-medium">
-                    Sunday:
-                  </p>
-                  <p style={{ ...textStyle, opacity: 0.7 }}>Closed</p>
-                </div>
+                {hours.map((line) => (
+                  <div key={line.days}>
+                    <p style={headingStyle} className="font-medium">
+                      {line.days}:
+                    </p>
+                    <p style={line.closed ? { ...textStyle, opacity: 0.7 } : textStyle}>{line.text}</p>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div>
+            {legal.length > 0 && <div>
               <h4
                 style={headingStyle}
                 className="text-xs font-semibold uppercase tracking-wider mb-2"
@@ -374,22 +243,13 @@ export default function Footer({ data }: FooterProps) {
                 Legal
               </h4>
               <div className="flex flex-col space-y-1.5 text-xs font-light">
-                <Link
-                  href="/coming-soon"
-                  style={linkStyle}
-                  className="hover:opacity-80 transition-opacity"
-                >
-                  Privacy Policy
-                </Link>
-                <Link
-                  href="/coming-soon"
-                  style={linkStyle}
-                  className="hover:opacity-80 transition-opacity"
-                >
-                  Terms & Conditions
-                </Link>
+                {legal.map((link) => (
+                  <Link key={link.href} href={link.href} style={linkStyle} className="hover:opacity-80 transition-opacity">
+                    {link.name}
+                  </Link>
+                ))}
               </div>
-            </div>
+            </div>}
           </div>
         </div>
 
@@ -398,24 +258,17 @@ export default function Footer({ data }: FooterProps) {
           {/* Copyright & Mobile Legal Links */}
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center md:text-left">
             <p style={copyrightStyle} className="text-xs sm:text-sm font-light">
-              {copyrightText}
+              {data.copyright}
             </p>
             <div className="flex lg:hidden items-center gap-3 text-xs">
-              <Link
-                href="/coming-soon"
-                style={linkStyle}
-                className="hover:opacity-80 transition-opacity"
-              >
-                Privacy Policy
-              </Link>
-              <span style={{ color: linkColor, opacity: 0.4 }}>•</span>
-              <Link
-                href="/coming-soon"
-                style={linkStyle}
-                className="hover:opacity-80 transition-opacity"
-              >
-                Terms & Conditions
-              </Link>
+              {legal.map((link, index) => (
+                <span key={link.href} className="flex items-center gap-3">
+                  {index > 0 && <span style={{ color: linkColor, opacity: 0.4 }}>•</span>}
+                  <Link href={link.href} style={linkStyle} className="hover:opacity-80 transition-opacity">
+                    {link.name}
+                  </Link>
+                </span>
+              ))}
             </div>
           </div>
 

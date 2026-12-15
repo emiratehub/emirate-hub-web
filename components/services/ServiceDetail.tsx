@@ -27,7 +27,7 @@ export default function ServiceDetail({
   const router = useRouter();
 
   return (
-    <div className="bg-[#FAF9F6]/80 min-h-screen pt-28 sm:pt-32 md:pt-36 pb-16 sm:pb-24">
+    <div className="bg-(--brand-warmBackground)/80 min-h-screen pt-28 sm:pt-32 md:pt-36 pb-16 sm:pb-24">
       <div className="site-container max-w-6xl mx-auto px-4 sm:px-6">
         {/* Navigation & Breadcrumbs Bar */}
         <div className="flex flex-wrap items-center justify-between gap-4 mb-8 sm:mb-10">
@@ -217,7 +217,7 @@ export default function ServiceDetail({
                       `/?slug=${encodeURIComponent(service.id)}&service=${encodeURIComponent(service.title)}#contact-us`
                     )
                   }
-                  className="w-full py-3.5 px-5 rounded-xl bg-primary hover:bg-[#c8191e] text-white font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-md hover:shadow-primary/30 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
+                  className="w-full py-3.5 px-5 rounded-xl bg-primary hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] text-white font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-md hover:shadow-primary/30 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                 >
                   <span>{service.buttonText || "ENQUIRE NOW"}</span>
                   <FiArrowRight className="w-4 h-4" />
@@ -229,7 +229,7 @@ export default function ServiceDetail({
             </div>
 
             {/* Direct Support Card */}
-            <div className="rounded-3xl p-6 bg-gradient-to-br from-[#0e121a] to-[#1a1f2c] text-white shadow-xl relative overflow-hidden">
+            <div className="rounded-3xl p-6 bg-gradient-to-br from-(--brand-darkBackground) to-(--brand-darkBackground) text-white shadow-xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-2xl pointer-events-none" />
               <span className="text-[10px] font-bold tracking-widest text-primary uppercase block mb-1.5">
                 EXPERT ASSISTANCE

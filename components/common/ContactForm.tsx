@@ -564,7 +564,7 @@ export default function ContactForm({
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-3.5 bg-primary hover:bg-[#c8191e] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm tracking-wide rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-md active:scale-[0.99]"
+              className="w-full py-3.5 bg-primary hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm tracking-wide rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-md active:scale-[0.99]"
             >
               <span>{isSubmitting ? "Submitting..." : "Submit"}</span>
               <FiArrowRight className="w-5 h-5" />

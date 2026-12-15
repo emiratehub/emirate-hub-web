@@ -239,19 +239,19 @@ function TestimonialsContent({
               {/* Sinusoidal Dotted Curve Line */}
               <path
                 d="M 0 120 C 30 105, 45 95, 60 95 C 100 95, 150 220, 200 220 C 260 220, 300 75, 350 75 C 410 75, 450 160, 500 160 C 550 160, 600 70, 650 70 C 710 70, 750 225, 800 225 C 860 225, 900 85, 940 85 C 970 85, 985 110, 1000 130"
-                stroke="#E5E7EB"
+                stroke="var(--brand-lines)"
                 strokeWidth="2"
                 strokeDasharray="4 6"
                 fill="none"
               />
 
               {/* Decorative Intermediate Node Dots */}
-              <circle cx="130" cy="160" r="4.5" fill="#111827" />
-              <circle cx="275" cy="145" r="4" fill="#111827" />
-              <circle cx="425" cy="120" r="4" fill="#111827" />
-              <circle cx="575" cy="115" r="4" fill="#111827" />
-              <circle cx="725" cy="150" r="4" fill="#111827" />
-              <circle cx="870" cy="155" r="4.5" fill="#111827" />
+              <circle cx="130" cy="160" r="4.5" fill="var(--brand-heading)" />
+              <circle cx="275" cy="145" r="4" fill="var(--brand-heading)" />
+              <circle cx="425" cy="120" r="4" fill="var(--brand-heading)" />
+              <circle cx="575" cy="115" r="4" fill="var(--brand-heading)" />
+              <circle cx="725" cy="150" r="4" fill="var(--brand-heading)" />
+              <circle cx="870" cy="155" r="4.5" fill="var(--brand-heading)" />
             </svg>
 
             {/* Positioned Avatars along the Curve */}

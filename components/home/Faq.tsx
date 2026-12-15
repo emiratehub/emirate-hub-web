@@ -70,7 +70,7 @@ export default function Faq({ data }: FaqProps) {
   return (
     <section
       style={data?.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
-      className="py-16 md:py-24 bg-[#F2F3EE] relative overflow-hidden"
+      className="py-16 md:py-24 bg-(--brand-warmBackground) relative overflow-hidden"
     >
       {/* Top Right Decorative Dot Matrix Grid */}
       <div className="absolute top-8 right-8 hidden md:grid grid-cols-6 gap-2.5 pointer-events-none opacity-25">
@@ -148,7 +148,7 @@ export default function Faq({ data }: FaqProps) {
                     {/* Question Text */}
                     <span
                       style={{
-                        "--faq-q-color": data?.questionColor || "#111827",
+                        "--faq-q-color": data?.questionColor || "var(--brand-heading)",
                       } as React.CSSProperties}
                       className="text-base md:text-lg font-bold text-[var(--faq-q-color)] group-hover:text-primary transition-colors duration-200 leading-snug"
                     >

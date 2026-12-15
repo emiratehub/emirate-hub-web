@@ -58,7 +58,7 @@ export default function OfficeLocationMap({ data: propData }: OfficeLocationMapP
   return (
     <section
       style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
-      className="py-16 md:py-24 bg-[#FAFAFC] border-t border-gray-100 overflow-hidden"
+      className="py-16 md:py-24 bg-(--brand-coolBackground) border-t border-gray-100 overflow-hidden"
     >
       <div className="site-container">
         {/* Section Header */}
@@ -201,7 +201,7 @@ export default function OfficeLocationMap({ data: propData }: OfficeLocationMapP
                 href={data.googleMapsUrl || rawLocationData.googleMapsUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-primary text-white font-medium text-sm hover:bg-[#c8191e] transition-all shadow-md hover:shadow-lg transform active:scale-[0.98]"
+                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-primary text-white font-medium text-sm hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] transition-all shadow-md hover:shadow-lg transform active:scale-[0.98]"
               >
                 <FiExternalLink className="w-4 h-4" />
                 <span>{data.buttonText || rawLocationData.buttonText}</span>

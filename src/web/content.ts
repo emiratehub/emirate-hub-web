@@ -10,7 +10,7 @@ import { readGlobal, readList, readOne } from './read'
  * published (REQ-010). If the database is down, the kept copy is still served (REQ-015).
  */
 const cached = <A extends string[], R>(name: string, read: (payload: Payload, ...args: A) => Promise<R>) =>
-  unstable_cache(async (...args: A) => read(await getPayload({ config }), ...args), ['content', name], {
+  unstable_cache(async (...args: A) => read(await getPayload({ config }), ...args), ['content', process.env.CONTENT_BUILD ?? 'dev', name], {
     tags: [CONTENT_TAG],
   })
 
@@ -25,7 +25,7 @@ export const getSettings = cached('settings', async (payload) => {
     readGlobal(payload, 'company-details'),
     readGlobal(payload, 'header-footer'),
     readGlobal(payload, 'brand'),
-    readGlobal(payload, 'search-tracking'),
+    readGlobal(payload, 'search-tracking', { server: true }),
   ])
   return { company, headerFooter, brand, searchTracking }
 })

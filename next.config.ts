@@ -2,6 +2,8 @@ import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  // Each build keeps its own copy of the content, so new code never reads data saved by old code.
+  env: { CONTENT_BUILD: String(Date.now()) },
   experimental: {
     globalNotFound: true, // app/global-not-found.tsx
     agentUpgrade: false, // Stops Next.js adding its own instructions to AGENTS.md.

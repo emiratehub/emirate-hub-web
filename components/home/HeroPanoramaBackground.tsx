@@ -420,7 +420,7 @@ export default function HeroPanoramaBackground({
         className={`absolute bottom-6 right-6 md:bottom-8 md:right-10 z-30 pointer-events-none transition-all duration-700 ease-out hidden sm:flex lg:hidden items-center gap-2.5 px-4 py-2 rounded-full bg-black/50 backdrop-blur-md border border-white/20 text-white/90 shadow-xl ${hasInteracted ? "opacity-0 translate-y-2" : "opacity-100 translate-y-0"
           }`}
       >
-        <span className="flex items-center gap-1 text-[#E02126] font-bold text-xs tracking-widest animate-pulse">
+        <span className="flex items-center gap-1 text-(--brand-primary) font-bold text-xs tracking-widest animate-pulse">
           <span>◀</span>
           <span>▶</span>
         </span>

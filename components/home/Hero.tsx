@@ -123,8 +123,8 @@ const Hero = ({ data: propData }: HeroProps) => {
       ? data.backgroundImages
       : rawHeroData.backgroundImages;
 
-  const buttonBg = data.buttonBackgroundColor || "#E02126";
-  const buttonText = data.buttonTextColor || "#FFFFFF";
+  const buttonBg = data.buttonBackgroundColor || "var(--brand-primary)";
+  const buttonText = data.buttonTextColor || "var(--brand-white)";
 
   return (
     <section
@@ -219,12 +219,12 @@ const Hero = ({ data: propData }: HeroProps) => {
               <span className="hidden lg:inline"> </span>
               <br className="block lg:hidden" />
               <span
-                className="text-[#E02126]"
+                className="text-(--brand-primary)"
                 style={data.highlightColor ? { color: data.highlightColor } : undefined}
               >
                 {renderHighlightedText(
                   data.heading?.highlightedText,
-                  data.highlightColor || "#E02126",
+                  data.highlightColor || "var(--brand-primary)",
                   data.heading?.highlightedBoldKeyword
                 )}
               </span>{" "}

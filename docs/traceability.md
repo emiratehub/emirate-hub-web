@@ -19,9 +19,9 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-009 | 0012, 0024 | #50 | #58 | – | `cms/pages.spec.ts` › REQ-009 | Done |
 | REQ-010 | 0002, 0026 | #80 | #90 | – | `web/refresh.spec.ts` › REQ-010, `web/read.spec.ts` › REQ-010 | Accepted |
 | REQ-011 | 0002, 0019, 0024 | #47, #49, #50 | #55, #57, #58 | – | `cms/services.spec.ts` › REQ-011, `cms/writing.spec.ts` › REQ-011, `cms/pages.spec.ts` › REQ-011 | Done |
-| REQ-012 | 0011 | – | – | – | – | Accepted |
+| REQ-012 | 0011, 0026 | #81 | #91 | – | `web/brand.spec.ts` › REQ-012 | Accepted |
 | REQ-013 | 0015 | #30, #39, #42 | #38, #40, #43 | – | `cms/media.spec.ts` › REQ-013 | Done |
-| REQ-014 | 0005 | – | – | – | – | Accepted |
+| REQ-014 | 0005, 0026 | #81 | #91 | – | `web/site.spec.ts` › REQ-014 | Accepted |
 | REQ-015 | 0005, 0026 | – | – | – | – | Accepted |
 | REQ-020 | 0005, 0025 | #65, #66, #67, #69, #76, #70 | #71, #72, #73, #75, #78, #79 | – | `import/snapshot.spec.ts` › REQ-020, `import/fields.spec.ts` › REQ-020, `import/compare.spec.ts` › REQ-020 | Done |
 | REQ-021 | 0005, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-021, `import/review.spec.ts` › REQ-021 | Done |

@@ -3,7 +3,7 @@ import { FiArrowLeft, FiArrowRight, FiCompass } from "react-icons/fi";
 
 export default function NotFound() {
   return (
-    <div className="min-h-screen w-full bg-[#0d0e12] text-white flex flex-col justify-between items-center px-6 pt-32 md:pt-40 pb-16 select-none relative overflow-hidden">
+    <div className="min-h-screen w-full bg-(--brand-darkBackground) text-white flex flex-col justify-between items-center px-6 pt-32 md:pt-40 pb-16 select-none relative overflow-hidden">
       {/* Subtle Background Glow & Grid Pattern */}
       <div
         className="absolute inset-0 opacity-15 pointer-events-none"
@@ -25,7 +25,7 @@ export default function NotFound() {
         </div>
 
         {/* Large 404 Number */}
-        <div className="text-7xl sm:text-8xl md:text-9xl font-black tracking-tighter leading-none mb-4 bg-gradient-to-b from-white via-white/90 to-white/20 bg-clip-text text-transparent drop-shadow-[0_8px_30px_rgba(224,33,38,0.25)]">
+        <div className="text-7xl sm:text-8xl md:text-9xl font-black tracking-tighter leading-none mb-4 bg-gradient-to-b from-white via-white/90 to-white/20 bg-clip-text text-transparent drop-shadow-[0_8px_30px_color-mix(in_srgb,_var(--brand-primary)_25%,_transparent)]">
           404
         </div>
 
@@ -44,7 +44,7 @@ export default function NotFound() {
         <div className="flex flex-wrap items-center justify-center gap-4">
           <Link
             href="/"
-            className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-primary hover:bg-[#c8191e] text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 shadow-lg hover:shadow-primary/30 active:scale-95 cursor-pointer"
+            className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-primary hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 shadow-lg hover:shadow-primary/30 active:scale-95 cursor-pointer"
           >
             <FiArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-300" />
             <span>Back to Home</span>

@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/common/Navbar";
@@ -6,7 +7,10 @@ import Footer from "@/components/common/Footer";
 import PageLoader from "@/components/common/PageLoader";
 import Analytics, { AnalyticsHead, AnalyticsBody } from "@/components/analytics/Analytics";
 import StructuredData from "@/components/seo/StructuredData";
-import { getFooterData, getNavbarData, getGlobalSeoData } from "@/lib/sanity/api";
+import { getGlobalSeoData } from "@/lib/sanity/api";
+import { getLegalPages, getPosts, getSettings } from "@/src/web/content";
+import { brandStyle } from "@/src/web/brand";
+import { siteData } from "@/src/web/site";
 import { buildOrganizationSchema, buildWebSiteSchema } from "@/lib/seo/schemaOrg";
 
 const geistSans = Geist({
@@ -24,6 +28,10 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+// ADR-0026 W1: pages are put together on each visit from the content cache. The build has no
+// database, so nothing here can be made in advance.
+export const dynamic = "force-dynamic";
 
 export const viewport: Viewport = {
   themeColor: "#000000",
@@ -98,11 +106,15 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const [navbarData, footerData, globalSeo] = await Promise.all([
-    getNavbarData(),
-    getFooterData(),
+  // Built on each visit, also for addresses that match nothing (see `dynamic` above).
+  await connection();
+  const [settings, legalPages, posts, globalSeo] = await Promise.all([
+    getSettings(),
+    getLegalPages(),
+    getPosts(),
     getGlobalSeoData(),
   ]);
+  const site = siteData(settings, { legalPages, hasPosts: posts.length > 0 });
 
   const organizationSchema = buildOrganizationSchema(globalSeo);
   const webSiteSchema = buildWebSiteSchema(globalSeo);
@@ -111,6 +123,7 @@ export default async function RootLayout({
     <html
       lang="en"
       className={`${inter.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased bg-black`}
+      style={brandStyle(settings.brand) as React.CSSProperties}
     >
       <head>
         <AnalyticsHead seoData={globalSeo} />
@@ -150,9 +163,9 @@ fbq('track', 'PageView');`,
         <AnalyticsBody seoData={globalSeo} />
         <StructuredData data={[organizationSchema, webSiteSchema]} />
         <PageLoader />
-        <Navbar data={navbarData} />
+        {site && <Navbar data={site} />}
         <main>{children}</main>
-        <Footer data={footerData} />
+        {site && <Footer data={site} />}
       </body>
     </html>
   );
