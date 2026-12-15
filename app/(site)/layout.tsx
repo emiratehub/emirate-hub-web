@@ -1,4 +1,5 @@
 import type { Metadata, Viewport } from "next";
+import { connection } from "next/server";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/common/Navbar";
@@ -27,6 +28,10 @@ const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
+
+// ADR-0026 W1: pages are put together on each visit from the content cache. The build has no
+// database, so nothing here can be made in advance.
+export const dynamic = "force-dynamic";
 
 export const viewport: Viewport = {
   themeColor: "#000000",
@@ -101,6 +106,8 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  // Built on each visit, also for addresses that match nothing (see `dynamic` above).
+  await connection();
   const [settings, legalPages, posts, globalSeo] = await Promise.all([
     getSettings(),
     getLegalPages(),
