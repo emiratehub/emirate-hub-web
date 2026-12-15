@@ -301,7 +301,7 @@
     "active",
     "backgroundColor",
     "backgroundImage",
-    "backgroundImages[]",
+    "backgroundImages",
     "buttonBackgroundColor",
     "buttonHref",
     "buttonText",

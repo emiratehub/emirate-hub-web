@@ -34,7 +34,7 @@ export const whereUsed = async (req: PayloadRequest, collection: string, id: str
   }
 
   for (const { admin, auth, labels, slug, trash, versions } of config.collections) {
-    if (auth || slug === 'action-log' || slug.startsWith('payload-')) continue
+    if (auth || slug === 'action-log' || slug === 'import-records' || slug.startsWith('payload-')) continue
     const where: Where = trash ? { deletedAt: { exists: false } } : {}
     const saved = (await db.find<Doc>({ collection: slug, where, ...ALL, req })).docs
     const drafts = versions?.drafts

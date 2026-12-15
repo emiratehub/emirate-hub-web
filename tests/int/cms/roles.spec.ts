@@ -20,6 +20,7 @@ const LISTS = {
   'lead-statuses': ['A',  'A',   null, 'A',     'A',   null,   null,     null, ''],
   users:           ['A',  'A',   null, null,    'A',   null,   null,     null, 'A'],
   'action-log':    ['',   'A',   null, null,    '',    null,   null,     null, ''],
+  'import-records': ['',  'A',   null, null,    '',    null,   null,     null, ''],
 } as const
 const DO = ['add', 'see', 'see a draft of', 'see versions of', 'change', 'publish', 'unpublish', 'bin', 'delete'] as const
 
@@ -58,6 +59,7 @@ const data = (list: List): Record<string, unknown> => {
     'lead-statuses': { title: name, position: 1, outcome: 'none' },
     users: { name, email: `${randomUUID()}@example.com`, password: 'nine quiet lanterns', role: 'editor' },
     'action-log': { action: 'changed', person: 'Sam', area: 'Posts', expiresAt: new Date().toISOString() },
+    'import-records': { source: name, list: 'posts', itemId: 'x', fingerprint: 'x', importedAt: new Date().toISOString() },
   }
   return lists[list] as Record<string, unknown>
 }
@@ -65,7 +67,7 @@ const data = (list: List): Record<string, unknown> => {
 /** A new item, made by the app itself, so no rule gets in the way. */
 const make = async (list: List, status: 'draft' | 'published' = 'published') => {
   if (list === 'media') return addPicture(cms)
-  if (list === 'action-log') {
+  if (list === 'action-log' || list === 'import-records') {
     return String((await cms.payload.db.create({ collection: list, data: data(list) })).id)
   }
   const item = { ...data(list), ...(LISTS[list][2] !== null && { _status: status }) }
@@ -138,7 +140,7 @@ it('REQ-002: editors can work on content, and only admins can do the rest', asyn
 it('REQ-004: only admins can unpublish, bin or delete a service', () => checkList('services'), 60_000)
 
 it('REQ-003: only admins can manage accounts and lead statuses, and read the action log', async () => {
-  for (const list of ['users', 'lead-statuses', 'action-log'] as const) await checkList(list)
+  for (const list of ['users', 'lead-statuses', 'action-log', 'import-records'] as const) await checkList(list)
 }, 60_000)
 
 it('REQ-003: editors can change pages, but not settings', async () => {
