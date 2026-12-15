@@ -6,14 +6,8 @@ import type { HeroData } from '../../types/home/hero'
 import type { PricingData } from '../../types/home/pricing'
 import type { HomeServiceData } from '../../types/home/service'
 import type { TestimonialsData } from '../../types/home/testimonials'
+import { loaded, shown, text, url } from './shape'
 import { pictureOf } from './site'
-
-/** A linked item that this reader may see. Unpublished ones arrive as a bare ID. */
-const loaded = <T extends object>(value: string | T | null | undefined): value is T => typeof value === 'object' && value !== null
-const url = (value: string | Media | null | undefined) => pictureOf(value)?.url ?? ''
-/** A box that only has to be filled in while its section is shown. */
-const text = (value: string | null | undefined) => value ?? ''
-const shown = <T extends { shown?: boolean | null }>(part: T | null | undefined): part is T => Boolean(part && part.shown !== false)
 
 /** The home page's sections, shaped for its components. A section that is switched off is null. */
 export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[]; testimonials: Testimonial[] }) => {

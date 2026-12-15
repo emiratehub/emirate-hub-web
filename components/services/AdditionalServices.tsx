@@ -3,35 +3,16 @@
 import Link from "next/link";
 import { FiArrowRight, FiCheck } from "react-icons/fi";
 import { LuSparkles } from "react-icons/lu";
-import additionalServicesData from "@/data/service/additionalServices.json";
 import { AdditionalServicesData } from "@/types/service/additionalServices";
 
 interface AdditionalServicesProps {
-  data?: AdditionalServicesData | null;
+  data: AdditionalServicesData;
 }
 
-export default function AdditionalServices({ data: propData }: AdditionalServicesProps) {
-  const data: AdditionalServicesData = propData || additionalServicesData;
+export default function AdditionalServices({ data }: AdditionalServicesProps) {
+  const sectionHeader = data.sectionHeader;
 
-  if (data && data.active === false) {
-    return null;
-  }
-
-  const sectionHeader =
-    data.sectionHeader || {
-      badge: data.badge || additionalServicesData.sectionHeader.badge,
-      titlePrefix:
-        data.titlePrefix ||
-        additionalServicesData.sectionHeader.titlePrefix,
-      highlightedTitle:
-        data.highlightedTitle ||
-        additionalServicesData.sectionHeader.highlightedTitle,
-      description:
-        data.description ||
-        additionalServicesData.sectionHeader.description,
-    };
-
-  const services = data.services || additionalServicesData.services;
+  const services = data.services;
 
   if (!services || services.length === 0) {
     return null;
@@ -107,7 +88,7 @@ export default function AdditionalServices({ data: propData }: AdditionalService
                 {item.features && item.features.length > 0 && (
                   <div className="space-y-2.5 pb-6 border-t border-gray-100 pt-5">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-gray-400 block mb-1">
-                      {item.featuresHeading || "Key Highlights:"}
+                      {item.featuresHeading}
                     </span>
                     {item.features.map((feature: string, fIdx: number) => (
                       <div key={fIdx} className="flex items-start gap-2 text-xs sm:text-sm text-gray-700">
@@ -151,7 +132,7 @@ export default function AdditionalServices({ data: propData }: AdditionalService
                       }}
                       className="group/btn w-full py-3 px-5 rounded-xl font-semibold text-xs tracking-wider uppercase border border-gray-200 group-hover:border-primary text-gray-700 group-hover:text-primary hover:bg-primary hover:text-white! transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
                     >
-                      <span>{item.buttonText || "ENQUIRE SERVICE"}</span>
+                      <span>{item.buttonText}</span>
                       <FiArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform duration-300 ease-in-out" />
                     </Link>
                   );

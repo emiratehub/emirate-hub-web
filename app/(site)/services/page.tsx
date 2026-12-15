@@ -5,19 +5,13 @@ import AdditionalServices from "@/components/services/AdditionalServices";
 import ServicesFaq from "@/components/services/Faq";
 import ServicesCta from "@/components/services/ServicesCta";
 import StructuredData from "@/components/seo/StructuredData";
-import {
-  getServicesHeroData,
-  getCorporateServicesData,
-  getAdditionalServicesData,
-  getServicesFaqData,
-  getServicesCtaData,
-  getServicesSeoData,
-  getGlobalSeoData,
-} from "@/lib/sanity/api";
+import { notFound } from "next/navigation";
+
+import { getServicesSeoData, getGlobalSeoData } from "@/lib/sanity/api";
+import { getServices, getServicesPage, getSettings } from "@/src/web/content";
+import { servicesSections } from "@/src/web/services";
 import { generatePageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
-
-export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const [servicesSeo, globalSeo] = await Promise.all([
@@ -28,21 +22,15 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function ServicesPage() {
-  const [
-    heroData,
-    corporateServices,
-    additionalServices,
-    faqData,
-    ctaData,
-    globalSeo,
-  ] = await Promise.all([
-    getServicesHeroData(),
-    getCorporateServicesData(),
-    getAdditionalServicesData(),
-    getServicesFaqData(),
-    getServicesCtaData(),
+  const [page, services, settings, globalSeo] = await Promise.all([
+    getServicesPage(),
+    getServices(),
+    getSettings(),
     getGlobalSeoData(),
   ]);
+  // REQ-015: never published, so there is nothing to show.
+  if (!page) notFound();
+  const sections = servicesSections(page, services, settings.company);
 
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
   const breadcrumbSchema = buildBreadcrumbSchema([
@@ -65,7 +53,7 @@ export default async function ServicesPage() {
     },
     mainEntity: {
       "@type": "ItemList",
-      itemListElement: (corporateServices || []).map((srv, idx) => ({
+      itemListElement: sections.list.map((srv, idx) => ({
         "@type": "ListItem",
         position: idx + 1,
         name: srv.title,
@@ -77,13 +65,11 @@ export default async function ServicesPage() {
   return (
     <main>
       <StructuredData data={[breadcrumbSchema, collectionSchema]} />
-      <ServicesHero data={heroData} />
-      <ServicesList services={corporateServices} />
-      {additionalServices?.active !== false && (
-        <AdditionalServices data={additionalServices} />
-      )}
-      {faqData?.active !== false && <ServicesFaq data={faqData} />}
-      {ctaData?.active !== false && <ServicesCta data={ctaData} />}
+      {sections.hero && <ServicesHero data={sections.hero} />}
+      <ServicesList services={sections.list} />
+      {sections.additional && <AdditionalServices data={sections.additional} />}
+      {sections.faq && <ServicesFaq data={sections.faq} />}
+      {sections.cta && <ServicesCta data={sections.cta} />}
     </main>
   );
 }

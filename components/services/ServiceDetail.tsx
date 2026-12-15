@@ -85,14 +85,16 @@ export default function ServiceDetail({
           <div className="lg:col-span-8 space-y-8 sm:space-y-10">
             {/* Featured Image */}
             <div className="relative w-full aspect-[16/10] rounded-3xl overflow-hidden shadow-lg border border-gray-200/80 bg-gray-100 group">
-              <Image
-                src={service.image}
-                alt={service.title}
-                fill
-                priority
-                sizes="(max-width: 1024px) 100vw, 66vw"
-                className="object-cover transition-transform duration-700 ease-out group-hover:scale-103"
-              />
+              {service.image && (
+                <Image
+                  src={service.image}
+                  alt={service.title}
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 66vw"
+                  className="object-cover transition-transform duration-700 ease-out group-hover:scale-103"
+                />
+              )}
               <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full border border-white/20">
                 Service {service.number}
               </div>
@@ -102,7 +104,7 @@ export default function ServiceDetail({
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/90 shadow-xs">
               <div className="flex items-center justify-between mb-6">
                 <h2 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight">
-                  {service.featuresHeading || "What's Included"}
+                  {service.featuresHeading}
                 </h2>
                 <span className="text-xs font-semibold text-primary uppercase tracking-wider bg-primary/10 px-3 py-1 rounded-full">
                   Included Features
@@ -219,7 +221,7 @@ export default function ServiceDetail({
                   }
                   className="w-full py-3.5 px-5 rounded-xl bg-primary hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] text-white font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-md hover:shadow-primary/30 flex items-center justify-center gap-2 cursor-pointer active:scale-[0.98]"
                 >
-                  <span>{service.buttonText || "ENQUIRE NOW"}</span>
+                  <span>{service.buttonText}</span>
                   <FiArrowRight className="w-4 h-4" />
                 </button>
                 <p className="text-[11px] text-gray-400 text-center mt-2.5 font-light">
@@ -281,13 +283,15 @@ export default function ServiceDetail({
                 >
                   <div>
                     <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden mb-4 bg-gray-100">
-                      <Image
-                        src={item.image}
-                        alt={item.title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
+                      {item.image && (
+                        <Image
+                          src={item.image}
+                          alt={item.title}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      )}
                       <div className="absolute top-3 left-3 bg-black/60 backdrop-blur-xs text-white text-[11px] font-bold px-2.5 py-1 rounded-full border border-white/20">
                         {item.number}
                       </div>

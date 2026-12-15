@@ -8,35 +8,24 @@ import { FiChevronRight } from "react-icons/fi";
 import { ServicesHeroData } from "@/types/service/servicesHero";
 
 interface ServicesHeroProps {
-  data?: ServicesHeroData | null;
+  data: ServicesHeroData;
 }
 
 export default function ServicesHero({ data }: ServicesHeroProps) {
   const router = useRouter();
   const [isClicked, setIsClicked] = useState(false);
 
-  if (data && data.active === false) {
-    return null;
-  }
+  const bgImage = data.backgroundImage?.trim();
+  const parentLabel = data.breadcrumb?.parentLabel;
+  const parentHref = data.breadcrumb?.parentHref ?? "/";
+  const currentLabel = data.breadcrumb?.label;
 
-  const bgImage =
-    typeof data?.backgroundImage === "string" && data.backgroundImage.trim().length > 0
-      ? data.backgroundImage.trim()
-      : "/images/hero-bg.png";
-  const parentLabel = data?.breadcrumb?.parentLabel || "Home";
-  const parentHref = data?.breadcrumb?.parentHref || "/";
-  const currentLabel = data?.breadcrumb?.label || "Services";
-
-  const titleText = data?.title || "Comprehensive Corporate Services for ";
-  const highlightedTitle = data?.highlightedTitle || "UAE Business Growth";
-  const subheading =
-    data?.subheading ||
-    "Our Expertise & Solutions Tailored for Your Enterprise.";
-  const description =
-    data?.description ||
-    "From company formation and lifetime visas to corporate tax compliance, office rentals, bank account opening, and digital branding — Emirate Hub delivers turnkey solutions to establish, scale, and manage your enterprise effortlessly.";
-  const buttonText = data?.buttonText || "CONNECT WITH AN EXPERT";
-  const buttonHref = data?.buttonHref || "/#contact-us";
+  const titleText = data.title;
+  const highlightedTitle = data.highlightedTitle;
+  const subheading = data.subheading;
+  const description = data.description;
+  const buttonText = data.buttonText;
+  const buttonHref = data.buttonHref ?? "/#contact-us";
 
   const buttonBg = data?.buttonBackgroundColor || "var(--brand-primary)";
   const buttonTextColor = data?.buttonTextColor || "var(--brand-white)";
@@ -55,14 +44,16 @@ export default function ServicesHero({ data }: ServicesHeroProps) {
       className="relative w-full overflow-hidden pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-20 lg:pt-22"
     >
       {/* Background Hero Image */}
-      <Image
-        src={bgImage}
-        alt="Emirate Hub Services"
-        fill
-        priority
-        sizes="100vw"
-        className="object-cover object-top"
-      />
+      {bgImage && (
+        <Image
+          src={bgImage}
+          alt="Emirate Hub Services"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-top"
+        />
+      )}
 
       {/*
         ── STATIC SEAMLESS OVERLAY ──────────────────────────────────────────────

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { FiArrowRight } from "react-icons/fi";
 
 interface ServicesCtaProps {
-  data?: {
+  data: {
     active?: boolean;
     tag?: string;
     title?: string;
@@ -15,31 +15,15 @@ interface ServicesCtaProps {
     titleColor?: string;
     descriptionColor?: string;
     tagColor?: string;
-  } | null;
-  tag?: string;
-  title?: string;
-  description?: string;
-  buttonText?: string;
-  buttonHref?: string;
+  };
 }
 
-export default function ServicesCta({
-  data,
-  tag = "START YOUR UAE JOURNEY",
-  title = "Ready to Establish & Scale Your Business in Dubai?",
-  description = "Speak directly with our senior corporate setup consultants for a personalized advisory session tailored to your business activities and growth plans.",
-  buttonText = "REQUEST A FREE CONSULTATION",
-  buttonHref = "/#contact-us",
-}: ServicesCtaProps) {
-  if (data && data.active === false) {
-    return null;
-  }
-
-  const finalTag = data?.tag || tag;
-  const finalTitle = data?.title || title;
-  const finalDesc = data?.description || description;
-  const finalBtnText = data?.buttonText || buttonText;
-  const finalBtnHref = data?.buttonHref || buttonHref;
+export default function ServicesCta({ data }: ServicesCtaProps) {
+  const finalTag = data.tag;
+  const finalTitle = data.title;
+  const finalDesc = data.description;
+  const finalBtnText = data.buttonText;
+  const finalBtnHref = data.buttonHref ?? "/#contact-us";
 
   return (
     <section

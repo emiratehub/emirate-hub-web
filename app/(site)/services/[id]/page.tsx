@@ -1,16 +1,12 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import {
-  getAllServices,
-  getServiceById,
-  getRelatedServices,
-} from "@/lib/services";
-import { getCorporateServiceBySlug, getGlobalSeoData } from "@/lib/sanity/api";
+import { getGlobalSeoData } from "@/lib/sanity/api";
+import { getService, getServices, getServicesPage } from "@/src/web/content";
+import { pictureOf } from "@/src/web/site";
+import { relatedServices, serviceDetail, servicePageFor } from "@/src/web/services";
 import ServiceDetail from "@/components/services/ServiceDetail";
 import StructuredData from "@/components/seo/StructuredData";
 import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schemaOrg";
-
-export const revalidate = 60;
 
 interface PageProps {
   params: Promise<{
@@ -18,20 +14,10 @@ interface PageProps {
   }>;
 }
 
-export async function generateStaticParams() {
-  const services = getAllServices();
-  return services.map((service) => ({
-    id: service.id,
-  }));
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const [sanityService, globalSeo] = await Promise.all([
-    getCorporateServiceBySlug(id),
-    getGlobalSeoData(),
-  ]);
-  const service = sanityService || getServiceById(id);
+  const [found, globalSeo] = await Promise.all([getService(id), getGlobalSeoData()]);
+  const service = servicePageFor(found);
 
   if (!service) {
     return {
@@ -40,27 +26,28 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
 
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const serviceSlug = service.slug || service.id || id;
+  const serviceSlug = service.webName;
+  const image = pictureOf(service.image)?.url;
   const canonicalUrl = `${siteUrl}/services/${serviceSlug}`;
 
   return {
     title: `${service.title} | Emirate Hub Dubai`,
-    description: service.description,
+    description: service.description ?? undefined,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
       title: `${service.title} | Emirate Hub Corporate Services`,
-      description: service.description,
+      description: service.description ?? undefined,
       url: canonicalUrl,
-      images: service.image ? [{ url: service.image, alt: service.title }] : [],
+      images: image ? [{ url: image, alt: service.title }] : [],
       type: "website",
     },
     twitter: {
       card: "summary_large_image",
       title: `${service.title} | Emirate Hub`,
-      description: service.description,
-      images: service.image ? [service.image] : undefined,
+      description: service.description ?? undefined,
+      images: image ? [image] : undefined,
     },
     robots: {
       index: true,
@@ -71,26 +58,13 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ServiceDetailPage({ params }: PageProps) {
   const { id } = await params;
-  const [sanityService, globalSeo] = await Promise.all([
-    getCorporateServiceBySlug(id),
-    getGlobalSeoData(),
-  ]);
-  const fallbackService = getServiceById(id);
-
-  const service = sanityService
-    ? {
-        ...fallbackService,
-        ...sanityService,
-        timeline: fallbackService?.timeline || "2 - 5 Business Days",
-        jurisdiction:
-          fallbackService?.jurisdiction || "Dubai Mainland & Free Zones",
-        steps: fallbackService?.steps || [],
-      }
-    : fallbackService;
-
-  if (!service) {
+  const [found, all, page, globalSeo] = await Promise.all([getService(id), getServices(), getServicesPage(), getGlobalSeoData()]);
+  const current = servicePageFor(found);
+  // Offers, drafts, unknown names and a services page never published: the normal 404.
+  if (!current || !page) {
     notFound();
   }
+  const service = serviceDetail(current, page.words);
 
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
   const serviceSlug = service.slug || service.id || id;
@@ -101,12 +75,12 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   ]);
 
   const serviceSchema = buildServiceSchema(service, globalSeo);
-  const relatedServices = getRelatedServices(id, 3);
+  const related = relatedServices(current, all, page.words);
 
   return (
     <main>
       <StructuredData data={[breadcrumbSchema, serviceSchema]} />
-      <ServiceDetail service={service} relatedServices={relatedServices} />
+      <ServiceDetail service={service} relatedServices={related} />
     </main>
   );
 }

@@ -3,17 +3,13 @@ import AboutHero from "@/components/about/AboutHero";
 import OurVision from "@/components/about/OurVision";
 import OfficeLocationMap from "@/components/about/OfficeLocationMap";
 import StructuredData from "@/components/seo/StructuredData";
-import {
-  getAboutHeroData,
-  getAboutVisionData,
-  getAboutLocationData,
-  getAboutSeoData,
-  getGlobalSeoData,
-} from "@/lib/sanity/api";
+import { notFound } from "next/navigation";
+
+import { getAboutSeoData, getGlobalSeoData } from "@/lib/sanity/api";
+import { aboutSections } from "@/src/web/about";
+import { getAbout, getSettings } from "@/src/web/content";
 import { generatePageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
-
-export const revalidate = 60;
 
 export async function generateMetadata(): Promise<Metadata> {
   const [aboutSeo, globalSeo] = await Promise.all([
@@ -24,12 +20,10 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function AboutPage() {
-  const [heroData, visionData, locationData, globalSeo] = await Promise.all([
-    getAboutHeroData(),
-    getAboutVisionData(),
-    getAboutLocationData(),
-    getGlobalSeoData(),
-  ]);
+  const [about, settings, globalSeo] = await Promise.all([getAbout(), getSettings(), getGlobalSeoData()]);
+  // REQ-015: never published, so there is nothing to show.
+  if (!about) notFound();
+  const sections = aboutSections(about, settings.company);
 
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
   const breadcrumbSchema = buildBreadcrumbSchema([
@@ -55,11 +49,9 @@ export default async function AboutPage() {
   return (
     <main>
       <StructuredData data={[breadcrumbSchema, aboutPageSchema]} />
-      {heroData?.active !== false && <AboutHero data={heroData} />}
-      {visionData?.active !== false && <OurVision data={visionData} />}
-      {locationData?.active !== false && (
-        <OfficeLocationMap data={locationData} />
-      )}
+      {sections.hero && <AboutHero data={sections.hero} />}
+      {sections.vision && <OurVision data={sections.vision} />}
+      {sections.location && <OfficeLocationMap data={sections.location} />}
     </main>
   );
 }
