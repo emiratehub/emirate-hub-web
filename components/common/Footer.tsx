@@ -1,6 +1,7 @@
 "use client";
 
 import Image from "next/image";
+import CookieSettingsLink from "@/components/consent/CookieSettingsLink";
 import Link from "next/link";
 import {
   FaFacebookF,
@@ -260,6 +261,7 @@ export default function Footer({ data }: FooterProps) {
             <p style={copyrightStyle} className="text-xs sm:text-sm font-light">
               {data.copyright}
             </p>
+            <CookieSettingsLink style={linkStyle} className="text-xs hover:opacity-80 transition-opacity underline-offset-2 hover:underline" />
             <div className="flex lg:hidden items-center gap-3 text-xs">
               {legal.map((link, index) => (
                 <span key={link.href} className="flex items-center gap-3">
