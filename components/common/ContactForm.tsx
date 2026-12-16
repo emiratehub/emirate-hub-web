@@ -358,6 +358,7 @@ export default function ContactForm({
             <select
               value={formData.businessActivity}
               onChange={(e) => setFormData({ ...formData, businessActivity: e.target.value })}
+              aria-label="Service"
               className="w-full border-b border-gray-300 py-2.5 text-sm text-gray-700 bg-transparent outline-none focus:border-primary cursor-pointer whitespace-nowrap truncate block"
               required
             >
@@ -414,7 +415,7 @@ export default function ContactForm({
                 setIsCountryOpen((prev) => !prev);
                 setCountrySearch("");
               }}
-              aria-label="Select country code"
+              aria-label={`Country code ${selectedCountry.dialCode}`}
               className="flex items-center gap-1.5 text-sm text-gray-700 hover:text-gray-900 shrink-0 cursor-pointer select-none focus:outline-none pr-1.5 border-r border-gray-200"
             >
               <img

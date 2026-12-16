@@ -46,3 +46,7 @@ next-env.d.ts
 
 # saved copies of Sanity (ADR-0025): real content, never committed
 /import-data/
+
+# Playwright
+/test-results/
+/playwright-report/

@@ -344,7 +344,6 @@ export default function HeroPanoramaBackground({
       onWheel={handleWheel}
       className="absolute inset-0 select-none overflow-hidden touch-pan-y cursor-grab active:cursor-grabbing lg:cursor-default z-0"
       style={{ touchAction: isLgScreen ? "auto" : "pan-y" }}
-      aria-label="Interactive UAE Panorama Background"
     >
       {/* 1. Large screens (>= 1024px): completely stationary, NOT moving, with 5s timer and smooth 1.8s crossfade */}
       <div className="hidden lg:block absolute inset-0">

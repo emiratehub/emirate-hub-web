@@ -13,7 +13,7 @@ jobs:
   checks:
     name: Checks
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -34,8 +34,20 @@ jobs:
           PAYLOAD_SECRET: only-for-this-check-and-not-a-real-secret
       - run: npm run db:up
       - run: npm test
-      - run: npm run db:down
       - run: npm run build # Must work with no database and no settings.
+      # ADR-0026 W9: the built site, on a small made-up website, checked in a browser (accessibility, REQ-064).
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e:seed
+        env:
+          DATABASE_URL: mongodb://127.0.0.1:27018/emirate-hub-e2e?replicaSet=rs0&directConnection=true
+          PAYLOAD_SECRET: only-for-the-browser-tests-and-not-a-real-secret
+          SITE_URL: http://localhost:3020
+      - run: npm run e2e
+        env:
+          DATABASE_URL: mongodb://127.0.0.1:27018/emirate-hub-e2e?replicaSet=rs0&directConnection=true
+          PAYLOAD_SECRET: only-for-the-browser-tests-and-not-a-real-secret
+          SITE_URL: http://localhost:3020
+      - run: npm run db:down
 
   secrets:
     name: Secret scan
