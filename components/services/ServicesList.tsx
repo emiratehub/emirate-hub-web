@@ -150,7 +150,7 @@ export default function ServicesList({ services }: ServicesListProps) {
                       : "bg-white text-gray-700 border-gray-200 hover:border-primary hover:text-primary shadow-xs"
                   }`}
                 >
-                  <span className="opacity-70 mr-1.5">{service.number}.</span>
+                  <span className="mr-1.5">{service.number}.</span>
                   <span>{service.title}</span>
                 </button>
               );

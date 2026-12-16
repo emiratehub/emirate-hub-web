@@ -254,7 +254,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                   <p
                     style={card.cardTextColor ? { color: card.cardTextColor } : undefined}
                     className={`text-xs sm:text-[13px] leading-relaxed font-normal mb-6 min-h-9.5 ${
-                      isCenterOrPopular ? "text-white/85" : "text-gray-500"
+                      isCenterOrPopular ? "text-white" : "text-gray-500"
                     }`}
                   >
                     {card.tagline}
@@ -269,7 +269,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                     {card.startingAt && (
                       <span
                         className={`text-xs font-medium tracking-wide block mb-1.5 ${
-                          isCenterOrPopular ? "text-white/80" : "text-gray-400"
+                          isCenterOrPopular ? "text-white" : "text-gray-400"
                         }`}
                       >
                         {card.startingAt}
@@ -278,7 +278,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                     <div className="flex items-baseline gap-1.5">
                       <span
                         className={`text-sm sm:text-base font-semibold ${
-                          isCenterOrPopular ? "text-white/90" : "text-gray-500"
+                          isCenterOrPopular ? "text-white" : "text-gray-500"
                         }`}
                       >
                         {card.currency}
@@ -298,7 +298,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                   <div className="py-6 space-y-3">
                     <span
                       className={`text-[11px] font-bold uppercase tracking-widest block mb-1 ${
-                        isCenterOrPopular ? "text-white/75" : "text-gray-400"
+                        isCenterOrPopular ? "text-white" : "text-gray-400"
                       }`}
                     >
                       {card.featuresHeading}
@@ -317,7 +317,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                         <span
                           style={card.featuresTextColor ? { color: card.featuresTextColor } : undefined}
                           className={`text-xs sm:text-sm font-normal leading-tight ${
-                            isCenterOrPopular ? "text-white/95" : "text-gray-600"
+                            isCenterOrPopular ? "text-white" : "text-gray-600"
                           }`}
                         >
                           {feature}

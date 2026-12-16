@@ -38,7 +38,7 @@ export default function ServicesCta({ data }: ServicesCtaProps) {
           {finalTag && (
             <span
               style={data?.tagColor ? { color: data.tagColor } : undefined}
-              className="text-xs sm:text-sm font-semibold tracking-[0.25em] text-primary uppercase mb-3"
+              className="text-xs sm:text-sm font-semibold tracking-[0.25em] text-primary-on-dark uppercase mb-3"
             >
               {finalTag}
             </span>

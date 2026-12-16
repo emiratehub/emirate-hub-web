@@ -12,6 +12,10 @@
   --brand-warmBackground: #faf9f6;
   --brand-coolBackground: #f8f6fb;
   --brand-lines: #e2e8f0;
+  /* ADR-0026 W14: small red text. The layout works these out from the brand red (src/web/brand.ts). */
+  --brand-primaryOnLight: #be1c20;
+  --brand-primaryOnDark: #e95f63;
+  --brand-primaryOnGlass: #a1181b;
 
   --background: var(--brand-white);
   --foreground: var(--brand-heading);
@@ -67,6 +71,23 @@
 }
 
 /* Reusable layout classes */
+
+/*
+ * ADR-0026 W14 (#104): red text is small text unless it sits in a heading, so it takes the shade that
+ * reaches 4.5:1. Headings, buttons and backgrounds keep the brand red. Outside Tailwind's layers, so it
+ * wins over the `text-primary` utility; `hover:text-primary` and the like are left alone.
+ */
+.text-primary {
+  color: var(--brand-primaryOnLight);
+}
+:is(h1, h2, h3) .text-primary,
+:is(h1, h2, h3).text-primary {
+  color: var(--brand-primary);
+}
+/* Red text on a dark background. */
+.text-primary-on-dark {
+  color: var(--brand-primaryOnDark);
+}
 
 @utility site-container {
   width: 100%;

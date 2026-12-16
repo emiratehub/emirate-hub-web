@@ -51,7 +51,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
             {blog.category && (
               <>
                 <FiChevronRight className="w-3.5 h-3.5 text-gray-500" />
-                <span className="text-primary font-medium">{blog.category}</span>
+                <span className="text-primary-on-dark font-medium">{blog.category}</span>
               </>
             )}
           </nav>
@@ -59,7 +59,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
           {/* Category Tag */}
           {blog.category && (
             <div className="mb-4">
-              <span className="inline-block px-3.5 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary text-xs font-bold uppercase tracking-widest">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary-on-dark text-xs font-bold uppercase tracking-widest">
                 {blog.category}
               </span>
             </div>
@@ -256,7 +256,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
             <div className="p-6 sm:p-7 rounded-3xl bg-(--brand-darkBackground) text-white border border-white/10 shadow-xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-2xl pointer-events-none" />
 
-              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-primary mb-2">
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-primary-on-dark mb-2">
                 Need Advisory Assistance?
               </span>
               <h3 className="text-xl font-bold text-white tracking-tight leading-snug mb-3">
