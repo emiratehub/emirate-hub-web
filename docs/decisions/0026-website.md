@@ -31,6 +31,7 @@ The owner approved the Phase 4 plan on 15 December 2026, choosing the first opti
 | W11 | The Phase 2 leftovers in #62 | Fix all four | Accept some |
 | W12 | Brand red on the dark background (4.41:1) | Checked at 3:1 there, the rule for large text, because red only colours headings on dark. Small red text on dark gets the 4.5:1 warning | Change the shade |
 | W13 | How the work runs | One run with a time estimate | Stop after each piece |
+| W14 | Text too faint for WCAG AA (#104), chosen 16 December 2026 | Small text gets its own shade, worked out from the brand red so it reaches 4.5:1: darker on light backgrounds, lighter on dark ones, and darker again in the see-through header. Faded white text on the red price card becomes full white. Large headings, buttons and backgrounds keep the brand red. The accessibility check covers colour contrast again | Darken the brand red everywhere; keep the colours |
 
 ## Technical choices
 

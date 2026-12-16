@@ -42,7 +42,7 @@ export default function Footer({ data }: FooterProps) {
   const contactIconColor = ink;
   const contactTextColor = ink;
   const linkColor = ink;
-  const columnTitleStyle = { color: "var(--brand-primary)" };
+  const columnTitleStyle = { color: "var(--brand-primaryOnLight)" }; // ADR-0026 W14
   const headingStyle = { color: ink };
   const textStyle = { color: ink };
   const linkStyle = { color: ink };

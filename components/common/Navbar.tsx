@@ -29,7 +29,7 @@ export default function Navbar({ data }: NavbarProps) {
   const colorVars = {
     "--nav-bg": "var(--brand-lines)",
     "--nav-link": "var(--brand-darkBackground)",
-    "--nav-link-active": "var(--brand-primary)",
+    "--nav-link-active": "var(--brand-primaryOnGlass)", // ADR-0026 W14: readable over a picture too
     "--nav-phone": "var(--brand-darkBackground)",
   } as React.CSSProperties;
 

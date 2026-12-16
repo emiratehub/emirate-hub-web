@@ -19,6 +19,7 @@ The new website should look and read like the old one. This page lists every dif
 | Enquiry form service list | The 7 main services | All 13 services | Phase 4 review |
 | Home page blog cards | No link | Link to the post | Phase 4 review |
 | Blog breadcrumb | "Blogs & Insights" | "Blog" | Phase 4 review |
+| Small red text, quiet grey numbers, the green badge, and faded white text on the red price card | Too faint for WCAG AA (#104) | A slightly darker red for small text on light backgrounds, a lighter one on dark, full white on the red card | ADR-0026 W14 (#104) |
 
 ## For the owner
 
@@ -29,7 +30,6 @@ The new website should look and read like the old one. This page lists every dif
 | Blog page with no posts | Banner, then the footer | Banner, then "No posts yet." | Says plainly that nothing is missing |
 | PRO & Government Liaison, step 1 | Text built into the code | The text from the content, which repeats the step's title ("Document Verification & Attestation") | A typo in the old content that the old site never showed. An editor can fix it in Payload |
 | Structured data for search engines | Email `contact@emiratehub.ae`, address "Unit 2204, …" | Email `info@emiratehub.ae` (as in the footer), address "2204, …" | Now read from Company details |
-| Text colours that are too faint for accessibility | — | Unchanged for now | Decision #104 |
 | Google map on the About page | Loads before the cookie answer | The same, for now | Decision #107 |
 | Privacy Policy and Terms pages | None | None yet: the pages exist in Payload (REQ-014), but nobody has written them | Someone needs to write and publish them in Payload before launch |
 

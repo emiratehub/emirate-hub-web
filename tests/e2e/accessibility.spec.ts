@@ -23,8 +23,6 @@ for (const path of PAGES) {
     await showEverything(page)
     const { violations } = await new AxeBuilder({ page })
       .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      // Colour contrast waits for the owner's decision on today's colours (#104). Everything else is checked.
-      .disableRules(['color-contrast'])
       .analyze()
     expect(violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length}) ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
   })

@@ -194,7 +194,7 @@ export default function ServiceDetail({
                     <FiShield className="w-4 h-4 text-primary" />
                     <span>Compliance</span>
                   </div>
-                  <span className="font-semibold text-green-600 bg-green-50 px-2.5 py-0.5 rounded-full text-[11px]">
+                  <span className="font-semibold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-full text-[11px]">
                     100% Guaranteed
                   </span>
                 </div>
