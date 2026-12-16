@@ -220,6 +220,7 @@ export interface Service {
  */
 export interface Media {
   id: string;
+  usedAt?: string | null;
   /**
    * Describe the picture for people who can't see it.
    */
@@ -766,6 +767,7 @@ export interface LegalPagesSelect<T extends boolean = true> {
  * via the `definition` "media_select".
  */
 export interface MediaSelect<T extends boolean = true> {
+  usedAt?: T;
   alt?: T;
   updatedAt?: T;
   createdAt?: T;

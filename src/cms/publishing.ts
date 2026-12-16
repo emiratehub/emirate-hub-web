@@ -131,6 +131,13 @@ export const withDrafts = (
   }
 }
 
+/** REQ-009 (#62): visitors get only the switch of a section that is off, not the text it keeps. Staff see everything. */
+const hideSwitchedOff = (doc: Record<string, unknown>, req: PayloadRequest) => {
+  if (isStaff({ req } as never)) return doc
+  const isOff = (value: unknown) => typeof value === 'object' && value !== null && (value as { shown?: unknown }).shown === false
+  return Object.fromEntries(Object.entries(doc).map(([name, value]) => [name, isOff(value) ? { shown: false } : value]))
+}
+
 /** Drafts and earlier versions for a website page. Once published, it can't be unpublished. */
 export const pageWithDrafts = (global: GlobalConfig): GlobalConfig => {
   const { hooks = {} } = global
@@ -148,6 +155,7 @@ export const pageWithDrafts = (global: GlobalConfig): GlobalConfig => {
     ],
     hooks: {
       ...hooks,
+      afterRead: [...(hooks.afterRead ?? []), ({ doc, req }) => hideSwitchedOff(doc, req)],
       beforeOperation: [
         ({ args, req }) => beforeSave(req, args),
         ...(hooks.beforeOperation ?? []),

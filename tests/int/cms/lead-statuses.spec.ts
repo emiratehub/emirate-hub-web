@@ -124,3 +124,15 @@ it('REQ-042: duplicating the default does not move it', async () => {
 it.each(['red', '#12', '#GGGGGG', 'url(x)', '#12345'])('refuses the colour "%s"', async (main) => {
   expect((await change('Contacted', { colours: { main } })).status).toBe(400)
 })
+
+it('REQ-050: when another status becomes the default, the action log also names the one that lost it', async () => {
+  const before = new Date().toISOString()
+  expect((await change('Contacted', { isDefault: true })).status).toBe(200)
+  const { docs } = await cms.payload.find({ collection: 'action-log', where: { createdAt: { greater_than_equal: before } }, pagination: false })
+  expect(docs).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ action: 'changed', area: 'Lead statuses', item: 'Not answering', fields: ['Default for new enquiries'] }),
+      expect.objectContaining({ action: 'changed', area: 'Lead statuses', item: 'Contacted' }),
+    ]),
+  )
+})

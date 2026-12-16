@@ -1,5 +1,6 @@
 import { APIError, type CollectionConfig, type Payload } from 'payload'
 
+import { record } from '../action-log/record'
 import { isAdmin } from '../access'
 import { colour } from '../fields/colour'
 import { keepWhenRestoring, webName } from '../fields/web-name'
@@ -46,12 +47,12 @@ export const leadStatuses: CollectionConfig = {
         }
         if (after.isDefault && !originalDoc?.isDefault) {
           // Before this one is saved, because the database allows only one. See `allowOneDefault`.
-          await req.payload.db.updateMany({
-            collection: 'lead-statuses',
-            where: operation === 'create' ? { isDefault: others.isDefault } : others,
-            data: { isDefault: false },
-            req,
-          })
+          const where = operation === 'create' ? { isDefault: others.isDefault } : others
+          const { docs: losing } = await req.payload.db.find<{ id: string; title: string }>({ collection: 'lead-statuses', where, pagination: false, req })
+          await req.payload.db.updateMany({ collection: 'lead-statuses', where, data: { isDefault: false }, req })
+          // REQ-050: this change skips the usual hooks, so it is logged here, naming each status that lost it.
+          for (const status of losing)
+            await record(req, { action: 'changed', area: 'Lead statuses', item: status.title, itemId: String(status.id), fields: ['Default for new enquiries'] })
         }
         return { ...data, isDefault: after.isDefault }
       },

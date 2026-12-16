@@ -24,6 +24,7 @@ import { home } from './globals/Home'
 import { searchTracking } from './globals/SearchTracking'
 import { servicesPage } from './globals/ServicesPage'
 import { withInUseCheck } from './in-use'
+import { withAtOnce } from './at-once'
 import { withPreview } from './preview'
 import { withRefresh } from './refresh'
 import { writingBox } from './writing-box'
@@ -83,5 +84,5 @@ export const cmsConfig = (
     },
     typescript: { outputFile: path.resolve(root, 'payload-types.ts') },
   }
-  return buildConfig(withActionLog(withRefresh(withPreview(siteUrl)(withInUseCheck(extend(config))))))
+  return buildConfig(withActionLog(withRefresh(withPreview(siteUrl)(withAtOnce(withInUseCheck(extend(config)))))))
 }
