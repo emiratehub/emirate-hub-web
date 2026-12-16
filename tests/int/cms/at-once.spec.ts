@@ -52,3 +52,31 @@ it('REQ-050: the mark a save leaves on a picture is never sent out, even to admi
   await cms.payload.db.updateOne({ collection: 'media', id: picture, data: { usedAt: new Date().toISOString() } })
   for (const call of [boss, cms.call]) expect(JSON.stringify((await call('GET', `/media/${picture}`)).body)).not.toContain('usedAt')
 })
+
+it('REQ-050: publishing a draft by sending only its status still guards the picture it uses', async () => {
+  const { boss, ed } = staff
+  const category = (await boss('POST', '/categories', { title: 'Status only', position: 4 })).body.doc.id
+  const writing = { root: { type: 'root', version: 1, direction: 'ltr', format: '', indent: 0, children: [{ type: 'paragraph', version: 1, direction: 'ltr', format: '', indent: 0, textFormat: 0, textStyle: '', children: [{ type: 'text', version: 1, text: 'Hi', format: 0, mode: 'normal', style: '', detail: 0 }] }] } }
+  let bothWent = 0
+  for (let round = 0; round < 10; round++) {
+    const picture = await addPicture(cms, `Status ${round}`)
+    const post = (await ed('POST', '/posts?draft=true', { title: `Status ${round}`, excerpt: 'E', image: picture, category, author: { name: 'A' }, content: writing, _status: 'draft' })).body.doc.id
+    const [publish, bin] = await Promise.all([
+      ed('PATCH', `/posts/${post}`, { _status: 'published' }),
+      boss('PATCH', `/media/${picture}`, { deletedAt: new Date().toISOString() }),
+    ])
+    if (publish.status === 200 && bin.status === 200) bothWent++
+    await cms.payload.delete({ collection: 'posts', id: post })
+  }
+  expect(bothWent, 'times a published post ended up with a binned picture').toBe(0)
+})
+
+it('REQ-050: saving something that uses a picture leaves the picture\'s "updated" time alone', async () => {
+  const { boss } = staff
+  const picture = await addPicture(cms, 'Kept time')
+  const before = (await cms.payload.db.findOne<{ id: string; updatedAt: string }>({ collection: 'media', where: { id: { equals: picture } } }))!.updatedAt
+  await new Promise((r) => setTimeout(r, 20))
+  await boss('POST', '/categories', { title: 'Kept time', position: 5, picture })
+  const after = (await cms.payload.db.findOne<{ id: string; updatedAt: string }>({ collection: 'media', where: { id: { equals: picture } } }))!.updatedAt
+  expect(after).toBe(before)
+})
