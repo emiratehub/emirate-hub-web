@@ -1,16 +1,11 @@
 import type { Metadata } from "next";
 import BlogFeed from "@/components/blog/BlogFeed";
 import StructuredData from "@/components/seo/StructuredData";
-import {
-  getBlogHeroData,
-  getBlogPageData,
-  getBlogSeoData,
-  getGlobalSeoData,
-} from "@/lib/sanity/api";
+import { getBlogSeoData, getGlobalSeoData } from "@/lib/sanity/api";
 import { generatePageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
-
-export const revalidate = 60;
+import { blogSections } from "@/src/web/blog";
+import { getBlogPage, getPosts } from "@/src/web/content";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [blogSeo, globalSeo] = await Promise.all([
@@ -21,11 +16,12 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BlogPage() {
-  const [heroData, blogsData, globalSeo] = await Promise.all([
-    getBlogHeroData(),
-    getBlogPageData(),
+  const [page, posts, globalSeo] = await Promise.all([
+    getBlogPage(),
+    getPosts(),
     getGlobalSeoData(),
   ]);
+  const { hero, list } = blogSections(page, posts);
 
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
   const breadcrumbSchema = buildBreadcrumbSchema([
@@ -43,18 +39,18 @@ export default async function BlogPage() {
     publisher: {
       "@id": `${siteUrl}/#organization`,
     },
-    blogPost: (blogsData.blogs || []).map((post) => ({
+    blogPost: list.blogs.map((post) => ({
       "@type": "BlogPosting",
       headline: post.title,
       url: `${siteUrl}/blog/${post.slug || post.id}`,
-      datePublished: post.date,
+      datePublished: post.date || undefined,
     })),
   };
 
   return (
     <main>
       <StructuredData data={[breadcrumbSchema, blogListingSchema]} />
-      <BlogFeed heroData={heroData} blogsData={blogsData} />
+      <BlogFeed heroData={hero} blogsData={list} />
     </main>
   );
 }
