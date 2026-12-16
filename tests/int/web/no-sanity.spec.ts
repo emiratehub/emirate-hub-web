@@ -29,3 +29,13 @@ it('REQ-015: known page text lives only in Payload, not in code', () => {
   const texts = ["The UAE's best-value business licenses", 'Mainland or free zone, we get you licensed', 'We help businesses open corporate bank accounts']
   for (const words of texts) expect(code.filter(({ text }) => text.includes(words)).map(({ path }) => path), words).toEqual([])
 })
+
+it('REQ-015: every picture the code points to in public/images exists, so nothing falls back to a missing file', () => {
+  const missing = code.flatMap(({ path, text }) =>
+    [...text.matchAll(/["'`](\/images\/[^"'`]+)["'`]/g)]
+      .map((m) => m[1])
+      .filter((src) => src.includes('${') || !existsSync(join('public', src)))
+      .map((src) => `${path}: ${src}`),
+  )
+  expect(missing).toEqual([])
+})

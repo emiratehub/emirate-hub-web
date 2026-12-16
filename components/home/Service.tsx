@@ -119,8 +119,7 @@ export default function Service({ data: propData }: ServiceProps) {
         <div className="hidden lg:block space-y-24">
           {activeServices.map((service, index) => {
             const isEven = index % 2 === 1; // 2nd row: Image Left, Details Right
-            const serviceImage =
-              service.image || `/images/service-${(index % 3) + 1}.jpg`;
+            const serviceImage = service.image; // Without one, the grey box stays and nothing points to a missing file.
 
             return (
               <div key={service.id || service.slug || index}>
@@ -135,13 +134,15 @@ export default function Service({ data: propData }: ServiceProps) {
                       onClick={() => router.push(`/services#${service.slug}`)}
                       className="relative w-full aspect-4/3 rounded-3xl overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.06)] group bg-gray-100 cursor-pointer"
                     >
-                      <Image
-                        src={serviceImage}
-                        alt={service.title}
-                        fill
-                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                        sizes="50vw"
-                      />
+                      {serviceImage && (
+                        <Image
+                          src={serviceImage}
+                          alt={service.title}
+                          fill
+                          className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                          sizes="50vw"
+                        />
+                      )}
                     </div>
                   </div>
 
@@ -214,8 +215,7 @@ export default function Service({ data: propData }: ServiceProps) {
             }}
           >
             {activeServices.map((service, index) => {
-              const serviceImage =
-                service.image || `/images/service-${(index % 3) + 1}.jpg`;
+              const serviceImage = service.image; // Without one, the grey box stays and nothing points to a missing file.
               const isActive = index === activeMobileIndex;
 
               return (
@@ -233,13 +233,15 @@ export default function Service({ data: propData }: ServiceProps) {
                     onClick={() => router.push(`/services#${service.slug}`)}
                     className="relative w-full aspect-4/3 sm:aspect-16/10 rounded-3xl overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.06)] group bg-gray-100 cursor-pointer mb-5"
                   >
-                    <Image
-                      src={serviceImage}
-                      alt={service.title}
-                      fill
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                      sizes="(max-width: 1024px) 85vw, 50vw"
-                    />
+                    {serviceImage && (
+                      <Image
+                        src={serviceImage}
+                        alt={service.title}
+                        fill
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                        sizes="(max-width: 1024px) 85vw, 50vw"
+                      />
+                    )}
                   </div>
 
                   {/* Details Column */}

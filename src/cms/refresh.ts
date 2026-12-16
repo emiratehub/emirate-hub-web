@@ -5,7 +5,7 @@ import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Config, Glob
 export const CONTENT_TAG = 'content'
 
 /** Lists the website never shows. Saving them leaves the website's copy alone. */
-const NOT_ON_WEBSITE = new Set(['users', 'action-logs', 'import-records', 'lead-statuses'])
+const NOT_ON_WEBSITE = new Set(['users', 'action-log', 'import-records', 'lead-statuses'])
 
 /** REQ-010: clears the website's copy, so the next visit shows what was just saved. */
 const clear = (req: PayloadRequest) => {

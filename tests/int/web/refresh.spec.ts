@@ -46,3 +46,9 @@ it('REQ-010: saves the website never shows, such as accounts, clear nothing', as
   await cms.payload.create({ collection: 'users', data: { email: 'r@example.com', name: 'R', role: 'editor', password: 'three camels at sunset' } as never })
   expect(cleared).toEqual([])
 })
+
+it('REQ-010: a failed sign-in, which only writes to the action log, leaves the website copy alone', async () => {
+  const res = await cms.call('POST', '/users/login', { email: 'nobody@example.com', password: 'wrong-password-here' })
+  expect(res.status).toBe(401)
+  expect(cleared).toEqual([])
+})

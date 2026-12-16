@@ -30,8 +30,10 @@ const markPictures = async (req: PayloadRequest, data: unknown) => {
   const ids = [...new Set(JSON.stringify(data ?? null).match(/"[0-9a-f]{24}"/g) ?? [])].map((id) => id.slice(1, -1))
   if (!ids.length) return
   const { docs } = await req.payload.db.find<{ id: string }>({ collection: 'media', where: { id: { in: ids } }, limit: 0, pagination: false, req })
-  const now = new Date().toISOString()
-  for (const { id } of docs) await req.payload.db.updateOne({ collection: 'media', id: String(id), data: { usedAt: now }, req })
+  if (!docs.length) return
+  // `updatedAt: null` keeps the picture's own "updated" time, which the import compares against.
+  const where = { id: { in: docs.map(({ id }) => String(id)) } }
+  await req.payload.db.updateMany({ collection: 'media', where, data: { usedAt: new Date().toISOString(), updatedAt: null }, req })
 }
 const onCollection: CollectionBeforeChangeHook = async ({ data, req }) => {
   await markPictures(req, data)

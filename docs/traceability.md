@@ -14,7 +14,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-004 | 0013, 0024 | #47, #61 | #55, #63 | – | `cms/services.spec.ts` › REQ-004, `cms/roles.spec.ts` › REQ-004, `cms/going-public.spec.ts` › REQ-004 | Done |
 | REQ-005 | 0013 | #28 | #36 | – | `cms/accounts.spec.ts` › REQ-005 | Done |
 | REQ-006 | 0005, 0024 | #46, #47, #49, #50, #61 | #54, #55, #57, #58, #63 | – | `cms/publishing.spec.ts` › REQ-006, `cms/services.spec.ts` › REQ-006, `cms/writing.spec.ts` › REQ-006, `cms/pages.spec.ts` › REQ-006, `cms/going-public.spec.ts` › REQ-006 | Done |
-| REQ-007 | 0005, 0026 | #85 | #100 | – | `web/preview.spec.ts` › REQ-007 | Accepted |
+| REQ-007 | 0005, 0026 | #85 | #100 | – | `web/preview.spec.ts` › REQ-007, `web/stale-preview.spec.ts` › REQ-007 | Accepted |
 | REQ-008 | 0018, 0024 | #46, #47, #51 | #54, #55, #59 | – | `cms/publishing.spec.ts` › REQ-008, `cms/services.spec.ts` › REQ-008, `cms/settings.spec.ts` › REQ-008 | Done |
 | REQ-009 | 0012, 0024, 0026 | #50, #82, #83, #84, #62 | #58, #93, #94, #97, #106 | – | `cms/pages.spec.ts` › REQ-009, `web/home.spec.ts` › REQ-009, `web/services.spec.ts` › REQ-009, `web/blog.spec.ts` › REQ-009 | Done |
 | REQ-010 | 0002, 0026 | #80, #82, #83, #84 | #90, #93, #94, #97 | – | `web/refresh.spec.ts` › REQ-010, `web/read.spec.ts` › REQ-010, `web/home.spec.ts` › REQ-010, `web/services.spec.ts` › REQ-010, `web/blog.spec.ts` › REQ-010 | Accepted |
