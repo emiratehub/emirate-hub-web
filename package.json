@@ -25,6 +25,7 @@
   "dependencies": {
     "@next/third-parties": "^16.5.1",
     "@payloadcms/db-mongodb": "3.96.0",
+    "@payloadcms/live-preview-react": "3.96.0",
     "@payloadcms/next": "3.96.0",
     "@payloadcms/richtext-lexical": "3.96.0",
     "@payloadcms/ui": "3.96.0",

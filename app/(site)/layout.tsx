@@ -8,7 +8,8 @@ import PageLoader from "@/components/common/PageLoader";
 import Analytics, { AnalyticsHead, AnalyticsBody } from "@/components/analytics/Analytics";
 import StructuredData from "@/components/seo/StructuredData";
 import { getGlobalSeoData } from "@/lib/sanity/api";
-import { getLegalPages, getPosts, getSettings } from "@/src/web/content";
+import PreviewBar from "@/components/common/PreviewBar";
+import { getLegalPages, getPosts, getSettings, isPreviewing } from "@/src/web/content";
 import { brandStyle } from "@/src/web/brand";
 import { siteData } from "@/src/web/site";
 import { buildOrganizationSchema, buildWebSiteSchema } from "@/lib/seo/schemaOrg";
@@ -108,11 +109,12 @@ export default async function RootLayout({
 }) {
   // Built on each visit, also for addresses that match nothing (see `dynamic` above).
   await connection();
-  const [settings, legalPages, posts, globalSeo] = await Promise.all([
+  const [settings, legalPages, posts, globalSeo, previewing] = await Promise.all([
     getSettings(),
     getLegalPages(),
     getPosts(),
     getGlobalSeoData(),
+    isPreviewing(),
   ]);
   const site = siteData(settings, { legalPages, hasPosts: posts.length > 0 });
 
@@ -166,6 +168,7 @@ fbq('track', 'PageView');`,
         {site && <Navbar data={site} />}
         <main>{children}</main>
         {site && <Footer data={site} />}
+        {previewing && <PreviewBar serverURL={process.env.SITE_URL ?? ""} />}
       </body>
     </html>
   );
