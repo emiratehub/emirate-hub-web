@@ -2,11 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BlogDetail from "@/components/blog/BlogDetail";
 import StructuredData from "@/components/seo/StructuredData";
-import { getGlobalSeoData } from "@/lib/sanity/api";
 import { buildArticleSchema, buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
 import { postDetail, relatedPosts } from "@/src/web/blog";
-import { getPost, getPosts } from "@/src/web/content";
-import { pictureOf } from "@/src/web/site";
+import { getGlobalSeo, getPost, getPosts } from "@/src/web/content";
+import { postMetadata } from "@/src/web/seo";
 
 interface PageProps {
   params: Promise<{
@@ -16,45 +15,8 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const [post, globalSeo] = await Promise.all([getPost(id), getGlobalSeoData()]);
-
-  if (!post) {
-    return {
-      title: "Article Not Found | Emirate Hub",
-    };
-  }
-
-  const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const postSlug = post.webName;
-  const image = pictureOf(post.image)?.url;
-  const canonicalUrl = `${siteUrl}/blog/${postSlug}`;
-
-  return {
-    title: `${post.title} | Emirate Hub Dubai`,
-    description: post.excerpt,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title: post.title,
-      description: post.excerpt,
-      url: canonicalUrl,
-      images: image ? [{ url: image, alt: post.title }] : [],
-      type: "article",
-      publishedTime: post.publishedOn ?? undefined,
-      authors: post.author?.name ? [post.author.name] : [],
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: post.title,
-      description: post.excerpt,
-      images: image ? [image] : undefined,
-    },
-    robots: {
-      index: true,
-      follow: true,
-    },
-  };
+  const [post, globalSeo] = await Promise.all([getPost(id), getGlobalSeo()]);
+  return post ? postMetadata(post, globalSeo) : { title: { absolute: "Article Not Found | Emirate Hub" } };
 }
 
 export default async function BlogPostPage({ params }: PageProps) {
@@ -62,7 +24,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   const [current, posts, globalSeo] = await Promise.all([
     getPost(id),
     getPosts(),
-    getGlobalSeoData(),
+    getGlobalSeo(),
   ]);
 
   if (!current) {

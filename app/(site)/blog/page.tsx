@@ -1,25 +1,21 @@
 import type { Metadata } from "next";
 import BlogFeed from "@/components/blog/BlogFeed";
 import StructuredData from "@/components/seo/StructuredData";
-import { getBlogSeoData, getGlobalSeoData } from "@/lib/sanity/api";
-import { generatePageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
 import { blogSections } from "@/src/web/blog";
-import { getBlogPage, getPosts } from "@/src/web/content";
+import { getBlogPage, getGlobalSeo, getPosts } from "@/src/web/content";
+import { pageMetadata } from "@/src/web/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [blogSeo, globalSeo] = await Promise.all([
-    getBlogSeoData(),
-    getGlobalSeoData(),
-  ]);
-  return generatePageMetadata(blogSeo, globalSeo, "/blog");
+  const [page, globalSeo] = await Promise.all([getBlogPage(), getGlobalSeo()]);
+  return pageMetadata(page?.seo, { path: "/blog", title: "Blog" }, globalSeo);
 }
 
 export default async function BlogPage() {
   const [page, posts, globalSeo] = await Promise.all([
     getBlogPage(),
     getPosts(),
-    getGlobalSeoData(),
+    getGlobalSeo(),
   ]);
   const { hero, list } = blogSections(page, posts);
 

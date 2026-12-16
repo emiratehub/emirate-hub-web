@@ -1,0 +1,180 @@
+{
+  "_note": "Read from the live site on 2026-12-16 (public pages). REQ-032.",
+  "pages": {
+    "/about": {
+      "title": "About Emirate Hub | Certified UAE Corporate Advisory & Setup | Emirate Hub",
+      "description": "Discover Emirate Hub, Dubai's premier corporate advisory. Headquartered at Iris Bay Tower, Business Bay, guiding entrepreneurs to business success across the UAE.",
+      "canonical": "https://emiratehub.ae/about",
+      "shareTitle": "About Emirate Hub | Corporate Advisory & UAE Company Setup Experts",
+      "shareDescription": "Meet Dubai's premier business incorporation specialists. Turnkey company formation, commercial licensing, and strategic corporate services.",
+      "twitterTitle": "About Emirate Hub | Corporate Advisory & UAE Company Setup Experts",
+      "shareImage": false,
+      "robots": "index, follow",
+      "structuredData": [
+        "AboutPage",
+        "BreadcrumbList",
+        "Organization",
+        "WebSite"
+      ]
+    },
+    "/blog": {
+      "title": "Business Insights & Advisory Blog | Emirate Hub Dubai | Emirate Hub",
+      "description": "Stay informed with regulatory updates, UAE corporate tax guides, VAT compliance insights, and strategic company formation advice from Emirate Hub advisors.",
+      "canonical": "https://emiratehub.ae/blog",
+      "shareTitle": "UAE Business Insights & Corporate Regulatory Articles | Emirate Hub",
+      "shareDescription": "Expert analysis on UAE corporate tax, VAT registration, ESR compliance, corporate banking, and free zone regulations.",
+      "twitterTitle": "UAE Business Insights & Corporate Regulatory Articles | Emirate Hub",
+      "shareImage": false,
+      "robots": "index, follow",
+      "structuredData": [
+        "Blog",
+        "BreadcrumbList",
+        "Organization",
+        "WebSite"
+      ]
+    },
+    "/": {
+      "title": "Emirate Hub | Business Setup & Company Formation Dubai, UAE",
+      "description": "Launch your UAE enterprise with Emirate Hub. Streamlined mainland and free zone company formation, licensing, corporate tax registration, and investor visas.",
+      "canonical": "https://emiratehub.ae",
+      "shareTitle": "Emirate Hub | Business Setup & Company Formation in Dubai",
+      "shareDescription": "Cost-effective mainland and free zone business setup in Dubai with verified corporate advisors. Commercial licensing, Golden Visas, and banking assistance.",
+      "twitterTitle": "Emirate Hub | Business Setup & Company Formation in Dubai",
+      "shareImage": false,
+      "robots": "index, follow",
+      "structuredData": [
+        "Organization",
+        "WebPage",
+        "WebSite"
+      ]
+    },
+    "/services": {
+      "title": "Corporate Services & Solutions | Emirate Hub Dubai | Emirate Hub",
+      "description": "Explore end-to-end corporate solutions by Emirate Hub: mainland & freezone company formation, visa processing, PRO government relations, banking, and office rentals.",
+      "canonical": "https://emiratehub.ae/services",
+      "shareTitle": "Corporate Services & Business Setup Solutions | Emirate Hub Dubai",
+      "shareDescription": "Comprehensive business incorporation, immigration, corporate tax, PRO clearing, and commercial office rentals across Dubai and the UAE.",
+      "twitterTitle": "Corporate Services & Business Setup Solutions | Emirate Hub Dubai",
+      "shareImage": false,
+      "robots": "index, follow",
+      "structuredData": [
+        "BreadcrumbList",
+        "CollectionPage",
+        "Organization",
+        "WebSite"
+      ]
+    },
+    "/services/banking": {
+      "title": "Banking | Emirate Hub Dubai | Emirate Hub",
+      "description": "We help businesses open corporate bank accounts, set up payment gateways and access a full range of banking services in the UAE. From KYC and documentation to liaison with banks and payment providers, we ensure a smooth, compliant onboarding so you can start transacting quickly and focus on growing your business.",
+      "canonical": "https://emiratehub.ae/services/banking",
+      "shareTitle": "Banking | Emirate Hub Corporate Services",
+      "shareDescription": "We help businesses open corporate bank accounts, set up payment gateways and access a full range of banking services in the UAE. From KYC and documentation to liaison with banks and payment providers, we ensure a smooth, compliant onboarding so you can start transacting quickly and focus on growing your business.",
+      "twitterTitle": "Banking | Emirate Hub",
+      "shareImage": true,
+      "robots": "index, follow",
+      "structuredData": [
+        "BreadcrumbList",
+        "Organization",
+        "Service",
+        "WebSite"
+      ]
+    },
+    "/services/business-incorporation": {
+      "title": "Business Incorporation | Emirate Hub Dubai | Emirate Hub",
+      "description": "We have streamlined the complexities of incorporating a company in Dubai so entrepreneurs and businesses can quickly establish their presence. From initial name reservation to final trade license issuance, our specialists deliver seamless guidance.",
+      "canonical": "https://emiratehub.ae/services/business-incorporation",
+      "shareTitle": "Business Incorporation | Emirate Hub Corporate Services",
+      "shareDescription": "We have streamlined the complexities of incorporating a company in Dubai so entrepreneurs and businesses can quickly establish their presence. From initial name reservation to final trade license issuance, our specialists deliver seamless guidance.",
+      "twitterTitle": "Business Incorporation | Emirate Hub",
+      "shareImage": true,
+      "robots": "index, follow",
+      "structuredData": [
+        "BreadcrumbList",
+        "Organization",
+        "Service",
+        "WebSite"
+      ]
+    },
+    "/services/digital-marketing": {
+      "title": "Digital Marketing | Emirate Hub Dubai | Emirate Hub",
+      "description": "We help you create a professional website for your company and leverage digital marketing and social media to reach more customers. From design and content to targeted campaigns and social media management, we build your online presence to support your business growth in the UAE and beyond.",
+      "canonical": "https://emiratehub.ae/services/digital-marketing",
+      "shareTitle": "Digital Marketing | Emirate Hub Corporate Services",
+      "shareDescription": "We help you create a professional website for your company and leverage digital marketing and social media to reach more customers. From design and content to targeted campaigns and social media management, we build your online presence to support your business growth in the UAE and beyond.",
+      "twitterTitle": "Digital Marketing | Emirate Hub",
+      "shareImage": true,
+      "robots": "index, follow",
+      "structuredData": [
+        "BreadcrumbList",
+        "Organization",
+        "Service",
+        "WebSite"
+      ]
+    },
+    "/services/family-golden-visa": {
+      "title": "Family Visa & Golden Visa | Emirate Hub Dubai | Emirate Hub",
+      "description": "We provide complete UAE family visa, tourist visa, domestic worker visa and Golden Residency services, including eligibility assessment, entry permits, status change, medical fitness, Emirates ID, residence visa issuance, renewal, amendment and cancellation. Our support covers sponsorship for eligible spouses, children, parents and domestic workers, as well as tourist visa applications, extensions and status changes where applicable. We also assist eligible investors, professionals and exceptional talents with Golden Residency applications and related dependent visa processing, subject to UAE immigration regulations and authority approval.",
+      "canonical": "https://emiratehub.ae/services/family-golden-visa",
+      "shareTitle": "Family Visa & Golden Visa | Emirate Hub Corporate Services",
+      "shareDescription": "We provide complete UAE family visa, tourist visa, domestic worker visa and Golden Residency services, including eligibility assessment, entry permits, status change, medical fitness, Emirates ID, residence visa issuance, renewal, amendment and cancellation. Our support covers sponsorship for eligible spouses, children, parents and domestic workers, as well as tourist visa applications, extensions and status changes where applicable. We also assist eligible investors, professionals and exceptional talents with Golden Residency applications and related dependent visa processing, subject to UAE immigration regulations and authority approval.",
+      "twitterTitle": "Family Visa & Golden Visa | Emirate Hub",
+      "shareImage": true,
+      "robots": "index, follow",
+      "structuredData": [
+        "BreadcrumbList",
+        "Organization",
+        "Service",
+        "WebSite"
+      ]
+    },
+    "/services/office-rentals": {
+      "title": "Office Rentals | Emirate Hub Dubai | Emirate Hub",
+      "description": "We offer end‑to‑end office rental agreement services for businesses setting up or relocating in UAE mainland and free zones.",
+      "canonical": "https://emiratehub.ae/services/office-rentals",
+      "shareTitle": "Office Rentals | Emirate Hub Corporate Services",
+      "shareDescription": "We offer end‑to‑end office rental agreement services for businesses setting up or relocating in UAE mainland and free zones.",
+      "twitterTitle": "Office Rentals | Emirate Hub",
+      "shareImage": true,
+      "robots": "index, follow",
+      "structuredData": [
+        "BreadcrumbList",
+        "Organization",
+        "Service",
+        "WebSite"
+      ]
+    },
+    "/services/pro-government-liaison": {
+      "title": "PRO & Government Liaison Services | Emirate Hub Dubai | Emirate Hub",
+      "description": "Dedicated corporate PRO services managing all official documentation and administrative liaison with GDRFA, MOHRE, Dubai Courts, Municipality, and Free Zone authorities with zero delays.",
+      "canonical": "https://emiratehub.ae/services/pro-government-liaison",
+      "shareTitle": "PRO & Government Liaison Services | Emirate Hub Corporate Services",
+      "shareDescription": "Dedicated corporate PRO services managing all official documentation and administrative liaison with GDRFA, MOHRE, Dubai Courts, Municipality, and Free Zone authorities with zero delays.",
+      "twitterTitle": "PRO & Government Liaison Services | Emirate Hub",
+      "shareImage": true,
+      "robots": "index, follow",
+      "structuredData": [
+        "BreadcrumbList",
+        "Organization",
+        "Service",
+        "WebSite"
+      ]
+    },
+    "/services/visa-services": {
+      "title": "Visa Services | Emirate Hub Dubai | Emirate Hub",
+      "description": "We offer end‑to‑end visa and immigration services for companies in UAE mainland and free zones, handling employment visas, family sponsorship, visit visas, Emirates ID, medical coordination and establishment card renewals. Our team manages all government liaison with GDRFA, ICP, MOHRE and free zone authorities, from document preparation and application submission to status tracking and final delivery, ensuring compliance, timely processing and minimal disruption to your business.",
+      "canonical": "https://emiratehub.ae/services/visa-services",
+      "shareTitle": "Visa Services | Emirate Hub Corporate Services",
+      "shareDescription": "We offer end‑to‑end visa and immigration services for companies in UAE mainland and free zones, handling employment visas, family sponsorship, visit visas, Emirates ID, medical coordination and establishment card renewals. Our team manages all government liaison with GDRFA, ICP, MOHRE and free zone authorities, from document preparation and application submission to status tracking and final delivery, ensuring compliance, timely processing and minimal disruption to your business.",
+      "twitterTitle": "Visa Services | Emirate Hub",
+      "shareImage": true,
+      "robots": "index, follow",
+      "structuredData": [
+        "BreadcrumbList",
+        "Organization",
+        "Service",
+        "WebSite"
+      ]
+    }
+  }
+}

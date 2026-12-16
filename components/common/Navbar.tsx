@@ -185,7 +185,7 @@ export default function Navbar({ data }: NavbarProps) {
 
   // Pages with a full-bleed dark hero banner at the very top
   const hasDarkHeroAtTop =
-    pathname === "/" || pathname === "/services" || pathname === "/coming-soon";
+    pathname === "/" || pathname === "/services";
   const showSolidNavbar = isScrolled || isMobileMenuOpen || !hasDarkHeroAtTop;
 
   return (

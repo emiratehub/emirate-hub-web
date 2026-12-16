@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   },
   // Sanity's footer still links to these two addresses, which never had a page (#17).
   redirects: async () => [
+    // ADR-0026 W6: only the old "Coming soon" legal links used this page.
+    { source: "/coming-soon", destination: "/", permanent: true },
     {
       source: "/services/corporate-bank-account-opening",
       destination: "/services/banking",

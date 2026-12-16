@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getGlobalSeoData } from "@/lib/sanity/api";
-import { getService, getServices, getServicesPage } from "@/src/web/content";
-import { pictureOf } from "@/src/web/site";
+import { getGlobalSeo, getService, getServices, getServicesPage } from "@/src/web/content";
+import { serviceMetadata } from "@/src/web/seo";
 import { relatedServices, serviceDetail, servicePageFor } from "@/src/web/services";
 import ServiceDetail from "@/components/services/ServiceDetail";
 import StructuredData from "@/components/seo/StructuredData";
@@ -16,49 +15,14 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const [found, globalSeo] = await Promise.all([getService(id), getGlobalSeoData()]);
+  const [found, globalSeo] = await Promise.all([getService(id), getGlobalSeo()]);
   const service = servicePageFor(found);
-
-  if (!service) {
-    return {
-      title: "Service Not Found | Emirate Hub",
-    };
-  }
-
-  const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const serviceSlug = service.webName;
-  const image = pictureOf(service.image)?.url;
-  const canonicalUrl = `${siteUrl}/services/${serviceSlug}`;
-
-  return {
-    title: `${service.title} | Emirate Hub Dubai`,
-    description: service.description ?? undefined,
-    alternates: {
-      canonical: canonicalUrl,
-    },
-    openGraph: {
-      title: `${service.title} | Emirate Hub Corporate Services`,
-      description: service.description ?? undefined,
-      url: canonicalUrl,
-      images: image ? [{ url: image, alt: service.title }] : [],
-      type: "website",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: `${service.title} | Emirate Hub`,
-      description: service.description ?? undefined,
-      images: image ? [image] : undefined,
-    },
-    robots: {
-      index: true,
-      follow: true,
-    },
-  };
+  return service ? serviceMetadata(service, globalSeo) : { title: { absolute: "Service Not Found | Emirate Hub" } };
 }
 
 export default async function ServiceDetailPage({ params }: PageProps) {
   const { id } = await params;
-  const [found, all, page, globalSeo] = await Promise.all([getService(id), getServices(), getServicesPage(), getGlobalSeoData()]);
+  const [found, all, page, globalSeo] = await Promise.all([getService(id), getServices(), getServicesPage(), getGlobalSeo()]);
   const current = servicePageFor(found);
   // Offers, drafts, unknown names and a services page never published: the normal 404.
   if (!current || !page) {
