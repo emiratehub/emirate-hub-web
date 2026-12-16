@@ -90,6 +90,8 @@ export const servicesSections = (page: ServicesPage, services: Service[], compan
 /** One service's own page. */
 export const serviceDetail = (service: Service, words: Words): ServiceDetailData => ({
   ...listItem(service, Math.max(service.position - 1, 0), words),
+  // REQ-023: additional services use their own wording, as on the old site.
+  ...(service.type === 'additional' && { featuresHeading: words.additionalFeaturesHeading, buttonText: words.additionalButtonText }),
   timeline: service.timeline ?? '',
   jurisdiction: service.authority ?? '',
   steps: (service.steps ?? []).map((step, index) => ({ step: number(index), title: step.title, description: step.description })),

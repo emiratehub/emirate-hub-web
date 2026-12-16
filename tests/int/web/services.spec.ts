@@ -98,3 +98,7 @@ it('REQ-015: the services and About pages keep no page content in code', async (
   const kept = files.filter((f) => /from ["']@\/data\/|getServiceById|getRelatedServices/.test(readFileSync(f, 'utf8')))
   expect(kept).toEqual([])
 })
+
+it('REQ-023: an additional service\'s own page uses the additional wording, as on the old site', () => {
+  expect(serviceDetail(services[4], words)).toMatchObject({ featuresHeading: 'Includes:', buttonText: 'ENQUIRE SERVICE' })
+})

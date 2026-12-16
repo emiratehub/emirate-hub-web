@@ -1,0 +1,124 @@
+/**
+ * `npm run e2e:seed` (ADR-0026 W9). Fills an EMPTY database with a small made-up website, so the browser
+ * tests (accessibility on every page) have something to open. Nothing here is real company content.
+ * It refuses to run on a database that already has content.
+ */
+import { loadEnvConfig } from '@next/env'
+import { getPayload } from 'payload'
+import sharp from 'sharp'
+
+const words = (text: string) => ({
+  root: {
+    type: 'root', version: 1, direction: 'ltr' as const, format: '' as const, indent: 0,
+    children: [
+      { type: 'heading', tag: 'h2', version: 1, direction: 'ltr', format: '', indent: 0, children: [{ type: 'text', version: 1, text: 'A short heading', format: 0, mode: 'normal', style: '', detail: 0 }] },
+      { type: 'paragraph', version: 1, direction: 'ltr', format: '', indent: 0, textFormat: 0, textStyle: '', children: [{ type: 'text', version: 1, text, format: 0, mode: 'normal', style: '', detail: 0 }] },
+    ],
+  },
+})
+const published = { _status: 'published' } as const
+
+const main = async () => {
+  loadEnvConfig(process.cwd(), true)
+  const { default: config } = await import('../../payload.config')
+  const payload = await getPayload({ config })
+  if ((await payload.count({ collection: 'services' })).totalDocs > 0) throw new Error('This database already has content. The made-up website goes only into an empty one.')
+
+  // Saves as a made-up admin, as the admin pages do, so Payload's own checks run as usual.
+  const admin = await payload.create({ collection: 'users', data: { email: 'seed-admin@example.com', password: `seed-${Date.now()}-only-for-tests`, name: 'Seed Admin', role: 'admin' } })
+  const user = { ...admin, collection: 'users' as const }
+
+  const picture = async (alt: string, hue: number) => {
+    const data = await sharp({ create: { width: 1200, height: 800, channels: 3, background: { r: 40 + hue, g: 80, b: 140 - hue / 2 } } }).jpeg().toBuffer()
+    return (await payload.create({ user, collection: 'media', data: { alt }, file: { data, mimetype: 'image/jpeg', name: `sample-${hue}.jpg`, size: data.length } })).id
+  }
+  const pics = await Promise.all(Array.from({ length: 8 }, (_, i) => picture(`Sample picture ${i + 1}`, i * 20)))
+
+  const service = (title: string, webName: string, type: 'main' | 'additional' | 'offer', position: number) =>
+    payload.create({
+      user,
+      collection: 'services',
+      data: {
+        ...published, title, webName, type, position, tag: 'Sample tag', description: `A made-up summary of ${title.toLowerCase()}.`, image: pics[position % 8],
+        keyFeatures: [{ text: 'First feature' }, { text: 'Second feature' }], timeline: '3 to 5 days', authority: 'Sample authority',
+        steps: [{ title: 'Talk to us', description: 'We listen first.' }, { title: 'We prepare', description: 'We do the paperwork.' }, { title: 'Done', description: 'You start trading.' }],
+      },
+    })
+  const setup = await service('Company Setup', 'company-setup', 'main', 1)
+  const visas = await service('Visas', 'visas', 'main', 2)
+  await service('Accounting Help', 'accounting-help', 'additional', 3)
+  const offer = await service('Starter Licence', 'starter-licence', 'offer', 4)
+
+  const category = await payload.create({ user, collection: 'categories', data: { title: 'Guides', webName: 'guides', position: 1 } })
+  const post = await payload.create({
+    user,
+    collection: 'posts',
+    data: { ...published, title: 'A sample guide', excerpt: 'A made-up post for the browser tests.', image: pics[5], webName: 'a-sample-guide', category: category.id, author: { name: 'Sample Writer' }, publishedOn: '2026-01-15T00:00:00.000Z', content: words('Some sample writing for the test site.'), keyPoints: [{ text: 'One point' }] },
+  })
+  await payload.create({ user, collection: 'legal-pages', data: { ...published, title: 'Privacy Policy', webName: 'privacy-policy', content: words('Sample privacy text.') } })
+  for (const [i, name] of ['Sam Sample', 'Alex Example'].entries())
+    await payload.create({ user, collection: 'testimonials', data: { ...published, name, role: 'Founder', company: 'Sample Ltd', quote: 'A made-up kind word.', rating: '5', place: { fromLeft: 20 + i * 40, fromTop: 30 + i * 20 } } })
+
+  await payload.updateGlobal({ user,
+    slug: 'company-details',
+    data: {
+      name: 'Sample Company', legalName: 'Sample Company Services', about: 'A made-up company for the browser tests.', phone: '+971 00 000 0000', whatsapp: '+971000000000', email: 'hello@example.com',
+      address: { unit: 'Unit 1', building: 'Sample Tower', area: 'Sample Area, Dubai', country: 'AE' }, mapLink: 'https://maps.google.com/?q=Dubai', mapPlace: 'Dubai',
+      hours: [{ days: 'Mon - Fri', opens: '9:00 AM', closes: '6:00 PM' }, { days: 'Sunday', closed: true }], social: [{ platform: 'linkedin', link: 'https://www.linkedin.com/' }],
+    },
+  })
+  await payload.updateGlobal({ user, slug: 'search-tracking', data: { siteName: 'Sample Company', defaultTitle: 'Sample Company | Test site', defaultDescription: 'A made-up website for the browser tests.' } })
+  await payload.updateGlobal({ user,
+    slug: 'header-footer',
+    data: {
+      logo: pics[0], footerLogo: pics[0], buttonText: 'Contact Us', footerText: 'A made-up footer text.', copyright: '© 2026 Sample Company.',
+      menu: [{ label: 'Home', page: '/' }, { label: 'About Us', page: '/about' }, { label: 'Services', page: '/services' }, { label: 'Blog', page: '/blog' }],
+      quickLinks: [{ label: 'Home', page: '/' }, { label: 'Services', page: '/services' }], footerServices: [setup.id, visas.id],
+    },
+  })
+  await payload.updateGlobal({ user,
+    slug: 'home',
+    data: {
+      ...published,
+      hero: { before: 'Your business.', highlight: 'Made', subheading: 'A sample subheading.', text: 'Sample banner text.', images: [pics[1], pics[2]], buttonText: 'Get a quote', service: setup.id },
+      pricing: {
+        badge: 'Prices', title: 'Sample', highlight: 'prices', text: 'Made-up prices.', featuresHeading: 'Includes', buttonText: 'Choose',
+        cards: [{ title: 'Starter', service: offer.id, tagline: 'For new firms', icon: 'briefcase', priceLabel: 'From', price: 1000, features: [{ text: 'A licence' }], popular: true }],
+      },
+      services: { badge: 'Services', before: 'What we', highlight: 'do', text: 'Sample services.', services: [setup.id, visas.id], cardButtonText: 'Read more', buttonText: 'All services' },
+      contact: { badge: 'Contact', title: 'Talk to', highlight: 'us', text: 'Sample text.', formTitle: 'Send a message', formText: 'We answer soon.', picture: pics[3], statusText: 'Online', calloutText: 'Call us', privacyText: 'We keep your details private.', responseText: 'Answer within a day' },
+      testimonials: { title: 'Kind words', text: 'Made-up reviews.', buttonText: 'Contact us' },
+      blog: { title: 'Latest posts', subtitle: 'Sample posts.', posts: [post.id], buttonText: 'All posts' },
+      faq: { title: 'Questions', subtitle: 'Sample answers.', picture: pics[4], questions: [{ question: 'Is this real?', answer: 'No, it is made up.' }] },
+    },
+  })
+  await payload.updateGlobal({ user,
+    slug: 'about',
+    data: {
+      ...published,
+      hero: { title: 'About', highlight: 'Sample', text: 'Sample about text.', cardTitle: 'A card', cardText: 'Card text.', topLeft: pics[1], bottomLeft: pics[2], topRight: pics[3], bottomRight: pics[4] },
+      vision: { title: 'Vision', subtitle: 'Sample.', visionTitle: 'Our vision', visionText: 'Sample vision.', missionTitle: 'Our mission', missionText: 'Sample mission.', first: pics[5], second: pics[6], third: pics[7], fourth: pics[1] },
+      location: { badge: 'Office', title: 'Find', highlight: 'us', text: 'Sample text.', buttonText: 'Open the map', addressLabel: 'Address', hoursLabel: 'Hours', accessLabel: 'Getting here', accessTitle: 'By metro', accessText: 'Sample directions.' },
+    },
+  })
+  await payload.updateGlobal({ user,
+    slug: 'services-page',
+    data: {
+      ...published,
+      hero: { title: 'Our', highlight: 'services', subheading: 'Sample.', text: 'Sample services text.', buttonText: 'Contact us', picture: pics[2] },
+      words: { mainFeaturesHeading: 'Included', mainButtonText: 'View details', additionalFeaturesHeading: 'Also included', additionalButtonText: 'Ask us' },
+      additional: { badge: 'More', title: 'Other', highlight: 'help', text: 'Sample text.' },
+      faq: { badge: 'FAQ', title: 'Common', highlight: 'questions', text: 'Sample.', searchHint: 'Search questions', questions: [{ category: 'General', question: 'Is this real?', answer: 'No.' }], helpTitle: 'Need help?', helpText: 'Ask us.', helpButtonText: 'Call', helpWhatsappText: 'WhatsApp' },
+      banner: { badge: 'Start', title: 'Ready?', text: 'Sample banner.', buttonText: 'Begin' },
+    },
+  })
+  await payload.updateGlobal({ user, slug: 'blog-page', data: { ...published, hero: { badge: 'Blog', title: 'Sample', highlight: 'insights', subtitle: 'Sample.', text: 'Made-up posts.' }, highlightedPost: post.id } })
+
+  console.log('Made-up website saved.')
+  process.exit(0)
+}
+
+main().catch((error: Error) => {
+  console.error(error.message, JSON.stringify((error as { data?: unknown }).data ?? ''))
+  process.exit(1)
+})

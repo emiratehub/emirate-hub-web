@@ -13,7 +13,8 @@ interface ServicesFaqProps {
 }
 
 export default function ServicesFaq({ data }: ServicesFaqProps) {
-  const [openId, setOpenId] = useState<number | string | null>(1);
+  // All closed at first, as on the old site (REQ-023).
+  const [openId, setOpenId] = useState<number | string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
 
   const sectionHeader = data.sectionHeader;

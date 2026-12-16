@@ -26,7 +26,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-020 | 0005, 0025 | #65, #66, #67, #69, #76, #70 | #71, #72, #73, #75, #78, #79 | – | `import/snapshot.spec.ts` › REQ-020, `import/fields.spec.ts` › REQ-020, `import/compare.spec.ts` › REQ-020 | Done |
 | REQ-021 | 0005, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-021, `import/review.spec.ts` › REQ-021 | Done |
 | REQ-022 | 0014, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-022, `import/review.spec.ts` › REQ-022 | Done |
-| REQ-023 | 0005 | – | – | – | – | Accepted |
+| REQ-023 | 0005, 0026 | #88 | #105 | – | `web/services.spec.ts` › REQ-023 | Accepted |
 | REQ-024 | 0015, 0025 | #65, #68, #76, #70 | #71, #74, #78, #79 | – | `import/snapshot.spec.ts` › REQ-024, `import/lists.spec.ts` › REQ-024, `import/review.spec.ts` › REQ-024 | Done |
 | REQ-030 | 0005, 0026 | #87 | #102 | – | `web/seo.spec.ts` › REQ-030 | Accepted |
 | REQ-031 | 0005, 0026 | #17, #87 | #26, #102 | – | `redirects.spec.ts` › REQ-031, `web/seo.spec.ts` › REQ-031 | Accepted |
@@ -39,7 +39,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-050 | 0018, 0021, 0023, 0024 | #31, #42, #46, #61 | #41, #43, #54, #63 | – | `cms/action-log.spec.ts` › REQ-050, `cms/publishing.spec.ts` › REQ-050, `cms/going-public.spec.ts` › REQ-050 | Done |
 | REQ-051 | 0018, 0023 | #29, #42 | #37, #43 | – | `cms/password.spec.ts` › REQ-051, `redirects.spec.ts` › REQ-051 | Done |
 | REQ-052 | 0018 | – | – | – | – | Accepted |
-| REQ-053 | 0018, 0021, 0026 | #86 | #101 | – | `web/consent.spec.ts` › REQ-053 | Accepted |
+| REQ-053 | 0018, 0021, 0026 | #86 | #101, #105 | – | `web/consent.spec.ts` › REQ-053, `accessibility.spec.ts` › REQ-053 | Accepted |
 | REQ-054 | 0018, 0021 | – | – | – | – | Accepted |
 | REQ-055 | 0007, 0008 | #3, #6, #28 | #9, #21, #36 | – | `no-secrets.spec.ts` › REQ-055, `cms/accounts.spec.ts` › REQ-055 | Accepted |
 | REQ-056 | 0018 | – | – | – | – | Accepted |
@@ -47,5 +47,5 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-061 | 0016 | – | – | – | – | Accepted |
 | REQ-062 | 0014, 0018 | – | – | – | – | Accepted |
 | REQ-063 | 0018, 0021 | – | – | – | – | Accepted |
-| REQ-064 | 0018, 0021 | – | – | – | – | Accepted |
+| REQ-064 | 0018, 0021, 0026 | #88 | #105 | – | `accessibility.spec.ts` › REQ-064 | Accepted |
 | REQ-065 | 0018 | – | – | – | – | Accepted |
