@@ -1,70 +1,31 @@
-"use client";
-
-import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
-  FiCalendar,
-  FiClock,
-  FiChevronRight,
-  FiShare2,
-  FiCheckCircle,
   FiArrowLeft,
   FiArrowRight,
   FiArrowUpRight,
-  FiBookmark,
+  FiCalendar,
   FiCheck,
+  FiCheckCircle,
+  FiChevronRight,
+  FiClock,
   FiList,
 } from "react-icons/fi";
-import { FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
+import BlogShare from "@/components/blog/BlogShare";
+import { RichTextBody, richTextHeadings, type RichTextData } from "@/src/web/rich-text";
+import { formatDate } from "@/src/web/shape";
 import { BlogItem } from "@/types/blog/blog";
 
 interface BlogDetailProps {
   blog: BlogItem;
+  content?: RichTextData | null;
   relatedBlogs: BlogItem[];
 }
 
-export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
-  const router = useRouter();
-  const [copied, setCopied] = useState(false);
-
-  const currentUrl =
-    typeof window !== "undefined"
-      ? window.location.href
-      : `https://emiratehub.ae/blog/${blog.id}`;
-
-  const handleCopyLink = () => {
-    if (typeof window !== "undefined") {
-      navigator.clipboard.writeText(window.location.href);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2500);
-    }
-  };
-
-  const handleShareTwitter = () => {
-    const text = encodeURIComponent(`${blog.title} - Emirate Hub Dubai`);
-    const url = encodeURIComponent(currentUrl);
-    window.open(`https://twitter.com/intent/tweet?text=${text}&url=${url}`, "_blank");
-  };
-
-  const handleShareLinkedIn = () => {
-    const url = encodeURIComponent(currentUrl);
-    window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${url}`, "_blank");
-  };
-
-  const scrollToSection = (index: number) => {
-    const el = document.getElementById(`section-${index}`);
-    if (el) {
-      const navOffset = 100;
-      const elementPosition = el.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - navOffset;
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: "smooth",
-      });
-    }
-  };
+export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailProps) {
+  const headings = richTextHeadings(content);
+  const mainImage = blog.image?.trim();
+  const authorAvatar = blog.author?.avatar?.trim();
 
   return (
     <div className="bg-(--brand-warmBackground)/60 min-h-screen">
@@ -85,14 +46,12 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
             </Link>
             <FiChevronRight className="w-3.5 h-3.5 text-gray-500" />
             <Link href="/blog" className="hover:text-white transition-colors">
-              Blogs & Insights
+              Blog
             </Link>
             {blog.category && (
               <>
                 <FiChevronRight className="w-3.5 h-3.5 text-gray-500" />
-                <span className="text-primary font-medium capitalize">
-                  {blog.category.replace("-", " ")}
-                </span>
+                <span className="text-primary font-medium">{blog.category}</span>
               </>
             )}
           </nav>
@@ -101,7 +60,7 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
           {blog.category && (
             <div className="mb-4">
               <span className="inline-block px-3.5 py-1 rounded-full bg-primary/20 border border-primary/30 text-primary text-xs font-bold uppercase tracking-widest">
-                {blog.category.replace("-", " ")}
+                {blog.category}
               </span>
             </div>
           )}
@@ -121,12 +80,12 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
           {/* Author & Meta Bar */}
           <div className="pt-6 border-t border-white/10 flex flex-wrap items-center justify-between gap-4">
             {/* Author details */}
-            {blog.author && (
+            {blog.author?.name && (
               <div className="flex items-center gap-3">
-                {blog.author.avatar && (
+                {authorAvatar && (
                   <div className="relative w-11 h-11 rounded-full overflow-hidden border border-white/20 shrink-0">
                     <Image
-                      src={blog.author.avatar}
+                      src={authorAvatar}
                       alt={blog.author.name}
                       fill
                       className="object-cover"
@@ -151,7 +110,7 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
               {blog.date && (
                 <div className="flex items-center gap-1.5">
                   <FiCalendar className="w-4 h-4 text-primary" />
-                  <span>{blog.date}</span>
+                  <span>{formatDate(blog.date)}</span>
                 </div>
               )}
               {blog.readTime && (
@@ -161,33 +120,7 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
                 </div>
               )}
 
-              {/* Share actions */}
-              <div className="flex items-center gap-2 pl-2 border-l border-white/15">
-                <button
-                  type="button"
-                  onClick={handleCopyLink}
-                  title="Copy link"
-                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-                >
-                  {copied ? <FiCheck className="w-3.5 h-3.5 text-green-400" /> : <FiShare2 className="w-3.5 h-3.5" />}
-                </button>
-                <button
-                  type="button"
-                  onClick={handleShareLinkedIn}
-                  title="Share on LinkedIn"
-                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-                >
-                  <FaLinkedinIn className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleShareTwitter}
-                  title="Share on X"
-                  className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-                >
-                  <FaXTwitter className="w-3.5 h-3.5" />
-                </button>
-              </div>
+              <BlogShare variant="header" title={blog.title} />
             </div>
           </div>
         </div>
@@ -196,10 +129,10 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
       {/* Main Content Area */}
       <div className="site-container py-10 sm:py-16 max-w-6xl mx-auto">
         {/* Large Featured Image */}
-        {blog.image && (
+        {mainImage && (
           <div className="relative w-full aspect-video sm:aspect-21/9 rounded-2xl sm:rounded-xl overflow-hidden shadow-xl mb-12 sm:mb-16 border border-gray-200/80 bg-gray-100">
             <Image
-              src={blog.image}
+              src={mainImage}
               alt={blog.title}
               fill
               priority
@@ -212,7 +145,7 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
         {/* 2-Column Grid Layout: Main Article + Sidebar */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
           {/* Main Article Content (8 Columns) */}
-          <main className="lg:col-span-8 space-y-10">
+          <article className="lg:col-span-8 space-y-10">
             {/* Summary Quote Box - Only if present */}
             {blog.summaryQuote && (
               <div className="relative p-6 sm:p-8 rounded-3xl bg-white border border-gray-200/80 shadow-xs">
@@ -230,9 +163,9 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
               <div className="p-6 sm:p-8 rounded-3xl bg-linear-to-br from-white to-gray-50 border border-gray-200/90 shadow-xs">
                 <div className="flex items-center gap-2 mb-4">
                   <span className="w-2.5 h-2.5 rounded-full bg-primary" />
-                  <h3 className="text-xs font-bold uppercase tracking-widest text-primary">
+                  <h2 className="text-xs font-bold uppercase tracking-widest text-primary">
                     Executive Advisory Takeaways
-                  </h3>
+                  </h2>
                 </div>
                 <ul className="space-y-3.5">
                   {blog.keyTakeaways.map((takeaway, idx) => (
@@ -248,30 +181,10 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
               </div>
             )}
 
-            {/* Article Sections - Only if present */}
-            {blog.sections && blog.sections.length > 0 && (
-              <div className="space-y-10 pt-2">
-                {blog.sections.map((sec, sIdx) => (
-                  <section
-                    key={sIdx}
-                    id={`section-${sIdx}`}
-                    className="space-y-4 scroll-mt-28"
-                  >
-                    {sec.heading && (
-                      <h2 className="text-xl sm:text-2xl md:text-3xl font-extrabold text-gray-900 tracking-tight leading-snug">
-                        {sec.heading}
-                      </h2>
-                    )}
-                    {sec.paragraphs?.map((p, pIdx) => (
-                      <p
-                        key={pIdx}
-                        className="text-gray-700 text-base sm:text-lg leading-[1.8] font-light"
-                      >
-                        {p}
-                      </p>
-                    ))}
-                  </section>
-                ))}
+            {/* Rich Text Body */}
+            {content && (
+              <div className="pt-2">
+                <RichTextBody data={content} />
               </div>
             )}
 
@@ -295,12 +208,12 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
             )}
 
             {/* Author Bio Box */}
-            {blog.author && (
+            {blog.author?.name && (
               <div className="p-6 sm:p-8 rounded-3xl bg-white border border-gray-200 shadow-xs flex flex-col sm:flex-row items-center sm:items-start gap-5">
-                {blog.author.avatar && (
+                {authorAvatar && (
                   <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-gray-200 shrink-0 shadow-xs">
                     <Image
-                      src={blog.author.avatar}
+                      src={authorAvatar}
                       alt={blog.author.name}
                       fill
                       className="object-cover"
@@ -311,17 +224,14 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
                   <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
                     About the Author
                   </span>
-                  <h4 className="text-lg font-bold text-gray-900 mt-0.5">
+                  <h3 className="text-lg font-bold text-gray-900 mt-0.5">
                     {blog.author.name}
-                  </h4>
+                  </h3>
                   {blog.author.role && (
                     <p className="text-xs text-gray-500 font-normal mb-2">
-                      {blog.author.role} at Emirate Hub
+                      {blog.author.role}
                     </p>
                   )}
-                  <p className="text-xs sm:text-sm text-gray-600 leading-relaxed font-light">
-                    Specialized in UAE corporate compliance, mainland & free zone formation, tax structuring, and business setup strategies in Dubai.
-                  </p>
                 </div>
               </div>
             )}
@@ -336,32 +246,16 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
                 <span>Back to All Articles</span>
               </Link>
 
-              <button
-                type="button"
-                onClick={handleCopyLink}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary/10 hover:bg-primary/15 text-primary text-xs sm:text-sm font-semibold transition-all cursor-pointer"
-              >
-                {copied ? (
-                  <>
-                    <FiCheck className="w-4 h-4 text-green-600" />
-                    <span>Link Copied!</span>
-                  </>
-                ) : (
-                  <>
-                    <FiShare2 className="w-4 h-4" />
-                    <span>Share Article</span>
-                  </>
-                )}
-              </button>
+              <BlogShare variant="button" title={blog.title} />
             </div>
-          </main>
+          </article>
 
           {/* Sticky Sidebar (4 Columns) */}
           <aside className="lg:col-span-4 space-y-8 sticky top-28">
             {/* Direct Consultation Card */}
             <div className="p-6 sm:p-7 rounded-3xl bg-(--brand-darkBackground) text-white border border-white/10 shadow-xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-2xl pointer-events-none" />
-              
+
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-primary mb-2">
                 Need Advisory Assistance?
               </span>
@@ -387,78 +281,43 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
                 </li>
               </ul>
 
-              <button
-                type="button"
-                onClick={() => router.push("/#contact-us")}
+              <Link
+                href="/#contact-us"
                 className="w-full py-3 rounded-full bg-primary hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>Book Free Consultation</span>
                 <FiArrowUpRight className="w-4 h-4" />
-              </button>
+              </Link>
             </div>
 
-            {/* Table of Contents - Only if sections exist with headings */}
-            {blog.sections && blog.sections.some((s) => s.heading) && (
+            {/* Table of Contents - Only if headings exist in content */}
+            {headings.length > 0 && (
               <div className="p-6 rounded-3xl bg-white border border-gray-200/80 shadow-xs">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 mb-4">
                   <FiList className="w-4 h-4 text-primary" />
                   <span>Table of Contents</span>
                 </div>
                 <nav className="space-y-2.5">
-                  {blog.sections.map(
-                    (sec, idx) =>
-                      sec.heading && (
-                        <button
-                          key={idx}
-                          type="button"
-                          onClick={() => scrollToSection(idx)}
-                          className="block text-left text-xs sm:text-sm text-gray-600 hover:text-primary transition-colors cursor-pointer leading-snug font-medium"
-                        >
-                          {idx + 1}. {sec.heading}
-                        </button>
-                      )
-                  )}
+                  {headings.map((heading, idx) => (
+                    <a
+                      key={heading.id}
+                      href={`#${heading.id}`}
+                      className="block text-left text-xs sm:text-sm text-gray-600 hover:text-primary transition-colors leading-snug font-medium"
+                    >
+                      {idx + 1}. {heading.text}
+                    </a>
+                  ))}
                 </nav>
               </div>
             )}
 
             {/* Quick Share Card */}
-            <div className="p-5 rounded-3xl bg-white border border-gray-200/80 shadow-xs flex items-center justify-between">
-              <span className="text-xs font-semibold text-gray-700">
-                Share this article
-              </span>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={handleShareLinkedIn}
-                  title="Share on LinkedIn"
-                  className="p-2 rounded-full bg-gray-100 hover:bg-[#0077B5] hover:text-white text-gray-600 transition-colors cursor-pointer"
-                >
-                  <FaLinkedinIn className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleShareTwitter}
-                  title="Share on X"
-                  className="p-2 rounded-full bg-gray-100 hover:bg-black hover:text-white text-gray-600 transition-colors cursor-pointer"
-                >
-                  <FaXTwitter className="w-3.5 h-3.5" />
-                </button>
-                <button
-                  type="button"
-                  onClick={handleCopyLink}
-                  title="Copy link"
-                  className="p-2 rounded-full bg-gray-100 hover:bg-primary hover:text-white text-gray-600 transition-colors cursor-pointer"
-                >
-                  <FiShare2 className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </div>
+            <BlogShare variant="card" title={blog.title} />
           </aside>
         </div>
 
         {/* Related Articles Section - Only if related articles exist */}
-        {relatedBlogs && relatedBlogs.length > 0 && (
+        {relatedBlogs.length > 0 && (
           <section className="mt-20 sm:mt-28 pt-12 border-t border-gray-200">
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-4">
               <div>
@@ -479,73 +338,69 @@ export default function BlogDetail({ blog, relatedBlogs }: BlogDetailProps) {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-              {relatedBlogs.map((item) => (
-                <Link
-                  key={item.id}
-                  href={`/blog/${item.id}`}
-                  className="group flex flex-col bg-white rounded-3xl border border-gray-200/80 hover:border-gray-300 shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden"
-                >
-                  {item.image && (
-                    <div className="relative h-48 w-full overflow-hidden bg-gray-100">
-                      <Image
-                        src={item.image}
-                        alt={item.title}
-                        fill
-                        sizes="(max-width: 768px) 100vw, 33vw"
-                        className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      {item.category && (
-                        <div className="absolute bottom-3 left-3">
-                          <span className="px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-white text-[10px] font-semibold uppercase">
-                            {item.category.replace("-", " ")}
-                          </span>
-                        </div>
-                      )}
-                    </div>
-                  )}
+              {relatedBlogs.map((item) => {
+                const relatedImage = item.image?.trim();
 
-                  <div className="p-6 flex flex-col justify-between grow">
-                    <div>
-                      <div className="flex items-center gap-3 text-xs text-gray-400 font-medium mb-2.5">
-                        {item.date && <span>{item.date}</span>}
-                        {item.date && item.readTime && <span>•</span>}
-                        {item.readTime && <span>{item.readTime}</span>}
+                return (
+                  <Link
+                    key={item.id}
+                    href={`/blog/${item.id}`}
+                    className="group flex flex-col bg-white rounded-3xl border border-gray-200/80 hover:border-gray-300 shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden"
+                  >
+                    {relatedImage && (
+                      <div className="relative h-48 w-full overflow-hidden bg-gray-100">
+                        <Image
+                          src={relatedImage}
+                          alt={item.title}
+                          fill
+                          sizes="(max-width: 768px) 100vw, 33vw"
+                          className="object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                        {item.category && (
+                          <div className="absolute bottom-3 left-3">
+                            <span className="px-2.5 py-0.5 rounded-full bg-black/70 backdrop-blur-md text-white text-[10px] font-semibold uppercase">
+                              {item.category}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+                    )}
+
+                    <div className="p-6 flex flex-col justify-between grow">
+                      <div>
+                        <div className="flex items-center gap-3 text-xs text-gray-400 font-medium mb-2.5">
+                          {item.date && <span>{formatDate(item.date)}</span>}
+                          {item.date && item.readTime && <span>•</span>}
+                          {item.readTime && <span>{item.readTime}</span>}
+                        </div>
+
+                        <h4 className="font-bold text-base sm:text-lg text-gray-900 leading-snug group-hover:text-primary transition-colors line-clamp-2 mb-2">
+                          {item.title}
+                        </h4>
+                        <p className="text-gray-500 text-xs sm:text-sm font-normal line-clamp-2 leading-relaxed">
+                          {item.excerpt}
+                        </p>
                       </div>
 
-                      <h4 className="font-bold text-base sm:text-lg text-gray-900 leading-snug group-hover:text-primary transition-colors line-clamp-2 mb-2">
-                        {item.title}
-                      </h4>
-                      <p className="text-gray-500 text-xs sm:text-sm font-normal line-clamp-2 leading-relaxed">
-                        {item.excerpt}
-                      </p>
-                    </div>
-
-                    <div className="pt-4 border-t border-gray-100 flex items-center justify-between mt-5">
-                      {item.author && (
-                        <span className="text-xs font-semibold text-gray-700">
-                          {item.author.name}
+                      <div className="pt-4 border-t border-gray-100 flex items-center justify-between mt-5">
+                        {item.author?.name && (
+                          <span className="text-xs font-semibold text-gray-700">
+                            {item.author.name}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1 text-primary text-xs font-bold group-hover:translate-x-1 transition-transform ml-auto">
+                          <span>Read</span>
+                          <FiArrowRight className="w-3.5 h-3.5" />
                         </span>
-                      )}
-                      <span className="inline-flex items-center gap-1 text-primary text-xs font-bold group-hover:translate-x-1 transition-transform ml-auto">
-                        <span>Read</span>
-                        <FiArrowRight className="w-3.5 h-3.5" />
-                      </span>
+                      </div>
                     </div>
-                  </div>
-                </Link>
-              ))}
+                  </Link>
+                );
+              })}
             </div>
           </section>
         )}
       </div>
-
-      {/* Copy Toast Alert */}
-      {copied && (
-        <div className="fixed bottom-6 right-6 z-50 bg-gray-950 text-white text-xs px-4 py-3 rounded-full shadow-2xl flex items-center gap-2.5 border border-white/10 animate-fade-in">
-          <FiCheckCircle className="text-primary w-4 h-4" />
-          <span className="font-medium">Article link copied to clipboard!</span>
-        </div>
-      )}
     </div>
   );
 }

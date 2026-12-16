@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BlogDetail from "@/components/blog/BlogDetail";
 import StructuredData from "@/components/seo/StructuredData";
-import { getBlogPageData, getBlogPostBySlug, getGlobalSeoData } from "@/lib/sanity/api";
-import { buildBreadcrumbSchema, buildArticleSchema } from "@/lib/seo/schemaOrg";
-
-export const revalidate = 60;
+import { getGlobalSeoData } from "@/lib/sanity/api";
+import { buildArticleSchema, buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
+import { postDetail, relatedPosts } from "@/src/web/blog";
+import { getPost, getPosts } from "@/src/web/content";
+import { pictureOf } from "@/src/web/site";
 
 interface PageProps {
   params: Promise<{
@@ -13,53 +14,41 @@ interface PageProps {
   }>;
 }
 
-export async function generateStaticParams() {
-  const data = await getBlogPageData();
-  if (!data?.blogs) return [];
-  return data.blogs
-    .filter((blog) => blog.active !== false && blog.id)
-    .map((blog) => ({
-      id: blog.id,
-    }));
-}
-
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
-  const [blog, globalSeo] = await Promise.all([
-    getBlogPostBySlug(id),
-    getGlobalSeoData(),
-  ]);
+  const [post, globalSeo] = await Promise.all([getPost(id), getGlobalSeoData()]);
 
-  if (!blog) {
+  if (!post) {
     return {
       title: "Article Not Found | Emirate Hub",
     };
   }
 
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const postSlug = blog.slug || id;
+  const postSlug = post.webName;
+  const image = pictureOf(post.image)?.url;
   const canonicalUrl = `${siteUrl}/blog/${postSlug}`;
 
   return {
-    title: `${blog.title} | Emirate Hub Dubai`,
-    description: blog.excerpt,
+    title: `${post.title} | Emirate Hub Dubai`,
+    description: post.excerpt,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      title: blog.title,
-      description: blog.excerpt,
+      title: post.title,
+      description: post.excerpt,
       url: canonicalUrl,
-      images: blog.image ? [{ url: blog.image, alt: blog.title }] : [],
+      images: image ? [{ url: image, alt: post.title }] : [],
       type: "article",
-      publishedTime: blog.date,
-      authors: blog.author ? [blog.author.name] : [],
+      publishedTime: post.publishedOn ?? undefined,
+      authors: post.author?.name ? [post.author.name] : [],
     },
     twitter: {
       card: "summary_large_image",
-      title: blog.title,
-      description: blog.excerpt,
-      images: blog.image ? [blog.image] : undefined,
+      title: post.title,
+      description: post.excerpt,
+      images: image ? [image] : undefined,
     },
     robots: {
       index: true,
@@ -70,18 +59,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { id } = await params;
-  const [blog, data, globalSeo] = await Promise.all([
-    getBlogPostBySlug(id),
-    getBlogPageData(),
+  const [current, posts, globalSeo] = await Promise.all([
+    getPost(id),
+    getPosts(),
     getGlobalSeoData(),
   ]);
 
-  if (!blog) {
+  if (!current) {
     notFound();
   }
 
+  const blog = postDetail(current);
+  const related = relatedPosts(current, posts);
+
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const postSlug = blog.slug || id;
+  const postSlug = blog.slug || blog.id;
 
   const breadcrumbSchema = buildBreadcrumbSchema([
     { name: "Home", url: `${siteUrl}/` },
@@ -89,16 +81,15 @@ export default async function BlogPostPage({ params }: PageProps) {
     { name: blog.title, url: `${siteUrl}/blog/${postSlug}` },
   ]);
 
-  const articleSchema = buildArticleSchema(blog, globalSeo);
-
-  const relatedBlogs = (data.blogs || [])
-    .filter((item) => item.id !== blog.id && item.active !== false)
-    .slice(0, 3);
+  const articleSchema = buildArticleSchema(
+    { ...blog, _createdAt: current.createdAt, _updatedAt: current.updatedAt },
+    globalSeo,
+  );
 
   return (
     <main>
       <StructuredData data={[breadcrumbSchema, articleSchema]} />
-      <BlogDetail blog={blog} relatedBlogs={relatedBlogs} />
+      <BlogDetail blog={blog} content={current.content} relatedBlogs={related} />
     </main>
   );
 }

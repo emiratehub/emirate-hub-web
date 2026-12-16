@@ -2,23 +2,13 @@
 
 import Link from "next/link";
 import { FiChevronRight, FiTrendingUp } from "react-icons/fi";
-import rawBlogHeroData from "@/data/blog/blogHero.json";
 import { BlogHeroData } from "@/types/blog/blogHero";
 
 interface BlogHeroProps {
   data?: BlogHeroData | null;
-  searchQuery?: string;
-  onSearchChange?: (query: string) => void;
-  selectedCategory?: string;
-  onSelectCategory?: (category: string) => void;
 }
 
-export default function BlogHero({ data: propData }: BlogHeroProps = {}) {
-  const data: BlogHeroData =
-    propData && propData.active !== false && propData.title
-      ? propData
-      : (rawBlogHeroData as BlogHeroData);
-
+export default function BlogHero({ data }: BlogHeroProps = {}) {
   if (!data || !data.active) {
     return null;
   }

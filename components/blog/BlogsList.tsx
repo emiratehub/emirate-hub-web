@@ -3,7 +3,6 @@
 import { useEffect, useState, useMemo } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   FiClock,
   FiCalendar,
@@ -13,28 +12,24 @@ import {
   FiBookOpen,
   FiCheckCircle,
 } from "react-icons/fi";
-import rawBlogsData from "@/data/blog/blogsData.json";
-import { BlogsPageData, BlogItem } from "@/types/blog/blog";
+import { formatDate } from "@/src/web/shape";
+import { BlogsPageData } from "@/types/blog/blog";
 
 interface BlogsListProps {
   data?: BlogsPageData | null;
+  hasHero?: boolean;
   selectedCategory?: string;
   onSelectCategory?: (category: string) => void;
   searchQuery?: string;
 }
 
 export default function BlogsList({
-  data: propData,
+  data,
+  hasHero = true,
   selectedCategory = "all",
   onSelectCategory,
   searchQuery = "",
 }: BlogsListProps) {
-  const router = useRouter();
-  const data: BlogsPageData =
-    propData && propData.active !== false && propData.blogs?.length
-      ? propData
-      : (rawBlogsData as BlogsPageData);
-
   const [internalCategory, setInternalCategory] = useState<string>(selectedCategory);
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [highlightedBlogId, setHighlightedBlogId] = useState<string | null>(null);
@@ -48,9 +43,9 @@ export default function BlogsList({
 
   // Filter only active blogs
   const activeBlogs = useMemo(() => {
-    if (!data.blogs) return [];
+    if (!data?.blogs) return [];
     return data.blogs.filter((blog) => blog.active);
-  }, [data.blogs]);
+  }, [data]);
 
   // Filtered blogs based on Category and Search
   const filteredBlogs = useMemo(() => {
@@ -68,10 +63,7 @@ export default function BlogsList({
         (b) =>
           b.title.toLowerCase().includes(q) ||
           b.excerpt.toLowerCase().includes(q) ||
-          b.tags?.some((t) => t.toLowerCase().includes(q)) ||
-          b.sections?.some((s) =>
-            s.paragraphs.some((p) => p.toLowerCase().includes(q))
-          )
+          b.tags?.some((t) => t.toLowerCase().includes(q)),
       );
     }
 
@@ -134,9 +126,26 @@ export default function BlogsList({
     }
   };
 
-  // Only render if blogs section is active and has active blogs
-  if (!data || !data.active || activeBlogs.length === 0) {
+  if (!data || !data.active) {
     return null;
+  }
+
+  const sectionSpacing = hasHero ? "py-16 sm:py-20 md:py-28" : "pt-32 sm:pt-36 pb-20 sm:pb-28";
+
+  if (activeBlogs.length === 0) {
+    return (
+      <section
+        id="blogs-feed"
+        style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
+        className={`${sectionSpacing} bg-(--brand-coolBackground) text-gray-900`}
+      >
+        <div className="site-container">
+          <p className="text-center text-gray-600 text-base sm:text-lg py-12">
+            No posts yet.
+          </p>
+        </div>
+      </section>
+    );
   }
 
   // Identify featured blog for prominent hero display when browsing 'all' and without active search query
@@ -149,11 +158,14 @@ export default function BlogsList({
     ? filteredBlogs.filter((b) => b.id !== featuredBlog.id)
     : filteredBlogs;
 
+  const featuredImage = featuredBlog?.image?.trim();
+  const featuredAvatar = featuredBlog?.author?.avatar?.trim();
+
   return (
     <section
       id="blogs-feed"
       style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
-      className="py-16 sm:py-20 md:py-28 bg-(--brand-coolBackground) text-gray-900"
+      className={`${sectionSpacing} bg-(--brand-coolBackground) text-gray-900`}
     >
       <div className="site-container">
         {/* Category Filter Pills - Only rendered if categories exist */}
@@ -162,7 +174,6 @@ export default function BlogsList({
             <div className="flex items-center justify-start lg:justify-center overflow-x-auto pb-4 gap-2 sm:gap-3 no-scrollbar [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] [scrollbar-width:none]">
               {data.categories.map((cat) => {
                 const isActive = internalCategory === cat.id;
-                // Count active articles in this category
                 const count =
                   cat.id === "all"
                     ? activeBlogs.length
@@ -241,17 +252,17 @@ export default function BlogsList({
             <Link
               id={featuredBlog.id}
               href={`/blog/${featuredBlog.id}`}
-              className={`group relative bg-white rounded-3xl sm:rounded-[2rem] border transition-all duration-500 overflow-hidden cursor-pointer grid grid-cols-1 lg:grid-cols-12 items-center block scroll-mt-32 ${
+              className={`group relative bg-white rounded-3xl sm:rounded-[2rem] border transition-all duration-500 overflow-hidden cursor-pointer grid grid-cols-1 lg:grid-cols-12 items-center scroll-mt-32 ${
                 highlightedBlogId === featuredBlog.id
                   ? "border-primary/50 shadow-2xl ring-2 ring-primary/30"
                   : "border-gray-200/80 hover:border-gray-300 shadow-sm hover:shadow-2xl"
               }`}
             >
               {/* Featured Image */}
-              {featuredBlog.image && (
+              {featuredImage && (
                 <div className="relative h-64 sm:h-80 md:h-96 lg:h-full min-h-[320px] lg:min-h-[440px] lg:col-span-7 overflow-hidden bg-gray-100">
                   <Image
-                    src={featuredBlog.image}
+                    src={featuredImage}
                     alt={featuredBlog.title}
                     fill
                     priority
@@ -259,12 +270,12 @@ export default function BlogsList({
                     className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                  
+
                   {/* Category Pill on Image */}
                   {featuredBlog.category && (
                     <div className="absolute top-5 left-5 z-10">
                       <span className="px-3.5 py-1.5 rounded-full bg-black/70 backdrop-blur-md text-white text-xs font-semibold tracking-wider uppercase border border-white/20">
-                        {featuredBlog.category.replace("-", " ")}
+                        {featuredBlog.category}
                       </span>
                     </div>
                   )}
@@ -279,14 +290,18 @@ export default function BlogsList({
               )}
 
               {/* Featured Body */}
-              <div className="p-7 sm:p-9 lg:p-12 lg:col-span-5 flex flex-col justify-between h-full">
+              <div
+                className={`p-7 sm:p-9 lg:p-12 ${
+                  featuredImage ? "lg:col-span-5" : "lg:col-span-12"
+                } flex flex-col justify-between h-full`}
+              >
                 <div>
                   {/* Meta: Date & Read Time */}
                   <div className="flex items-center gap-3 text-xs text-gray-500 font-medium mb-4">
                     {featuredBlog.date && (
                       <span className="flex items-center gap-1.5">
                         <FiCalendar className="w-3.5 h-3.5 text-primary" />
-                        {featuredBlog.date}
+                        {formatDate(featuredBlog.date)}
                       </span>
                     )}
                     {featuredBlog.date && featuredBlog.readTime && (
@@ -313,13 +328,13 @@ export default function BlogsList({
 
                 {/* Footer: Author & Read CTA */}
                 <div className="pt-5 sm:pt-6 border-t border-gray-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5 sm:gap-4">
-                  {featuredBlog.author && (
+                  {featuredBlog.author?.name && (
                     <div className="flex items-center justify-between gap-3 min-w-0">
                       <div className="flex items-center gap-3 min-w-0">
-                        {featuredBlog.author.avatar && (
+                        {featuredAvatar && (
                           <div className="relative w-10 h-10 rounded-full overflow-hidden border border-gray-200 shrink-0">
                             <Image
-                              src={featuredBlog.author.avatar}
+                              src={featuredAvatar}
                               alt={featuredBlog.author.name}
                               fill
                               className="object-cover"
@@ -377,121 +392,126 @@ export default function BlogsList({
         {/* Standard Blog Articles Grid */}
         {standardBlogs.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8 items-stretch">
-            {standardBlogs.map((blog) => (
-              <Link
-                key={blog.id}
-                id={blog.id}
-                href={`/blog/${blog.id}`}
-                className={`group relative flex flex-col bg-white rounded-3xl border transition-all duration-300 cursor-pointer overflow-hidden scroll-mt-32 ${
-                  highlightedBlogId === blog.id
-                    ? "border-primary/50 shadow-2xl ring-2 ring-primary/30"
-                    : "border-gray-200/80 hover:border-gray-300 shadow-xs hover:shadow-xl"
-                }`}
-              >
-                {/* Image Container */}
-                {blog.image && (
-                  <div className="relative h-56 sm:h-60 w-full overflow-hidden bg-gray-100 shrink-0">
-                    <Image
-                      src={blog.image}
-                      alt={blog.title}
-                      fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
-                    
-                    {/* Category Overlay Tag */}
-                    {blog.category && (
-                      <div className="absolute bottom-3.5 left-3.5 z-10">
-                        <span className="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-semibold tracking-wide uppercase border border-white/20">
-                          {blog.category.replace("-", " ")}
-                        </span>
-                      </div>
-                    )}
-                  </div>
-                )}
+            {standardBlogs.map((blog) => {
+              const cardImage = blog.image?.trim();
+              const cardAvatar = blog.author?.avatar?.trim();
 
-                {/* Card Content */}
-                <div className="p-6 sm:p-7 flex flex-col justify-between flex-grow">
-                  <div>
-                    {/* Meta: Date & Read Time */}
-                    <div className="flex items-center gap-3 text-xs text-gray-500 font-medium mb-3">
-                      {blog.date && (
-                        <span className="flex items-center gap-1.5">
-                          <FiCalendar className="w-3.5 h-3.5 text-primary" />
-                          {blog.date}
-                        </span>
-                      )}
-                      {blog.date && blog.readTime && (
-                        <span className="w-1 h-1 rounded-full bg-gray-300" />
-                      )}
-                      {blog.readTime && (
-                        <span className="flex items-center gap-1.5">
-                          <FiClock className="w-3.5 h-3.5 text-primary" />
-                          {blog.readTime}
-                        </span>
-                      )}
-                    </div>
+              return (
+                <Link
+                  key={blog.id}
+                  id={blog.id}
+                  href={`/blog/${blog.id}`}
+                  className={`group relative flex flex-col bg-white rounded-3xl border transition-all duration-300 cursor-pointer overflow-hidden scroll-mt-32 ${
+                    highlightedBlogId === blog.id
+                      ? "border-primary/50 shadow-2xl ring-2 ring-primary/30"
+                      : "border-gray-200/80 hover:border-gray-300 shadow-xs hover:shadow-xl"
+                  }`}
+                >
+                  {/* Image Container */}
+                  {cardImage && (
+                    <div className="relative h-56 sm:h-60 w-full overflow-hidden bg-gray-100 shrink-0">
+                      <Image
+                        src={cardImage}
+                        alt={blog.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+                      />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
 
-                    {/* Title */}
-                    <h3 className="font-bold text-lg sm:text-xl text-gray-900 tracking-tight leading-snug mb-3 group-hover:text-primary transition-colors line-clamp-2">
-                      {blog.title}
-                    </h3>
-
-                    {/* Excerpt */}
-                    <p className="text-gray-600 text-xs sm:text-sm font-normal leading-relaxed mb-6 line-clamp-3">
-                      {blog.excerpt}
-                    </p>
-                  </div>
-
-                  {/* Card Footer: Author & Share/Read Actions */}
-                  <div className="pt-4 border-t border-gray-100 flex items-center justify-between mt-auto gap-2">
-                    {blog.author ? (
-                      <div className="flex items-center gap-2.5 min-w-0">
-                        {blog.author.avatar && (
-                          <div className="relative w-8 h-8 rounded-full overflow-hidden border border-gray-200 shrink-0">
-                            <Image
-                              src={blog.author.avatar}
-                              alt={blog.author.name}
-                              fill
-                              className="object-cover"
-                            />
-                          </div>
-                        )}
-                        <div className="min-w-0">
-                          <p className="text-xs font-bold text-gray-900 leading-tight truncate">
-                            {blog.author.name}
-                          </p>
-                          {blog.author.role && (
-                            <p className="text-[10px] text-gray-400 font-normal leading-tight mt-0.5 truncate">
-                              {blog.author.role}
-                            </p>
-                          )}
+                      {/* Category Overlay Tag */}
+                      {blog.category && (
+                        <div className="absolute bottom-3.5 left-3.5 z-10">
+                          <span className="px-3 py-1 rounded-full bg-black/65 backdrop-blur-md text-white text-[11px] font-semibold tracking-wide uppercase border border-white/20">
+                            {blog.category}
+                          </span>
                         </div>
-                      </div>
-                    ) : (
-                      <div />
-                    )}
+                      )}
+                    </div>
+                  )}
 
-                    <div className="flex items-center gap-1.5 shrink-0">
-                      <button
-                        type="button"
-                        onClick={(e) => handleShare(e, blog.id)}
-                        title="Copy article link"
-                        aria-label="Share article"
-                        className="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
-                      >
-                        <FiShare2 className="w-4 h-4" />
-                      </button>
-                      <span className="inline-flex items-center gap-1 text-primary text-xs font-bold group-hover:translate-x-1 transition-transform whitespace-nowrap">
-                        <span>Read</span>
-                        <FiArrowRight className="w-3.5 h-3.5" />
-                      </span>
+                  {/* Card Content */}
+                  <div className="p-6 sm:p-7 flex flex-col justify-between flex-grow">
+                    <div>
+                      {/* Meta: Date & Read Time */}
+                      <div className="flex items-center gap-3 text-xs text-gray-500 font-medium mb-3">
+                        {blog.date && (
+                          <span className="flex items-center gap-1.5">
+                            <FiCalendar className="w-3.5 h-3.5 text-primary" />
+                            {formatDate(blog.date)}
+                          </span>
+                        )}
+                        {blog.date && blog.readTime && (
+                          <span className="w-1 h-1 rounded-full bg-gray-300" />
+                        )}
+                        {blog.readTime && (
+                          <span className="flex items-center gap-1.5">
+                            <FiClock className="w-3.5 h-3.5 text-primary" />
+                            {blog.readTime}
+                          </span>
+                        )}
+                      </div>
+
+                      {/* Title */}
+                      <h3 className="font-bold text-lg sm:text-xl text-gray-900 tracking-tight leading-snug mb-3 group-hover:text-primary transition-colors line-clamp-2">
+                        {blog.title}
+                      </h3>
+
+                      {/* Excerpt */}
+                      <p className="text-gray-600 text-xs sm:text-sm font-normal leading-relaxed mb-6 line-clamp-3">
+                        {blog.excerpt}
+                      </p>
+                    </div>
+
+                    {/* Card Footer: Author & Share/Read Actions */}
+                    <div className="pt-4 border-t border-gray-100 flex items-center justify-between mt-auto gap-2">
+                      {blog.author?.name ? (
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          {cardAvatar && (
+                            <div className="relative w-8 h-8 rounded-full overflow-hidden border border-gray-200 shrink-0">
+                              <Image
+                                src={cardAvatar}
+                                alt={blog.author.name}
+                                fill
+                                className="object-cover"
+                              />
+                            </div>
+                          )}
+                          <div className="min-w-0">
+                            <p className="text-xs font-bold text-gray-900 leading-tight truncate">
+                              {blog.author.name}
+                            </p>
+                            {blog.author.role && (
+                              <p className="text-[10px] text-gray-400 font-normal leading-tight mt-0.5 truncate">
+                                {blog.author.role}
+                              </p>
+                            )}
+                          </div>
+                        </div>
+                      ) : (
+                        <div />
+                      )}
+
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => handleShare(e, blog.id)}
+                          title="Copy article link"
+                          aria-label="Share article"
+                          className="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
+                        >
+                          <FiShare2 className="w-4 h-4" />
+                        </button>
+                        <span className="inline-flex items-center gap-1 text-primary text-xs font-bold group-hover:translate-x-1 transition-transform whitespace-nowrap">
+                          <span>Read</span>
+                          <FiArrowRight className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </Link>
-            ))}
+                </Link>
+              );
+            })}
           </div>
         )}
 

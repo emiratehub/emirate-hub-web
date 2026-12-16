@@ -9,3 +9,10 @@ export const url = (value: string | Media | null | undefined) => pictureOf(value
 export const text = (value: string | null | undefined) => value ?? ''
 /** A section that is switched on. */
 export const shown = <T extends { shown?: boolean | null }>(part: T | null | undefined): part is T => Boolean(part && part.shown !== false)
+/** Formats ISO dates for display, leaving plain text dates untouched. */
+export const formatDate = (value: string) => {
+  if (!/^\d{4}-\d{2}-\d{2}/.test(value)) return value
+  const parsed = new Date(value)
+  if (Number.isNaN(parsed.getTime())) return value
+  return new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(parsed)
+}

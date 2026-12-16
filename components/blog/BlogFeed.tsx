@@ -7,19 +7,21 @@ import { BlogHeroData } from "@/types/blog/blogHero";
 import { BlogsPageData } from "@/types/blog/blog";
 
 interface BlogFeedProps {
-  heroData: BlogHeroData;
+  heroData: BlogHeroData | null;
   blogsData: BlogsPageData;
 }
 
 export default function BlogFeed({ heroData, blogsData }: BlogFeedProps) {
   const [selectedCategory, setSelectedCategory] = useState("all");
+  const showHero = Boolean(heroData && heroData.active !== false);
 
   return (
     <>
-      {heroData?.active !== false && <BlogHero data={heroData} />}
-      {blogsData?.active !== false && (
+      {showHero && <BlogHero data={heroData} />}
+      {blogsData.active !== false && (
         <BlogsList
           data={blogsData}
+          hasHero={showHero}
           selectedCategory={selectedCategory}
           onSelectCategory={setSelectedCategory}
         />
