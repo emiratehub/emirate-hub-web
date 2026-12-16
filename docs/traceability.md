@@ -22,7 +22,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-012 | 0011, 0026 | #81 | #91 | – | `web/brand.spec.ts` › REQ-012 | Accepted |
 | REQ-013 | 0015 | #30, #39, #42 | #38, #40, #43 | – | `cms/media.spec.ts` › REQ-013 | Done |
 | REQ-014 | 0005, 0026 | #81, #84 | #91, #97 | – | `web/site.spec.ts` › REQ-014, `web/blog.spec.ts` › REQ-014 | Accepted |
-| REQ-015 | 0005, 0026 | #82, #83, #84 | #93, #94, #97 | – | `web/home.spec.ts` › REQ-015, `web/services.spec.ts` › REQ-015, `web/blog.spec.ts` › REQ-015 | Accepted |
+| REQ-015 | 0005, 0026 | #82, #83, #84, #88 | #93, #94, #97, #103 | – | `web/home.spec.ts` › REQ-015, `web/services.spec.ts` › REQ-015, `web/blog.spec.ts` › REQ-015, `web/no-sanity.spec.ts` › REQ-015 | Accepted |
 | REQ-020 | 0005, 0025 | #65, #66, #67, #69, #76, #70 | #71, #72, #73, #75, #78, #79 | – | `import/snapshot.spec.ts` › REQ-020, `import/fields.spec.ts` › REQ-020, `import/compare.spec.ts` › REQ-020 | Done |
 | REQ-021 | 0005, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-021, `import/review.spec.ts` › REQ-021 | Done |
 | REQ-022 | 0014, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-022, `import/review.spec.ts` › REQ-022 | Done |
