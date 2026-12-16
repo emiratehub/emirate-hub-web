@@ -35,9 +35,9 @@ This repo is the Emirate Hub website (Next.js), which is moving from Sanity to P
 
 IDs are permanent and never reused.
 
-## Who builds and who reviews (ADR-0027)
+## Who builds (ADR-0028)
 
-From Phase 4 Task 5 on, Antigravity builds each task from a prompt Claude writes. Antigravity works on its own branch, runs the tests and opens the pull request. Claude reviews it, and merges once the review is clean and every check has passed. If something is unclear or needs a choice, stop and say so in the pull request instead of guessing.
+Claude builds and checks each task, and merges once every check has passed. The Antigravity way of working (ADR-0027) was tried for Task 5 and stopped.
 
 ## Working here
 
