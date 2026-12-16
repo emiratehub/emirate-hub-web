@@ -15,10 +15,11 @@ This repo is the Emirate Hub website (Next.js), which is moving from Sanity to P
 ## Never
 
 - Push to `main` or publish a release. Only the owner (`fasluolassery`) releases.
-- Merge a pull request before every check has passed. Claude can merge after that (ADR-0022). Other AI tools can't merge.
+- Merge a pull request before every check has passed. Claude can merge after that (ADR-0022). Other AI tools, Antigravity included, can't merge.
 - Make a decision for the owner, however small. Open a Decision issue with the options and a recommendation, then wait.
 - Commit secrets, server details or customer data. This repo is public, and so are its issues and pull requests.
 - Submit the live enquiry form while testing. It can create a real enquiry.
+- Change the live site, its server, the old repos or the Sanity content. Reading public pages is fine.
 - Switch off a check or a lint rule to get a pull request through.
 
 ## How work flows
@@ -33,6 +34,10 @@ This repo is the Emirate Hub website (Next.js), which is moving from Sanity to P
 8. **Trace:** update [`docs/traceability.md`](docs/traceability.md), and the status in `docs/requirements.md`.
 
 IDs are permanent and never reused.
+
+## Who builds and who reviews (ADR-0027)
+
+From Phase 4 Task 5 on, Antigravity builds each task from a prompt Claude writes. Antigravity works on its own branch, runs the tests and opens the pull request. Claude reviews it, and merges once the review is clean and every check has passed. If something is unclear or needs a choice, stop and say so in the pull request instead of guessing.
 
 ## Working here
 
