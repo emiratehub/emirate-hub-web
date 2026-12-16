@@ -30,6 +30,8 @@ The new website should look and read like the old one. This page lists every dif
 | PRO & Government Liaison, step 1 | Text built into the code | The text from the content, which repeats the step's title ("Document Verification & Attestation") | A typo in the old content that the old site never showed. An editor can fix it in Payload |
 | Structured data for search engines | Email `contact@emiratehub.ae`, address "Unit 2204, …" | Email `info@emiratehub.ae` (as in the footer), address "2204, …" | Now read from Company details |
 | Text colours that are too faint for accessibility | — | Unchanged for now | Decision #104 |
+| Google map on the About page | Loads before the cookie answer | The same, for now | Decision #107 |
+| Privacy Policy and Terms pages | None | None yet: the pages exist in Payload (REQ-014), but nobody has written them | Someone needs to write and publish them in Payload before launch |
 
 ## Fixed while comparing
 
