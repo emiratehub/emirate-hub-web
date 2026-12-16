@@ -14,32 +14,32 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-004 | 0013, 0024 | #47, #61 | #55, #63 | – | `cms/services.spec.ts` › REQ-004, `cms/roles.spec.ts` › REQ-004, `cms/going-public.spec.ts` › REQ-004 | Done |
 | REQ-005 | 0013 | #28 | #36 | – | `cms/accounts.spec.ts` › REQ-005 | Done |
 | REQ-006 | 0005, 0024 | #46, #47, #49, #50, #61 | #54, #55, #57, #58, #63 | – | `cms/publishing.spec.ts` › REQ-006, `cms/services.spec.ts` › REQ-006, `cms/writing.spec.ts` › REQ-006, `cms/pages.spec.ts` › REQ-006, `cms/going-public.spec.ts` › REQ-006 | Done |
-| REQ-007 | 0005, 0026 | #85 | #100 | – | `web/preview.spec.ts` › REQ-007, `web/stale-preview.spec.ts` › REQ-007 | Accepted |
+| REQ-007 | 0005, 0026 | #85, #89, #109 | #100, #108 | – | `web/preview.spec.ts` › REQ-007, `web/stale-preview.spec.ts` › REQ-007 | Done |
 | REQ-008 | 0018, 0024 | #46, #47, #51 | #54, #55, #59 | – | `cms/publishing.spec.ts` › REQ-008, `cms/services.spec.ts` › REQ-008, `cms/settings.spec.ts` › REQ-008 | Done |
 | REQ-009 | 0012, 0024, 0026 | #50, #82, #83, #84, #62 | #58, #93, #94, #97, #106 | – | `cms/pages.spec.ts` › REQ-009, `web/home.spec.ts` › REQ-009, `web/services.spec.ts` › REQ-009, `web/blog.spec.ts` › REQ-009 | Done |
-| REQ-010 | 0002, 0026 | #80, #82, #83, #84 | #90, #93, #94, #97 | – | `web/refresh.spec.ts` › REQ-010, `web/read.spec.ts` › REQ-010, `web/home.spec.ts` › REQ-010, `web/services.spec.ts` › REQ-010, `web/blog.spec.ts` › REQ-010 | Accepted |
+| REQ-010 | 0002, 0026 | #80, #82, #83, #84, #89, #109 | #90, #93, #94, #97, #108 | – | `web/refresh.spec.ts` › REQ-010, `web/read.spec.ts` › REQ-010, `web/home.spec.ts` › REQ-010, `web/services.spec.ts` › REQ-010, `web/blog.spec.ts` › REQ-010 | Done |
 | REQ-011 | 0002, 0019, 0024 | #47, #49, #50 | #55, #57, #58 | – | `cms/services.spec.ts` › REQ-011, `cms/writing.spec.ts` › REQ-011, `cms/pages.spec.ts` › REQ-011 | Done |
-| REQ-012 | 0011, 0026 | #81 | #91 | – | `web/brand.spec.ts` › REQ-012 | Accepted |
+| REQ-012 | 0011, 0026 | #81, #89 | #91 | – | `web/brand.spec.ts` › REQ-012 | Done |
 | REQ-013 | 0015 | #30, #39, #42 | #38, #40, #43 | – | `cms/media.spec.ts` › REQ-013 | Done |
-| REQ-014 | 0005, 0026 | #81, #84 | #91, #97 | – | `web/site.spec.ts` › REQ-014, `web/blog.spec.ts` › REQ-014 | Accepted |
-| REQ-015 | 0005, 0026 | #82, #83, #84, #88 | #93, #94, #97, #103 | – | `web/home.spec.ts` › REQ-015, `web/services.spec.ts` › REQ-015, `web/blog.spec.ts` › REQ-015, `web/no-sanity.spec.ts` › REQ-015 | Accepted |
+| REQ-014 | 0005, 0026 | #81, #84, #89 | #91, #97 | – | `web/site.spec.ts` › REQ-014, `web/blog.spec.ts` › REQ-014 | Done |
+| REQ-015 | 0005, 0026 | #82, #83, #84, #88, #89, #109 | #93, #94, #97, #103, #108 | – | `web/home.spec.ts` › REQ-015, `web/services.spec.ts` › REQ-015, `web/blog.spec.ts` › REQ-015, `web/no-sanity.spec.ts` › REQ-015 | Done |
 | REQ-020 | 0005, 0025 | #65, #66, #67, #69, #76, #70 | #71, #72, #73, #75, #78, #79 | – | `import/snapshot.spec.ts` › REQ-020, `import/fields.spec.ts` › REQ-020, `import/compare.spec.ts` › REQ-020 | Done |
 | REQ-021 | 0005, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-021, `import/review.spec.ts` › REQ-021 | Done |
 | REQ-022 | 0014, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-022, `import/review.spec.ts` › REQ-022 | Done |
-| REQ-023 | 0005, 0026 | #88 | #105 | – | `web/services.spec.ts` › REQ-023 | Accepted |
+| REQ-023 | 0005, 0026 | #88, #89 | #105 | – | `web/services.spec.ts` › REQ-023 | Done |
 | REQ-024 | 0015, 0025 | #65, #68, #76, #70 | #71, #74, #78, #79 | – | `import/snapshot.spec.ts` › REQ-024, `import/lists.spec.ts` › REQ-024, `import/review.spec.ts` › REQ-024 | Done |
-| REQ-030 | 0005, 0026 | #87 | #102 | – | `web/seo.spec.ts` › REQ-030 | Accepted |
-| REQ-031 | 0005, 0026 | #17, #87 | #26, #102 | – | `redirects.spec.ts` › REQ-031, `web/seo.spec.ts` › REQ-031 | Accepted |
-| REQ-032 | 0005, 0021, 0026 | #87 | #102 | – | `web/seo.spec.ts` › REQ-032 | Accepted |
+| REQ-030 | 0005, 0026 | #87, #89 | #102 | – | `web/seo.spec.ts` › REQ-030 | Done |
+| REQ-031 | 0005, 0026 | #17, #87, #89 | #26, #102 | – | `redirects.spec.ts` › REQ-031, `web/seo.spec.ts` › REQ-031 | Done |
+| REQ-032 | 0005, 0021, 0026 | #87, #89 | #102 | – | `web/seo.spec.ts` › REQ-032 | Done |
 | REQ-040 | 0002, 0019 | – | – | – | – | Accepted |
 | REQ-041 | 0019 | – | – | – | – | Accepted |
 | REQ-042 | 0013, 0019, 0024 | #48 | #56 | – | `cms/lead-statuses.spec.ts` › REQ-042 | Done |
 | REQ-043 | 0018 | – | – | – | – | Accepted |
 | REQ-044 | 0005 | – | – | – | – | Accepted |
-| REQ-050 | 0018, 0021, 0023, 0024 | #31, #42, #46, #61, #62 | #41, #43, #54, #63, #106 | – | `cms/action-log.spec.ts` › REQ-050, `cms/publishing.spec.ts` › REQ-050, `cms/going-public.spec.ts` › REQ-050, `cms/at-once.spec.ts` › REQ-050, `cms/lead-statuses.spec.ts` › REQ-050 | Done |
+| REQ-050 | 0018, 0021, 0023, 0024 | #31, #42, #46, #61, #62, #109 | #41, #43, #54, #63, #106, #108 | – | `cms/action-log.spec.ts` › REQ-050, `cms/publishing.spec.ts` › REQ-050, `cms/going-public.spec.ts` › REQ-050, `cms/at-once.spec.ts` › REQ-050, `cms/lead-statuses.spec.ts` › REQ-050 | Done |
 | REQ-051 | 0018, 0023 | #29, #42 | #37, #43 | – | `cms/password.spec.ts` › REQ-051, `redirects.spec.ts` › REQ-051 | Done |
 | REQ-052 | 0018 | – | – | – | – | Accepted |
-| REQ-053 | 0018, 0021, 0026 | #86 | #101, #105 | – | `web/consent.spec.ts` › REQ-053, `accessibility.spec.ts` › REQ-053 | Accepted |
+| REQ-053 | 0018, 0021, 0026 | #86, #89 | #101, #105 | – | `web/consent.spec.ts` › REQ-053, `accessibility.spec.ts` › REQ-053 | Done |
 | REQ-054 | 0018, 0021 | – | – | – | – | Accepted |
 | REQ-055 | 0007, 0008 | #3, #6, #28 | #9, #21, #36 | – | `no-secrets.spec.ts` › REQ-055, `cms/accounts.spec.ts` › REQ-055 | Accepted |
 | REQ-056 | 0018 | – | – | – | – | Accepted |
@@ -47,5 +47,5 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-061 | 0016 | – | – | – | – | Accepted |
 | REQ-062 | 0014, 0018 | – | – | – | – | Accepted |
 | REQ-063 | 0018, 0021 | – | – | – | – | Accepted |
-| REQ-064 | 0018, 0021, 0026 | #88 | #105 | – | `accessibility.spec.ts` › REQ-064 | Accepted |
+| REQ-064 | 0018, 0021, 0026 | #88, #89 | #105 | – | `accessibility.spec.ts` › REQ-064 | Done |
 | REQ-065 | 0018 | – | – | – | – | Accepted |
