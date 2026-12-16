@@ -33,4 +33,5 @@ How GitHub enforces ADR-0006 and ADR-0007: [repo rules](../runbooks/repo-rules.m
 | [0023](0023-payload-base-settings.md) | Choose how accounts, images and the action log work | Accepted | 2026-12-14 |
 | [0024](0024-content-model.md) | Choose how content is stored, published and protected | Accepted | 2026-12-14 |
 | [0026](0026-website.md) | Choose how the website reads, previews and tracks | Accepted | 2026-12-15 |
-| [0027](0027-antigravity-builds-claude-reviews.md) | Antigravity builds, Claude reviews | Accepted | 2026-12-16 |
+| [0027](0027-antigravity-builds-claude-reviews.md) | Antigravity builds, Claude reviews | Superseded by 0028 | 2026-12-16 |
+| [0028](0028-claude-builds-again.md) | Go back to Claude building | Accepted | 2026-12-16 |
