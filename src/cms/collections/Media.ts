@@ -41,6 +41,13 @@ export const media = ({ mediaDir }: { mediaDir: string }): CollectionConfig => (
     beforeOperation: [cleanUploadedImage],
   },
   fields: [
+    // REQ-050 (#62): set when something that uses this picture is saved. Never shown or sent. See `at-once.ts`.
+    {
+      name: 'usedAt',
+      type: 'date',
+      admin: { hidden: true, disableListColumn: true, disableListFilter: true },
+      access: { read: () => false, create: () => false, update: () => false },
+    },
     {
       name: 'alt',
       label: 'Alt text',

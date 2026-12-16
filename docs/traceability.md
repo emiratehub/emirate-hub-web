@@ -16,7 +16,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-006 | 0005, 0024 | #46, #47, #49, #50, #61 | #54, #55, #57, #58, #63 | – | `cms/publishing.spec.ts` › REQ-006, `cms/services.spec.ts` › REQ-006, `cms/writing.spec.ts` › REQ-006, `cms/pages.spec.ts` › REQ-006, `cms/going-public.spec.ts` › REQ-006 | Done |
 | REQ-007 | 0005, 0026 | #85 | #100 | – | `web/preview.spec.ts` › REQ-007 | Accepted |
 | REQ-008 | 0018, 0024 | #46, #47, #51 | #54, #55, #59 | – | `cms/publishing.spec.ts` › REQ-008, `cms/services.spec.ts` › REQ-008, `cms/settings.spec.ts` › REQ-008 | Done |
-| REQ-009 | 0012, 0024, 0026 | #50, #82, #83, #84 | #58, #93, #94, #97 | – | `cms/pages.spec.ts` › REQ-009, `web/home.spec.ts` › REQ-009, `web/services.spec.ts` › REQ-009, `web/blog.spec.ts` › REQ-009 | Done |
+| REQ-009 | 0012, 0024, 0026 | #50, #82, #83, #84, #62 | #58, #93, #94, #97, #106 | – | `cms/pages.spec.ts` › REQ-009, `web/home.spec.ts` › REQ-009, `web/services.spec.ts` › REQ-009, `web/blog.spec.ts` › REQ-009 | Done |
 | REQ-010 | 0002, 0026 | #80, #82, #83, #84 | #90, #93, #94, #97 | – | `web/refresh.spec.ts` › REQ-010, `web/read.spec.ts` › REQ-010, `web/home.spec.ts` › REQ-010, `web/services.spec.ts` › REQ-010, `web/blog.spec.ts` › REQ-010 | Accepted |
 | REQ-011 | 0002, 0019, 0024 | #47, #49, #50 | #55, #57, #58 | – | `cms/services.spec.ts` › REQ-011, `cms/writing.spec.ts` › REQ-011, `cms/pages.spec.ts` › REQ-011 | Done |
 | REQ-012 | 0011, 0026 | #81 | #91 | – | `web/brand.spec.ts` › REQ-012 | Accepted |
@@ -36,7 +36,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-042 | 0013, 0019, 0024 | #48 | #56 | – | `cms/lead-statuses.spec.ts` › REQ-042 | Done |
 | REQ-043 | 0018 | – | – | – | – | Accepted |
 | REQ-044 | 0005 | – | – | – | – | Accepted |
-| REQ-050 | 0018, 0021, 0023, 0024 | #31, #42, #46, #61 | #41, #43, #54, #63 | – | `cms/action-log.spec.ts` › REQ-050, `cms/publishing.spec.ts` › REQ-050, `cms/going-public.spec.ts` › REQ-050 | Done |
+| REQ-050 | 0018, 0021, 0023, 0024 | #31, #42, #46, #61, #62 | #41, #43, #54, #63, #106 | – | `cms/action-log.spec.ts` › REQ-050, `cms/publishing.spec.ts` › REQ-050, `cms/going-public.spec.ts` › REQ-050, `cms/at-once.spec.ts` › REQ-050, `cms/lead-statuses.spec.ts` › REQ-050 | Done |
 | REQ-051 | 0018, 0023 | #29, #42 | #37, #43 | – | `cms/password.spec.ts` › REQ-051, `redirects.spec.ts` › REQ-051 | Done |
 | REQ-052 | 0018 | – | – | – | – | Accepted |
 | REQ-053 | 0018, 0021, 0026 | #86 | #101, #105 | – | `web/consent.spec.ts` › REQ-053, `accessibility.spec.ts` › REQ-053 | Accepted |

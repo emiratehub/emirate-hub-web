@@ -159,3 +159,14 @@ it('an offer cannot be shown as a service card, because it has no page', async (
   const home = fill(fieldsOf('home')) as { services: Data }
   expect((await publish('home', { services: { ...home.services, services: [offer] } })).status).toBe(400)
 })
+
+it('REQ-009: the text of a switched-off section is not readable by visitors, but staff still see it', async () => {
+  for (const page of PAGES) {
+    const full = fill(fieldsOf(page)) as Record<string, Data>
+    const name = (sectionsOf(page)[0] as { name: string }).name
+    expect((await publish(page, { [name]: { ...full[name], shown: false } })).status, page).toBe(200)
+    expect((await seen(page))[name], page).toEqual({ shown: false })
+    const staff = (await ed('GET', `/globals/${page}?depth=0`)).body[name]
+    expect(staff, page).toMatchObject({ shown: false, highlight: 'A highlight' })
+  }
+})

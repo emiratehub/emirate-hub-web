@@ -84,16 +84,16 @@ describe('with database', () => {
   beforeAll(async () => {
     cms = await startCms()
     await addStaff(cms)
-    await cms.payload.updateGlobal({ slug: 'about', data: { hero: { shown: false, title: 'Published title' }, vision: { shown: false }, location: { shown: false }, _status: 'published' } as never })
-    await cms.payload.updateGlobal({ slug: 'about', data: { hero: { shown: false, title: 'Draft title' }, vision: { shown: false }, location: { shown: false }, _status: 'draft' } as never, draft: true })
+    await cms.payload.updateGlobal({ slug: 'about', data: { hero: { shown: false }, seo: { title: 'Published title' }, vision: { shown: false }, location: { shown: false }, _status: 'published' } as never })
+    await cms.payload.updateGlobal({ slug: 'about', data: { hero: { shown: false }, seo: { title: 'Draft title' }, vision: { shown: false }, location: { shown: false }, _status: 'draft' } as never, draft: true })
   })
   afterAll(() => cms?.stop())
 
   it('REQ-007: a signed-in editor previewing sees the draft, while visitors still see the published page', async () => {
     const { docs } = await cms.payload.find({ collection: 'users', where: { email: { equals: 'ed@example.com' } } })
     const editor = { ...docs[0], collection: 'users' } as never
-    expect((await readGlobal(cms.payload, 'about'))?.hero?.title).toBe('Published title')
-    expect((await readGlobal(cms.payload, 'about', previewReader({ isEnabled: true, user: editor })))?.hero?.title).toBe('Draft title')
-    expect((await readGlobal(cms.payload, 'about', previewReader({ isEnabled: true, user: null })))?.hero?.title).toBe('Published title')
+    expect((await readGlobal(cms.payload, 'about'))?.seo?.title).toBe('Published title')
+    expect((await readGlobal(cms.payload, 'about', previewReader({ isEnabled: true, user: editor })))?.seo?.title).toBe('Draft title')
+    expect((await readGlobal(cms.payload, 'about', previewReader({ isEnabled: true, user: null })))?.seo?.title).toBe('Published title')
   })
 })
