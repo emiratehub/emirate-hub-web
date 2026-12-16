@@ -1,18 +1,8 @@
 import type { MetadataRoute } from "next";
-import { getGlobalSeoData } from "@/lib/sanity/api";
 
-export default async function robots(): Promise<MetadataRoute.Robots> {
-  const globalSeo = await getGlobalSeoData();
-  const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const disallowed = globalSeo.disallowedPaths || ["/studio", "/api/", "/coming-soon"];
+import { robotsFor, siteUrl } from "@/src/web/seo";
 
-  return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-      disallow: disallowed,
-    },
-    sitemap: `${siteUrl}/sitemap.xml`,
-    host: siteUrl,
-  };
+// REQ-030: answers 200 (it answered 405 before, F1).
+export default function robots(): MetadataRoute.Robots {
+  return robotsFor(siteUrl());
 }

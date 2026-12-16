@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FiChevronRight } from "react-icons/fi";
-import { getLegalPages } from "@/src/web/content";
+import { getGlobalSeo, getLegalPages } from "@/src/web/content";
+import { pageMetadata } from "@/src/web/seo";
 import { RichTextBody } from "@/src/web/rich-text";
 
 const ALLOWED_LEGAL_PAGES = ["privacy-policy", "terms-and-conditions"] as const;
@@ -26,24 +27,10 @@ interface PageProps {
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { legal } = await params;
-  const page = await findLegalPage(legal);
-
-  if (!page) {
-    return {
-      title: "Page Not Found",
-    };
-  }
-
-  return {
-    title: page.title,
-    alternates: {
-      canonical: `/${page.webName}`,
-    },
-    robots: {
-      index: true,
-      follow: true,
-    },
-  };
+  const [page, globalSeo] = await Promise.all([findLegalPage(legal), getGlobalSeo()]);
+  return page
+    ? pageMetadata(page.seo, { path: `/${page.webName}`, title: page.title }, globalSeo)
+    : { title: { absolute: "Page Not Found | Emirate Hub" } };
 }
 
 export default async function LegalPage({ params }: PageProps) {

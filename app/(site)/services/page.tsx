@@ -7,18 +7,14 @@ import ServicesCta from "@/components/services/ServicesCta";
 import StructuredData from "@/components/seo/StructuredData";
 import { notFound } from "next/navigation";
 
-import { getServicesSeoData, getGlobalSeoData } from "@/lib/sanity/api";
-import { getServices, getServicesPage, getSettings } from "@/src/web/content";
+import { getGlobalSeo, getServices, getServicesPage, getSettings } from "@/src/web/content";
+import { pageMetadata } from "@/src/web/seo";
 import { servicesSections } from "@/src/web/services";
-import { generatePageMetadata } from "@/lib/seo/metadata";
 import { buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [servicesSeo, globalSeo] = await Promise.all([
-    getServicesSeoData(),
-    getGlobalSeoData(),
-  ]);
-  return generatePageMetadata(servicesSeo, globalSeo, "/services");
+  const [page, globalSeo] = await Promise.all([getServicesPage(), getGlobalSeo()]);
+  return pageMetadata(page?.seo, { path: "/services", title: "Services" }, globalSeo);
 }
 
 export default async function ServicesPage() {
@@ -26,7 +22,7 @@ export default async function ServicesPage() {
     getServicesPage(),
     getServices(),
     getSettings(),
-    getGlobalSeoData(),
+    getGlobalSeo(),
   ]);
   // REQ-015: never published, so there is nothing to show.
   if (!page) notFound();

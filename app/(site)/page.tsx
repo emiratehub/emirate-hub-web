@@ -10,17 +10,16 @@ import Testimonials from "@/components/home/Testimonials";
 
 import { notFound } from "next/navigation";
 
-import { getHomeSeoData, getGlobalSeoData } from "@/lib/sanity/api";
-import { getHome, getPosts, getServices, getTestimonials } from "@/src/web/content";
+import { getGlobalSeo, getHome, getPosts, getServices, getTestimonials } from "@/src/web/content";
+import { pageMetadata } from "@/src/web/seo";
 import { formChoices, homeSections } from "@/src/web/home";
-import { generatePageMetadata } from "@/lib/seo/metadata";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [homeSeo, globalSeo] = await Promise.all([
-    getHomeSeoData(),
-    getGlobalSeoData(),
+  const [home, globalSeo] = await Promise.all([
+    getHome(),
+    getGlobalSeo(),
   ]);
-  return generatePageMetadata(homeSeo, globalSeo, "/");
+  return pageMetadata(home?.seo, { path: "/", title: globalSeo.defaultSeoTitle ?? "Emirate Hub", home: true }, globalSeo);
 }
 
 export default async function Home() {
@@ -29,7 +28,7 @@ export default async function Home() {
     getPosts(),
     getServices(),
     getTestimonials(),
-    getGlobalSeoData(),
+    getGlobalSeo(),
   ]);
   // REQ-015: never published, so there is nothing to show (no old text in its place).
   if (!home) notFound();

@@ -5,6 +5,7 @@ import { getPayload, type Payload } from 'payload'
 
 import { CONTENT_TAG } from '../cms/refresh'
 import { previewReader } from './preview'
+import { globalSeoFrom } from './seo'
 import { type Reader, readGlobal, readList, readOne } from './read'
 
 /** REQ-007: in draft mode, someone signed in to Payload reads drafts. Everyone else reads as a visitor. */
@@ -58,3 +59,6 @@ export const getLegalPages = cached('legal-pages', (payload, as) => readList(pay
 
 /** REQ-007: true while a signed-in editor previews drafts. */
 export const isPreviewing = async () => Boolean((await reader()).draft)
+
+/** REQ-032: company details and Search and tracking, shaped for titles and structured data. */
+export const getGlobalSeo = async () => globalSeoFrom(await getSettings())

@@ -5,22 +5,18 @@ import OfficeLocationMap from "@/components/about/OfficeLocationMap";
 import StructuredData from "@/components/seo/StructuredData";
 import { notFound } from "next/navigation";
 
-import { getAboutSeoData, getGlobalSeoData } from "@/lib/sanity/api";
 import { aboutSections } from "@/src/web/about";
-import { getAbout, getSettings } from "@/src/web/content";
-import { generatePageMetadata } from "@/lib/seo/metadata";
+import { getAbout, getGlobalSeo, getSettings } from "@/src/web/content";
+import { pageMetadata } from "@/src/web/seo";
 import { buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
 
 export async function generateMetadata(): Promise<Metadata> {
-  const [aboutSeo, globalSeo] = await Promise.all([
-    getAboutSeoData(),
-    getGlobalSeoData(),
-  ]);
-  return generatePageMetadata(aboutSeo, globalSeo, "/about");
+  const [about, globalSeo] = await Promise.all([getAbout(), getGlobalSeo()]);
+  return pageMetadata(about?.seo, { path: "/about", title: "About Us" }, globalSeo);
 }
 
 export default async function AboutPage() {
-  const [about, settings, globalSeo] = await Promise.all([getAbout(), getSettings(), getGlobalSeoData()]);
+  const [about, settings, globalSeo] = await Promise.all([getAbout(), getSettings(), getGlobalSeo()]);
   // REQ-015: never published, so there is nothing to show.
   if (!about) notFound();
   const sections = aboutSections(about, settings.company);

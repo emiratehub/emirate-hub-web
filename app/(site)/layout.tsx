@@ -9,9 +9,9 @@ import PageLoader from "@/components/common/PageLoader";
 import { AnalyticsHead, AnalyticsBody } from "@/components/analytics/Analytics";
 import ConsentBanner from "@/components/consent/ConsentBanner";
 import StructuredData from "@/components/seo/StructuredData";
-import { getGlobalSeoData } from "@/lib/sanity/api";
 import PreviewBar from "@/components/common/PreviewBar";
-import { getLegalPages, getPosts, getSettings, isPreviewing } from "@/src/web/content";
+import { getGlobalSeo, getLegalPages, getPosts, getSettings, isPreviewing } from "@/src/web/content";
+import { globalSeoFrom, siteUrl } from "@/src/web/seo";
 import { brandStyle } from "@/src/web/brand";
 import { CONSENT_COOKIE, readConsent, trackingFor, trackingIds } from "@/src/web/consent";
 import { siteData } from "@/src/web/site";
@@ -45,62 +45,34 @@ export const viewport: Viewport = {
 };
 
 export async function generateMetadata(): Promise<Metadata> {
-  const globalSeo = await getGlobalSeoData();
-  const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const defaultTitle =
-    globalSeo.defaultSeoTitle || "Emirate Hub | Business Setup & Company Formation Dubai, UAE";
-  const titleTemplate = `%s ${globalSeo.titleSeparator || "|"} ${globalSeo.siteName || "Emirate Hub"}`;
-
+  const globalSeo = await getGlobalSeo();
+  const site = globalSeo.siteUrl ?? siteUrl();
+  const defaultTitle = globalSeo.defaultSeoTitle || "Emirate Hub";
   return {
-    metadataBase: new URL(siteUrl),
-    title: {
-      default: defaultTitle,
-      template: titleTemplate,
-    },
+    metadataBase: new URL(site),
+    title: { absolute: defaultTitle },
     description: globalSeo.defaultMetaDescription,
-    keywords: globalSeo.defaultKeywords,
-    alternates: {
-      canonical: siteUrl,
-    },
+    alternates: { canonical: site },
     openGraph: {
       title: defaultTitle,
       description: globalSeo.defaultMetaDescription,
-      url: siteUrl,
-      siteName: globalSeo.siteName || "Emirate Hub",
-      locale: globalSeo.locale || "en_AE",
+      url: site,
+      siteName: globalSeo.siteName,
+      locale: globalSeo.locale,
       type: "website",
-      images: globalSeo.defaultOgImage
-        ? [
-            {
-              url: globalSeo.defaultOgImage,
-              alt: globalSeo.defaultOgImageAlt || defaultTitle,
-              width: 1200,
-              height: 630,
-            },
-          ]
-        : undefined,
+      images: globalSeo.defaultOgImage ? [{ url: globalSeo.defaultOgImage, alt: defaultTitle, width: 1200, height: 630 }] : undefined,
     },
     twitter: {
-      card: (globalSeo.twitterCardType || "summary_large_image") as "summary" | "summary_large_image",
+      card: "summary_large_image",
       title: defaultTitle,
       description: globalSeo.defaultMetaDescription,
       images: globalSeo.defaultOgImage ? [globalSeo.defaultOgImage] : undefined,
     },
-    appleWebApp: {
-      capable: true,
-      statusBarStyle: "black-translucent",
-      title: globalSeo.siteName || "Emirate Hub",
-    },
+    appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: globalSeo.siteName },
     robots: {
       index: true,
       follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-video-preview": -1,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-      },
+      googleBot: { index: true, follow: true, "max-video-preview": -1, "max-image-preview": "large", "max-snippet": -1 },
     },
   };
 }
@@ -112,17 +84,17 @@ export default async function RootLayout({
 }) {
   // Built on each visit, also for addresses that match nothing (see `dynamic` above).
   await connection();
-  const [settings, legalPages, posts, globalSeo, previewing] = await Promise.all([
+  const [settings, legalPages, posts, previewing] = await Promise.all([
     getSettings(),
     getLegalPages(),
     getPosts(),
-    getGlobalSeoData(),
     isPreviewing(),
   ]);
   const site = siteData(settings, { legalPages, hasPosts: posts.length > 0 });
   const consent = readConsent((await cookies()).get(CONSENT_COOKIE)?.value);
   const tracking = trackingFor(consent, trackingIds(settings.searchTracking));
 
+  const globalSeo = globalSeoFrom(settings);
   const organizationSchema = buildOrganizationSchema(globalSeo);
   const webSiteSchema = buildWebSiteSchema(globalSeo);
 
