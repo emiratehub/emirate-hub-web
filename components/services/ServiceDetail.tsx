@@ -13,7 +13,7 @@ import {
   FiHeadphones,
   FiChevronRight,
 } from "react-icons/fi";
-import { ServiceDetailData } from "@/lib/services";
+import type { ServiceDetailData } from "@/types/service/serviceDetail";
 
 interface ServiceDetailProps {
   service: ServiceDetailData;

@@ -1,5 +1,5 @@
 import type { CompanyDetail, Service, ServicesPage } from '../../payload-types'
-import type { ServiceDetailData } from '../../lib/services'
+import type { ServiceDetailData } from '../../types/service/serviceDetail'
 import type { AdditionalServicesData } from '../../types/service/additionalServices'
 import type { FaqData } from '../../types/service/faq'
 import type { ServicesHeroData } from '../../types/service/servicesHero'
