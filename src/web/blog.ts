@@ -5,7 +5,10 @@ import { readingMinutes } from '../cms/reading-time'
 import { loaded, shown, text } from './shape'
 import { screensOf } from './site'
 
-const categoriesOf = (posts: Post[]): BlogCategory[] => {
+/** REQ-066: the blog list's and posts' words, from the Blog page settings. */
+export type BlogWords = BlogPage['words']
+
+const categoriesOf = (posts: Post[], allTopics: string): BlogCategory[] => {
   const seen = new Map<string, Category>()
   for (const post of posts) {
     if (!loaded<Category>(post.category)) continue
@@ -14,20 +17,20 @@ const categoriesOf = (posts: Post[]): BlogCategory[] => {
   const sorted = [...seen.values()].sort((a, b) => a.position - b.position)
   if (sorted.length === 0) return []
   return [
-    { id: 'all', label: 'All Articles' },
+    { id: 'all', label: allTopics },
     ...sorted.map((category) => ({ id: category.title, label: category.title })),
   ]
 }
 
-/** One blog post, shaped for cards and its own page. */
-export const postDetail = (post: Post): BlogItem => ({
+/** One blog post, shaped for cards and its own page. `minRead` follows the reading time (REQ-066). */
+export const postDetail = (post: Post, minRead: string): BlogItem => ({
   id: post.webName,
   slug: post.webName,
   title: post.title,
   excerpt: post.excerpt,
   category: loaded<Category>(post.category) ? post.category.title : '',
   date: text(post.publishedOn),
-  readTime: `${readingMinutes(post.content)} min read`,
+  readTime: `${readingMinutes(post.content)} ${minRead}`.trim(),
   author: {
     name: post.author?.name ?? '',
     role: text(post.author?.role),
@@ -44,16 +47,18 @@ export const postDetail = (post: Post): BlogItem => ({
 export const blogSections = (
   page: BlogPage | null,
   posts: Post[],
+  path: { home: string; blog: string } = { home: '', blog: '' },
 ): { hero: BlogHeroData | null; list: BlogsPageData } => {
+  const minRead = page?.words?.minRead ?? ''
   const spotlight = page && loaded<Post>(page.highlightedPost) ? page.highlightedPost : (posts[0] ?? null)
   const heroConfig = page && shown(page.hero) ? page.hero : null
-  const spotlightItem = spotlight ? postDetail(spotlight) : null
+  const spotlightItem = spotlight ? postDetail(spotlight, minRead) : null
 
   return {
     hero: heroConfig
       ? {
           active: true,
-          breadcrumb: { parentLabel: 'Home', parentHref: '/', label: 'Blog' },
+          breadcrumb: { parentLabel: path.home, parentHref: '/', label: path.blog },
           badge: text(heroConfig.badge),
           title: text(heroConfig.title),
           highlightedTitle: text(heroConfig.highlight),
@@ -75,9 +80,9 @@ export const blogSections = (
       : null,
     list: {
       active: true,
-      categories: categoriesOf(posts),
+      categories: categoriesOf(posts, page?.words?.allTopics ?? ''),
       blogs: posts.map((post) => ({
-        ...postDetail(post),
+        ...postDetail(post, minRead),
         featured: spotlight ? post.webName === spotlight.webName : false,
       })),
     },
@@ -85,8 +90,8 @@ export const blogSections = (
 }
 
 /** Up to three other published posts, newest first. */
-export const relatedPosts = (current: Post, posts: Post[]): BlogItem[] =>
+export const relatedPosts = (current: Post, posts: Post[], minRead: string): BlogItem[] =>
   posts
     .filter((post) => post.webName !== current.webName)
     .slice(0, 3)
-    .map(postDetail)
+    .map((post) => postDetail(post, minRead))

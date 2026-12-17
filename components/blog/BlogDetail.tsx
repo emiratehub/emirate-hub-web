@@ -1,4 +1,6 @@
 import SitePicture from "@/components/common/SitePicture";
+import type { SiteText } from "@/payload-types";
+import type { BlogWords } from "@/src/web/blog";
 import Link from "next/link";
 import {
   FiArrowLeft,
@@ -20,9 +22,12 @@ interface BlogDetailProps {
   blog: BlogItem;
   content?: RichTextData | null;
   relatedBlogs: BlogItem[];
+  /** REQ-066: the words on every post (Blog page settings) and the page path (Site text). */
+  words: BlogWords | null;
+  path: SiteText["screenReader"] | null;
 }
 
-export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailProps) {
+export default function BlogDetail({ blog, content, relatedBlogs, words, path }: BlogDetailProps) {
   const headings = richTextHeadings(content);
   const mainImage = blog.image;
   const authorAvatar = blog.author?.avatar;
@@ -38,15 +43,15 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
         <div className="site-container relative z-10 max-w-5xl mx-auto">
           {/* Breadcrumb Navigation */}
           <nav
-            aria-label="Breadcrumb"
+            aria-label={path?.breadcrumb}
             className="flex flex-wrap items-center gap-2 text-xs sm:text-sm text-gray-300 mb-6"
           >
             <Link href="/" className="hover:text-white transition-colors">
-              Home
+              {path?.home}
             </Link>
             <FiChevronRight className="w-3.5 h-3.5 text-gray-500" />
             <Link href="/blog" className="hover:text-white transition-colors">
-              Blog
+              {path?.blog}
             </Link>
             {blog.category && (
               <>
@@ -118,7 +123,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
                 </div>
               )}
 
-              <BlogShare variant="header" title={blog.title} />
+              <BlogShare variant="header" title={blog.title} words={words} />
             </div>
           </div>
         </div>
@@ -160,7 +165,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
                 <div className="flex items-center gap-2 mb-4">
                   <span className="w-2.5 h-2.5 rounded-full bg-primary" />
                   <h2 className="text-xs font-bold uppercase tracking-widest text-primary">
-                    Executive Advisory Takeaways
+                    {words?.takeaways}
                   </h2>
                 </div>
                 <ul className="space-y-3.5">
@@ -216,7 +221,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
                 )}
                 <div className="text-center sm:text-left">
                   <span className="text-[11px] font-bold uppercase tracking-wider text-primary">
-                    About the Author
+                    {words?.aboutAuthor}
                   </span>
                   <h3 className="text-lg font-bold text-gray-900 mt-0.5">
                     {blog.author.name}
@@ -237,10 +242,10 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-white hover:bg-gray-100 text-gray-800 border border-gray-200 text-xs sm:text-sm font-semibold transition-all shadow-xs cursor-pointer"
               >
                 <FiArrowLeft className="w-4 h-4" />
-                <span>Back to All Articles</span>
+                <span>{words?.backLink}</span>
               </Link>
 
-              <BlogShare variant="button" title={blog.title} />
+              <BlogShare variant="button" title={blog.title} words={words} />
             </div>
           </article>
 
@@ -251,27 +256,27 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-2xl pointer-events-none" />
 
               <span className="inline-block text-[11px] font-bold uppercase tracking-wider text-primary-on-dark mb-2">
-                Need Advisory Assistance?
+                {words?.helpBadge}
               </span>
               <h3 className="text-xl font-bold text-white tracking-tight leading-snug mb-3">
-                Speak with Our Corporate Advisors
+                {words?.helpTitle}
               </h3>
               <p className="text-xs sm:text-sm text-gray-300 font-light leading-relaxed mb-6">
-                Receive customized structuring guidance on UAE setup, VAT registrations, corporate tax, and trade licenses.
+                {words?.helpText}
               </p>
 
               <ul className="space-y-2 mb-6 text-xs text-gray-300 font-light">
                 <li className="flex items-center gap-2">
                   <FiCheck className="w-4 h-4 text-primary shrink-0" />
-                  <span>100% FTA & Ministry Compliant</span>
+                  <span>{words?.helpPoint1}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <FiCheck className="w-4 h-4 text-primary shrink-0" />
-                  <span>3-5 Business Days Fast Turnaround</span>
+                  <span>{words?.helpPoint2}</span>
                 </li>
                 <li className="flex items-center gap-2">
                   <FiCheck className="w-4 h-4 text-primary shrink-0" />
-                  <span>Dedicated Relationship Manager</span>
+                  <span>{words?.helpPoint3}</span>
                 </li>
               </ul>
 
@@ -279,7 +284,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
                 href="/#contact-us"
                 className="w-full py-3 rounded-full bg-primary hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
               >
-                <span>Book Free Consultation</span>
+                <span>{words?.helpButton}</span>
                 <FiArrowUpRight className="w-4 h-4" />
               </Link>
             </div>
@@ -289,7 +294,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
               <div className="p-6 rounded-3xl bg-white border border-gray-200/80 shadow-xs">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-gray-400 mb-4">
                   <FiList className="w-4 h-4 text-primary" />
-                  <span>Table of Contents</span>
+                  <span>{words?.contents}</span>
                 </div>
                 <nav className="space-y-2.5">
                   {headings.map((heading, idx) => (
@@ -306,7 +311,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
             )}
 
             {/* Quick Share Card */}
-            <BlogShare variant="card" title={blog.title} />
+            <BlogShare variant="card" title={blog.title} words={words} />
           </aside>
         </div>
 
@@ -326,7 +331,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
                 href="/blog"
                 className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-primary hover:underline"
               >
-                <span>View All Articles</span>
+                <span>{words?.allArticles}</span>
                 <FiArrowRight className="w-4 h-4" />
               </Link>
             </div>

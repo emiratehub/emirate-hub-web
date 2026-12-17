@@ -1310,6 +1310,21 @@ export interface ServicesPage {
     mainButtonText: string;
     additionalFeaturesHeading: string;
     additionalButtonText: string;
+    enquireButton: string;
+    backLink: string;
+    includedLabel: string;
+    stepsHeading: string;
+    stepsText: string;
+    overviewHeading: string;
+    consultNote: string;
+    helpBadge: string;
+    helpTitle: string;
+    helpText: string;
+    helpButton: string;
+    moreBadge: string;
+    moreHeading: string;
+    allServices: string;
+    detailsLink: string;
   };
   additional?: {
     /**
@@ -1377,6 +1392,32 @@ export interface ServicesPage {
  */
 export interface BlogPage {
   id: string;
+  words: {
+    allTopics: string;
+    minRead: string;
+    showAll: string;
+    featured: string;
+    readArticle: string;
+    shareArticle: string;
+    copyLink: string;
+    linkCopied: string;
+    copiedNotice: string;
+    shareThis: string;
+    shareLinkedIn: string;
+    shareX: string;
+    takeaways: string;
+    aboutAuthor: string;
+    backLink: string;
+    helpBadge: string;
+    helpTitle: string;
+    helpText: string;
+    helpPoint1: string;
+    helpPoint2: string;
+    helpPoint3: string;
+    helpButton: string;
+    contents: string;
+    allArticles: string;
+  };
   hero?: {
     /**
      * Switched off, it keeps its text. Don't use it for anything private.
@@ -1516,9 +1557,12 @@ export interface SiteText {
   };
   screenReader: {
     /**
-     * The "Home / Services / …" line at the top of a page.
+     * Read out by screen readers for the "Home / Services / …" line at the top of a page.
      */
     breadcrumb: string;
+    home: string;
+    services: string;
+    blog: string;
   };
   notFound: {
     badge: string;
@@ -1945,6 +1989,21 @@ export interface ServicesPageSelect<T extends boolean = true> {
         mainButtonText?: T;
         additionalFeaturesHeading?: T;
         additionalButtonText?: T;
+        enquireButton?: T;
+        backLink?: T;
+        includedLabel?: T;
+        stepsHeading?: T;
+        stepsText?: T;
+        overviewHeading?: T;
+        consultNote?: T;
+        helpBadge?: T;
+        helpTitle?: T;
+        helpText?: T;
+        helpButton?: T;
+        moreBadge?: T;
+        moreHeading?: T;
+        allServices?: T;
+        detailsLink?: T;
       };
   additional?:
     | T
@@ -2006,6 +2065,34 @@ export interface ServicesPageSelect<T extends boolean = true> {
  * via the `definition` "blog-page_select".
  */
 export interface BlogPageSelect<T extends boolean = true> {
+  words?:
+    | T
+    | {
+        allTopics?: T;
+        minRead?: T;
+        showAll?: T;
+        featured?: T;
+        readArticle?: T;
+        shareArticle?: T;
+        copyLink?: T;
+        linkCopied?: T;
+        copiedNotice?: T;
+        shareThis?: T;
+        shareLinkedIn?: T;
+        shareX?: T;
+        takeaways?: T;
+        aboutAuthor?: T;
+        backLink?: T;
+        helpBadge?: T;
+        helpTitle?: T;
+        helpText?: T;
+        helpPoint1?: T;
+        helpPoint2?: T;
+        helpPoint3?: T;
+        helpButton?: T;
+        contents?: T;
+        allArticles?: T;
+      };
   hero?:
     | T
     | {
@@ -2103,6 +2190,9 @@ export interface SiteTextSelect<T extends boolean = true> {
     | T
     | {
         breadcrumb?: T;
+        home?: T;
+        services?: T;
+        blog?: T;
       };
   notFound?:
     | T

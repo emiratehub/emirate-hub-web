@@ -47,7 +47,7 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   return (
     <main>
       <StructuredData data={[breadcrumbSchema, serviceSchema]} />
-      <ServiceDetail service={service} relatedServices={related} />
+      <ServiceDetail service={service} relatedServices={related} words={page.words} />
     </main>
   );
 }

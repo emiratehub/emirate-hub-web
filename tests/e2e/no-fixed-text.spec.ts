@@ -59,11 +59,10 @@ const textsOn = (page: import('@playwright/test').Page) =>
     return found
   })
 
-// The words still in the code on the other pages move to Payload in Tasks 7 and 8 of Phase 4B.
-const PAGES = ['/', '/about', '/privacy-policy', '/no-such-page']
-const LATER = ['/services', '/services/company-setup', '/blog', '/blog/a-sample-guide']
+const PAGES = ['/', '/about', '/services', '/blog', '/blog/a-sample-guide', '/privacy-policy', '/no-such-page']
 
-for (const address of LATER) test.fixme(`REQ-066: ${address} shows no text written in the code`, () => {})
+// The Service Overview rows become each service's own rows in Task 9 of Phase 4B (REQ-078).
+test.fixme('REQ-066: /services/company-setup shows no text written in the code', () => {})
 
 for (const address of PAGES) {
   test(`REQ-066: ${address} shows no text written in the code`, async ({ page }) => {

@@ -4,7 +4,7 @@ import BlogDetail from "@/components/blog/BlogDetail";
 import StructuredData from "@/components/seo/StructuredData";
 import { buildArticleSchema, buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
 import { postDetail, relatedPosts } from "@/src/web/blog";
-import { getGlobalSeo, getPost, getPosts } from "@/src/web/content";
+import { getBlogPage, getGlobalSeo, getPost, getPosts, getSettings } from "@/src/web/content";
 import { postMetadata } from "@/src/web/seo";
 
 interface PageProps {
@@ -24,18 +24,21 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { id } = await params;
-  const [current, posts, globalSeo] = await Promise.all([
+  const [current, posts, globalSeo, page, settings] = await Promise.all([
     getPost(id),
     getPosts(),
     getGlobalSeo(),
+    getBlogPage(),
+    getSettings(),
   ]);
 
   if (!current) {
     notFound();
   }
 
-  const blog = postDetail(current);
-  const related = relatedPosts(current, posts);
+  const words = page?.words ?? null;
+  const blog = postDetail(current, words?.minRead ?? "");
+  const related = relatedPosts(current, posts, words?.minRead ?? "");
 
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
   const postSlug = blog.slug || blog.id;
@@ -54,7 +57,7 @@ export default async function BlogPostPage({ params }: PageProps) {
   return (
     <main>
       <StructuredData data={[breadcrumbSchema, articleSchema]} />
-      <BlogDetail blog={blog} content={current.content} relatedBlogs={related} />
+      <BlogDetail blog={blog} content={current.content} relatedBlogs={related} words={words} path={settings.siteText?.screenReader ?? null} />
     </main>
   );
 }

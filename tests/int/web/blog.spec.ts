@@ -7,6 +7,7 @@ import { blogSections, postDetail, relatedPosts } from '../../../src/web/blog'
 import { readGlobal, readList } from '../../../src/web/read'
 import { siteData } from '../../../src/web/site'
 import { addPicture, type Cms, startCms, writing } from '../cms/helpers'
+import { BLOG_WORDS } from '../../../src/import/start-text'
 
 const pic = (name: string) => ({ url: `http://localhost:3000/api/media/file/${name}`, filename: name, alt: name, width: 100, height: 100 })
 const category = { id: 'cat-1', title: 'Tax & VAT', webName: 'tax-compliance', position: 1 }
@@ -33,6 +34,7 @@ const makePost = (webName: string, extra: Record<string, unknown> = {}) =>
 const blogPage = (extra: Record<string, unknown> = {}) =>
   ({
     id: 'blog-page',
+    words: BLOG_WORDS,
     hero: {
       shown: true,
       badge: 'INSIGHTS',
@@ -58,7 +60,7 @@ it('REQ-010: posts are shaped with category, date, image, key points and quote',
     category: { id: 'cat-2', title: 'Corporate Advisory', webName: 'corporate-advisory', position: 2 },
   })
 
-  expect(postDetail(newest)).toMatchObject({
+  expect(postDetail(newest, 'min read')).toMatchObject({
     id: 'vat-guide',
     slug: 'vat-guide',
     title: 'Title vat-guide',
@@ -76,7 +78,7 @@ it('REQ-010: posts are shaped with category, date, image, key points and quote',
     },
     active: true,
   })
-  expect(postDetail(makePost('unloaded-cat', { category: 'raw-cat-id' })).category).toBe('')
+  expect(postDetail(makePost('unloaded-cat', { category: 'raw-cat-id' }), 'min read').category).toBe('')
 
   const sections = blogSections(blogPage(), [newest, older])
   expect(sections.hero).toMatchObject({
@@ -116,14 +118,14 @@ it('REQ-010: the spotlight falls back to the newest post', () => {
 
 it('REQ-010: related posts are up to 3 others, newest first', () => {
   const posts = ['p1', 'p2', 'p3', 'p4', 'p5'].map((name) => makePost(name))
-  const related = relatedPosts(posts[1], posts)
+  const related = relatedPosts(posts[1], posts, 'min read')
   expect(related.map((p) => p.id)).toEqual(['p1', 'p3', 'p4'])
 })
 
 it('REQ-010: reading time is 2 min read for 400 words and 1 min read for 1 word', () => {
   const words = (count: number) => writing(Array(count).fill('dubai').join(' '))
-  expect(postDetail(makePost('long', { content: words(400) })).readTime).toBe('2 min read')
-  expect(postDetail(makePost('short', { content: words(1) })).readTime).toBe('1 min read')
+  expect(postDetail(makePost('long', { content: words(400) }), 'min read').readTime).toBe('2 min read')
+  expect(postDetail(makePost('short', { content: words(1) }), 'min read').readTime).toBe('1 min read')
 })
 
 it('REQ-015: an empty field shows nothing, not built-in wording', () => {
@@ -148,7 +150,7 @@ it('REQ-015: an empty field shows nothing, not built-in wording', () => {
     author: { name: 'Author' },
     createdAt: '',
     updatedAt: '',
-  } as never)
+  } as never, 'min read')
   expect(barePost).toMatchObject({
     category: '',
     date: '',

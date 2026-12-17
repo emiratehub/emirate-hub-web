@@ -1,5 +1,5 @@
 import { PAGE_SEO, REDIRECTED } from './code-texts'
-import { ABOUT_TEXT, HOME_TEXT, SITE_TEXT } from './start-text'
+import { ABOUT_TEXT, BLOG_WORDS, HOME_TEXT, SERVICE_WORDS, SITE_TEXT } from './start-text'
 import { type Copy, ofType, page, pictureId, positionOf, webNameOf } from './copy'
 import { HERO_OFFER, priceCardOffer } from './lists'
 import { pictureRef } from './pictures'
@@ -223,6 +223,7 @@ const servicesPage = (copy: Copy): Item => {
         picture: picture(hero.backgroundImage),
       },
       words: {
+        ...SERVICE_WORDS,
         mainFeaturesHeading: main.featuresHeading,
         mainButtonText: main.buttonText,
         additionalFeaturesHeading: firstExtra.featuresHeading,
@@ -267,6 +268,7 @@ const blogPage = (copy: Copy): Item => {
     global: 'blog-page',
     status: 'published',
     data: {
+      words: BLOG_WORDS,
       hero: {
         shown: shown(hero),
         badge: hero.badge,

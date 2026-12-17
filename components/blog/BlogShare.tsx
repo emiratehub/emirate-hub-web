@@ -1,5 +1,6 @@
 "use client";
 
+import type { BlogWords } from "@/src/web/blog";
 import { useState } from "react";
 import { FiCheck, FiCheckCircle, FiShare2 } from "react-icons/fi";
 import { FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
@@ -7,9 +8,11 @@ import { FaLinkedinIn, FaXTwitter } from "react-icons/fa6";
 interface BlogShareProps {
   title: string;
   variant: "header" | "button" | "card";
+  /** REQ-066: the sharing words, from the Blog page settings. */
+  words: BlogWords | null;
 }
 
-export default function BlogShare({ title, variant }: BlogShareProps) {
+export default function BlogShare({ title, variant, words }: BlogShareProps) {
   const [copied, setCopied] = useState(false);
 
   const shareUrl = () => (typeof window !== "undefined" ? window.location.href : "");
@@ -46,12 +49,12 @@ export default function BlogShare({ title, variant }: BlogShareProps) {
           {copied ? (
             <>
               <FiCheck className="w-4 h-4 text-green-600" />
-              <span>Link Copied!</span>
+              <span>{words?.linkCopied}</span>
             </>
           ) : (
             <>
               <FiShare2 className="w-4 h-4" />
-              <span>Share Article</span>
+              <span>{words?.shareArticle}</span>
             </>
           )}
         </button>
@@ -59,7 +62,7 @@ export default function BlogShare({ title, variant }: BlogShareProps) {
         {copied && (
           <div className="fixed bottom-6 right-6 z-50 bg-gray-950 text-white text-xs px-4 py-3 rounded-full shadow-2xl flex items-center gap-2.5 border border-white/10 animate-fade-in">
             <FiCheckCircle className="text-primary w-4 h-4" />
-            <span className="font-medium">Article link copied to clipboard!</span>
+            <span className="font-medium">{words?.copiedNotice}</span>
           </div>
         )}
       </>
@@ -69,13 +72,13 @@ export default function BlogShare({ title, variant }: BlogShareProps) {
   if (variant === "card") {
     return (
       <div className="p-5 rounded-3xl bg-white border border-gray-200/80 shadow-xs flex items-center justify-between">
-        <span className="text-xs font-semibold text-gray-700">Share this article</span>
+        <span className="text-xs font-semibold text-gray-700">{words?.shareThis}</span>
         <div className="flex items-center gap-2">
           <button
             type="button"
             onClick={handleShareLinkedIn}
-            title="Share on LinkedIn"
-            aria-label="Share on LinkedIn"
+            title={words?.shareLinkedIn}
+            aria-label={words?.shareLinkedIn}
             className="p-2 rounded-full bg-gray-100 hover:bg-[#0077B5] hover:text-white text-gray-600 transition-colors cursor-pointer"
           >
             <FaLinkedinIn className="w-3.5 h-3.5" />
@@ -83,8 +86,8 @@ export default function BlogShare({ title, variant }: BlogShareProps) {
           <button
             type="button"
             onClick={handleShareTwitter}
-            title="Share on X"
-            aria-label="Share on X"
+            title={words?.shareX}
+            aria-label={words?.shareX}
             className="p-2 rounded-full bg-gray-100 hover:bg-black hover:text-white text-gray-600 transition-colors cursor-pointer"
           >
             <FaXTwitter className="w-3.5 h-3.5" />
@@ -92,8 +95,8 @@ export default function BlogShare({ title, variant }: BlogShareProps) {
           <button
             type="button"
             onClick={handleCopyLink}
-            title="Copy link"
-            aria-label="Copy link"
+            title={words?.copyLink}
+            aria-label={words?.copyLink}
             className="p-2 rounded-full bg-gray-100 hover:bg-primary hover:text-white text-gray-600 transition-colors cursor-pointer"
           >
             {copied ? <FiCheck className="w-3.5 h-3.5 text-green-600" /> : <FiShare2 className="w-3.5 h-3.5" />}
@@ -108,8 +111,8 @@ export default function BlogShare({ title, variant }: BlogShareProps) {
       <button
         type="button"
         onClick={handleCopyLink}
-        title="Copy link"
-        aria-label="Copy link"
+        title={words?.copyLink}
+        aria-label={words?.copyLink}
         className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
       >
         {copied ? <FiCheck className="w-3.5 h-3.5 text-green-400" /> : <FiShare2 className="w-3.5 h-3.5" />}
@@ -117,8 +120,8 @@ export default function BlogShare({ title, variant }: BlogShareProps) {
       <button
         type="button"
         onClick={handleShareLinkedIn}
-        title="Share on LinkedIn"
-        aria-label="Share on LinkedIn"
+        title={words?.shareLinkedIn}
+        aria-label={words?.shareLinkedIn}
         className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
       >
         <FaLinkedinIn className="w-3.5 h-3.5" />
@@ -126,8 +129,8 @@ export default function BlogShare({ title, variant }: BlogShareProps) {
       <button
         type="button"
         onClick={handleShareTwitter}
-        title="Share on X"
-        aria-label="Share on X"
+        title={words?.shareX}
+        aria-label={words?.shareX}
         className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
       >
         <FaXTwitter className="w-3.5 h-3.5" />
