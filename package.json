@@ -21,6 +21,7 @@
     "import": "tsx scripts/import/run.ts",
     "import:check": "tsx scripts/import/check.ts",
     "move:authors": "tsx scripts/move-authors.ts",
+    "legal-drafts": "tsx scripts/legal-drafts.ts",
     "prepare": "husky",
     "e2e:seed": "tsx tests/e2e/seed.ts",
     "e2e": "playwright test",
