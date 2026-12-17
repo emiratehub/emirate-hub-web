@@ -27,7 +27,7 @@ for (const file of readdirSync(copyDir).filter((f) => f.endsWith('.json') && f !
 }
 // Numbers, dates, prices and punctuation are made from content, not written words.
 const madeFromContent = (text: string) =>
-  /^[\d\s.,:;/+\-–—()#%|•·→←↑↓▶◀×✓*&@'"!?]*$/.test(text) || /^\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec) \d{4}$/.test(text)
+  /^[\d\s.,:;/+\-–—()#%|•·→←↑↓▶◀×✓*&@'"!?“”‘’«»]*$/.test(text) || /^\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec) \d{4}$/.test(text)
 
 // Longest first, so "sample call" is taken out before "call".
 const pieces = [...new Set(strings)].filter((s) => s.length >= 2).sort((a, b) => b.length - a.length)
@@ -60,8 +60,8 @@ const textsOn = (page: import('@playwright/test').Page) =>
   })
 
 // The words still in the code on the other pages move to Payload in Tasks 7 and 8 of Phase 4B.
-const PAGES = ['/privacy-policy', '/no-such-page']
-const LATER = ['/', '/about', '/services', '/services/company-setup', '/blog', '/blog/a-sample-guide']
+const PAGES = ['/', '/about', '/privacy-policy', '/no-such-page']
+const LATER = ['/services', '/services/company-setup', '/blog', '/blog/a-sample-guide']
 
 for (const address of LATER) test.fixme(`REQ-066: ${address} shows no text written in the code`, () => {})
 

@@ -48,6 +48,7 @@ export const home: GlobalConfig = pageWithDrafts({
       },
       line('buttonText', 'Button text'),
       enquiryService(),
+      line('swipeHint', 'Hint on phones', { help: 'Tells visitors on a phone they can swipe the picture.' }),
     ]),
     section('pricing', 'Prices', [
       line('badge', 'Small label'),
@@ -84,6 +85,7 @@ export const home: GlobalConfig = pageWithDrafts({
       },
       line('featuresHeading', "Words above what's included"),
       line('buttonText', 'Button text'),
+      line('currency', 'Currency', { help: 'Shown with every price, for example AED.' }),
     ]),
     section('services', 'Services', [
       line('badge', 'Small label'),
@@ -99,6 +101,7 @@ export const home: GlobalConfig = pageWithDrafts({
       ),
       line('cardButtonText', 'Button text on each card'),
       line('buttonText', 'Button text'),
+      line('dotLabel', 'Dot buttons, read out', { help: 'Read out by screen readers. The service number follows it.' }),
     ]),
     section('contact', 'Enquiry form', [
       line('badge', 'Small label'),
@@ -117,6 +120,8 @@ export const home: GlobalConfig = pageWithDrafts({
       line('title', 'Heading'),
       lines('text', 'Text'),
       line('buttonText', 'Button text'),
+      line('previous', 'Previous button, read out', { help: 'Read out by screen readers.' }),
+      line('next', 'Next button, read out', { help: 'Read out by screen readers.' }),
     ]),
     section('blog', 'Blog', [
       line('title', 'Heading'),

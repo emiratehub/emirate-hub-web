@@ -73,7 +73,7 @@ it('REQ-009: a switched-off section of the About page is left out', () => {
 })
 
 it('REQ-010: the About page office card and map come from Company details', () => {
-  const { location } = aboutSections(about as never, company)
+  const { location } = aboutSections(about as never, company, 'Closed')
   expect(location?.cards.headOffice).toEqual({ badge: 'HEAD OFFICE', unit: '2204', building: 'Tower', location: 'Bay, UAE' })
   expect(location?.cards.workingHours.schedule).toEqual([{ days: 'Mon – Fri', hours: '9:00 AM – 6:00 PM' }, { days: 'Sun', hours: 'Closed', isClosed: true }])
   expect(location?.googleMapsUrl).toBe('https://maps.example/x')

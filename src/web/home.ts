@@ -35,6 +35,7 @@ export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[
           buttonHref: '/#contact-us',
           serviceSlug: offer?.webName,
           serviceTitle: offer?.title,
+          swipeHint: text(hero.swipeHint),
         } satisfies HeroData & { serviceTitle?: string })
       : null,
     pricing: shown(pricing)
@@ -52,7 +53,7 @@ export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[
             title: text(card.title),
             tagline: text(card.tagline),
             startingAt: text(card.priceLabel),
-            currency: 'AED',
+            currency: text(pricing.currency),
             price: card.price.toLocaleString('en-US'),
             featuresHeading: text(pricing.featuresHeading),
             features: card.features.map((feature) => feature.text),
@@ -71,6 +72,7 @@ export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[
           description: text(services.text),
           viewAllButtonText: text(services.buttonText),
           viewAllButtonHref: '/services',
+          dotLabel: text(services.dotLabel),
           services: (services.services ?? []).filter(loaded<Service>).map((service, index) => ({
             id: service.id,
             slug: service.webName,
@@ -106,6 +108,8 @@ export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[
             title: text(home.testimonials.title),
             description: text(home.testimonials.text),
             buttonText: text(home.testimonials.buttonText),
+            previousLabel: text(home.testimonials.previous),
+            nextLabel: text(home.testimonials.next),
             buttonHref: '/#contact-us',
             testimonials: testimonials.map((item) => ({
               id: item.id,

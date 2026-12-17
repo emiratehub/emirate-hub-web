@@ -26,5 +26,8 @@ export interface TestimonialsData {
   description?: string;
   buttonText?: string;
   buttonHref?: string;
+  /** REQ-066: read out for the arrow buttons. */
+  previousLabel?: string;
+  nextLabel?: string;
   testimonials?: TestimonialItem[];
 }

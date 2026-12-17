@@ -9,7 +9,8 @@ const image = (doc: object | null | undefined, name: string) => screensOf(doc, n
 const joined = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(', ')
 
 /** The About page's sections, shaped for its components. A section that is switched off is null. */
-export const aboutSections = (about: About, company: CompanyDetail | null) => {
+/** `closed`: Site text's word for a closed day (REQ-066). */
+export const aboutSections = (about: About, company: CompanyDetail | null, closed = '') => {
   const { hero, vision, location } = about
   return {
     hero: shown(hero)
@@ -45,13 +46,15 @@ export const aboutSections = (about: About, company: CompanyDetail | null) => {
             minZoom: 12,
             maxZoom: 19,
             buttonText: text(location.buttonText),
+            mapNote: text(location.mapNote),
+            showMap: text(location.showMap),
             cards: {
               headOffice: { badge: text(location.addressLabel), unit: company.address.unit, building: company.address.building, location: joined(company.address.area, company.address.country) },
               accessibility: { badge: text(location.accessLabel), title: text(location.accessTitle), description: text(location.accessText) },
               workingHours: {
                 badge: text(location.hoursLabel),
                 schedule: company.hours.map((line) =>
-                  line.closed ? { days: line.days, hours: 'Closed', isClosed: true } : { days: line.days, hours: `${line.opens} – ${line.closes}` },
+                  line.closed ? { days: line.days, hours: closed, isClosed: true } : { days: line.days, hours: `${line.opens} – ${line.closes}` },
                 ),
               },
             },

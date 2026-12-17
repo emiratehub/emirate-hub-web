@@ -25,4 +25,6 @@ export interface HeroData {
   buttonText: string;
   buttonHref: string;
   serviceSlug?: string;
+  /** REQ-066: the hint on phones to swipe the picture. */
+  swipeHint: string;
 }

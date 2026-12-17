@@ -19,7 +19,7 @@ export default async function AboutPage() {
   const [about, settings, globalSeo] = await Promise.all([getAbout(), getSettings(), getGlobalSeo()]);
   // REQ-015: never published, so there is nothing to show.
   if (!about) notFound();
-  const sections = aboutSections(about, settings.company);
+  const sections = aboutSections(about, settings.company, settings.siteText?.footer.closed);
 
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
   const breadcrumbSchema = buildBreadcrumbSchema([

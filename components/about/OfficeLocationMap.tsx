@@ -251,7 +251,7 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
                 <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
                   <FiMapPin className="w-8 h-8 text-primary" aria-hidden="true" />
                   <p className="max-w-sm text-sm text-gray-600">
-                    The map comes from Google, which may set its own cookies when it loads.
+                    {data.mapNote}
                   </p>
                   <button
                     type="button"
@@ -259,7 +259,7 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
                     className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-white font-medium text-sm hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] transition-all shadow-md cursor-pointer"
                   >
                     <FiMapPin className="w-4 h-4" aria-hidden="true" />
-                    Show map
+                    {data.showMap}
                   </button>
                 </div>
               )}
