@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -68,7 +69,8 @@ let items: Item[]
 const picture = async (file: string, colour: string) => {
   const png = await sharp({ create: { width: 8, height: 8, channels: 3, background: colour } }).png().toBuffer()
   await writeFile(path.join(copy.folder, file), png)
-  return { file, sha256: colour, bytes: png.length }
+  // REQ-084 (#77-6): the real checksum, which the import checks.
+  return { file, sha256: createHash('sha256').update(png).digest('hex'), bytes: png.length }
 }
 
 beforeAll(async () => {
