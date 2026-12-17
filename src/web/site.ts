@@ -1,7 +1,21 @@
 import type { CompanyDetail, HeaderFooter, LegalPage, Media, Service } from '../../payload-types'
 
 export type SiteLink = { name: string; href: string }
-export type Picture = { url: string; alt: string; width: number; height: number }
+/** REQ-072: one of a picture's smaller WebP copies. */
+export type PictureSize = { width: number; url: string }
+export type Picture = {
+  url: string
+  alt: string
+  width: number
+  height: number
+  /** Smaller copies, smallest first. */
+  sizes: PictureSize[]
+  /** The focus point, in percent from the top left (Q26). */
+  focal: { x: number; y: number }
+  /** Optional pictures for phones (up to 767 px) and tablets (768 to 1023 px), Q22 and Q23. */
+  phone?: Picture | null
+  tablet?: Picture | null
+}
 
 /** What the header and footer show, made from Company details and Header and footer. */
 export type SiteData = {
@@ -24,11 +38,43 @@ export type SiteData = {
   social: { platform: string; url: string }[]
 }
 
-/** A picture with its own address (REQ-069), or null if it isn't there (not loaded, or binned). */
-export const pictureOf = (value: string | Media | null | undefined): Picture | null =>
-  value && typeof value === 'object' && value.filename
-    ? { url: `/pictures/${encodeURIComponent(value.filename)}`, alt: value.alt ?? '', width: value.width ?? 0, height: value.height ?? 0 }
-    : null
+const address = (filename: string) => `/pictures/${encodeURIComponent(filename)}`
+
+type Screens = { phone?: string | Media | null; tablet?: string | Media | null }
+
+/**
+ * A picture with its own address (REQ-069), its smaller copies and focus point (REQ-072), or null if it
+ * isn't there (not loaded, or binned). Phone and tablet pictures use the main alt text unless they have
+ * their own (Q27).
+ */
+export const pictureOf = (value: string | Media | null | undefined, screens: Screens = {}): Picture | null => {
+  if (!value || typeof value !== 'object' || !value.filename) return null
+  const sizes = Object.entries(value.sizes ?? {})
+    .filter(([name]) => /^w\d+$/.test(name))
+    .flatMap(([, size]) => (size?.filename && size.width ? [{ width: size.width, url: address(size.filename) }] : []))
+    .sort((a, b) => a.width - b.width)
+  const picture: Picture = {
+    url: address(value.filename),
+    alt: value.alt ?? '',
+    width: value.width ?? 0,
+    height: value.height ?? 0,
+    sizes,
+    focal: { x: value.focalX ?? 50, y: value.focalY ?? 50 },
+  }
+  const other = (screen: string | Media | null | undefined) => {
+    const found = pictureOf(screen)
+    return found && { ...found, alt: found.alt.trim() || picture.alt }
+  }
+  if ('phone' in screens) picture.phone = other(screens.phone)
+  if ('tablet' in screens) picture.tablet = other(screens.tablet)
+  return picture
+}
+
+/** A picture place with its phone and tablet pictures beside it: `<name>`, `<name>Phone`, `<name>Tablet` (REQ-072). */
+export const screensOf = (doc: object | null | undefined, name: string): Picture | null => {
+  const fields = (doc ?? {}) as Record<string, string | Media | null | undefined>
+  return pictureOf(fields[name], { phone: fields[`${name}Phone`] ?? null, tablet: fields[`${name}Tablet`] ?? null })
+}
 
 const joined = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(', ')
 

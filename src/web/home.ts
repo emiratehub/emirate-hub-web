@@ -6,10 +6,17 @@ import type { HeroData } from '../../types/home/hero'
 import type { PricingData } from '../../types/home/pricing'
 import type { HomeServiceData } from '../../types/home/service'
 import type { TestimonialsData } from '../../types/home/testimonials'
-import { loaded, shown, text, url } from './shape'
-import { pictureOf } from './site'
+import { loaded, shown, text } from './shape'
+import { type Picture, pictureOf, screensOf } from './site'
 
 /** The home page's sections, shaped for its components. A section that is switched off is null. */
+type HeroPictures = { images?: (string | Media)[] | null; imagesPhone?: (string | Media)[] | null; imagesTablet?: (string | Media)[] | null }
+const heroPictures = ({ images, imagesPhone, imagesTablet }: HeroPictures): Picture[] =>
+  (images ?? []).flatMap((image, i) => {
+    const picture = pictureOf(image, { phone: imagesPhone?.[i] ?? null, tablet: imagesTablet?.[i] ?? null })
+    return picture ? [picture] : []
+  })
+
 export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[]; testimonials: Testimonial[] }) => {
   const { hero, pricing, services, contact, blog, faq } = home
   const offer = loaded(hero?.service) ? hero.service : null
@@ -22,8 +29,8 @@ export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[
           heading: { prefix: text(hero.before), highlightedText: text(hero.highlight), highlightedBoldKeyword: hero.highlightBold ?? 'none' },
           subheading: text(hero.subheading),
           description: text(hero.text),
-          backgroundImage: url(hero.images?.find(loaded<Media>)),
-          backgroundImages: (hero.images ?? []).map(url).filter(Boolean),
+          // REQ-072: each hero picture with the phone and tablet picture in the same place in their lists.
+          backgroundImages: heroPictures(hero),
           buttonText: text(hero.buttonText),
           buttonHref: '/#contact-us',
           serviceSlug: offer?.webName,
@@ -69,7 +76,7 @@ export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[
             slug: service.webName,
             number: String(index + 1).padStart(2, '0'),
             tag: service.tag ?? '',
-            image: url(service.image),
+            image: screensOf(service, 'image'),
             title: service.title,
             description: service.description ?? '',
             buttonText: text(services.cardButtonText),
@@ -85,8 +92,7 @@ export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[
           description: text(contact.text),
           formTitle: text(contact.formTitle),
           formDescription: text(contact.formText),
-          advisorImage: url(contact.picture),
-          advisorImageAlt: pictureOf(contact.picture)?.alt,
+          advisorImage: screensOf(contact, 'picture'),
           advisorStatusText: text(contact.statusText),
           advisorCalloutText: text(contact.calloutText),
           confidentialityText: text(contact.privacyText),
@@ -106,7 +112,7 @@ export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[
               name: item.name,
               role: item.role ?? undefined,
               company: item.company ?? undefined,
-              image: url(item.picture),
+              image: screensOf(item, 'picture'),
               quote: item.quote,
               rating: Number(item.rating),
               leftPercent: item.place?.fromLeft ?? undefined,
@@ -124,7 +130,7 @@ export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[
             subtitle: text(blog.subtitle),
             viewAllText: text(blog.buttonText),
             viewAllHref: '/blog',
-            blogs: cards.map((post) => ({ id: post.webName, title: post.title, excerpt: post.excerpt, image: url(post.image) })),
+            blogs: cards.map((post) => ({ id: post.webName, title: post.title, excerpt: post.excerpt, image: screensOf(post, 'image') })),
           } satisfies HomeBlogData)
         : null,
     faq: shown(faq)
@@ -132,7 +138,7 @@ export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[
           active: true,
           title: text(faq.title),
           subtitle: text(faq.subtitle),
-          image: url(faq.picture),
+          image: screensOf(faq, 'picture'),
           faqs: (faq.questions ?? []).map((item, index) => ({ id: item.id ?? index, question: item.question, answer: item.answer })),
         } satisfies HomeFaqData)
       : null,

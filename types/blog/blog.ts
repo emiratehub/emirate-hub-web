@@ -1,7 +1,9 @@
+import type { Picture } from "@/src/web/site";
+
 export interface BlogAuthor {
   name: string;
   role?: string;
-  avatar?: string;
+  avatar?: Picture | null;
 }
 
 export interface BlogSection {
@@ -18,7 +20,7 @@ export interface BlogItem {
   date?: string;
   readTime?: string;
   author?: BlogAuthor;
-  image?: string;
+  image?: Picture | null;
   featured?: boolean;
   active: boolean;
   tags?: string[];

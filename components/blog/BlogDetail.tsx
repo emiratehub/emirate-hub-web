@@ -1,4 +1,4 @@
-import Image from "next/image";
+import SitePicture from "@/components/common/SitePicture";
 import Link from "next/link";
 import {
   FiArrowLeft,
@@ -24,8 +24,8 @@ interface BlogDetailProps {
 
 export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailProps) {
   const headings = richTextHeadings(content);
-  const mainImage = blog.image?.trim();
-  const authorAvatar = blog.author?.avatar?.trim();
+  const mainImage = blog.image;
+  const authorAvatar = blog.author?.avatar;
 
   return (
     <div className="bg-(--brand-warmBackground)/60 min-h-screen">
@@ -84,9 +84,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
               <div className="flex items-center gap-3">
                 {authorAvatar && (
                   <div className="relative w-11 h-11 rounded-full overflow-hidden border border-white/20 shrink-0">
-                    <Image
-                      src={authorAvatar}
-                      alt={blog.author.name}
+                    <SitePicture picture={authorAvatar}
                       fill
                       className="object-cover"
                     />
@@ -131,9 +129,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
         {/* Large Featured Image */}
         {mainImage && (
           <div className="relative w-full aspect-video sm:aspect-21/9 rounded-2xl sm:rounded-xl overflow-hidden shadow-xl mb-12 sm:mb-16 border border-gray-200/80 bg-gray-100">
-            <Image
-              src={mainImage}
-              alt={blog.title}
+            <SitePicture picture={mainImage}
               fill
               priority
               sizes="(max-width: 1280px) 100vw, 1200px"
@@ -212,9 +208,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
               <div className="p-6 sm:p-8 rounded-3xl bg-white border border-gray-200 shadow-xs flex flex-col sm:flex-row items-center sm:items-start gap-5">
                 {authorAvatar && (
                   <div className="relative w-16 h-16 rounded-2xl overflow-hidden border border-gray-200 shrink-0 shadow-xs">
-                    <Image
-                      src={authorAvatar}
-                      alt={blog.author.name}
+                    <SitePicture picture={authorAvatar}
                       fill
                       className="object-cover"
                     />
@@ -339,7 +333,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
               {relatedBlogs.map((item) => {
-                const relatedImage = item.image?.trim();
+                const relatedImage = item.image;
 
                 return (
                   <Link
@@ -349,9 +343,7 @@ export default function BlogDetail({ blog, content, relatedBlogs }: BlogDetailPr
                   >
                     {relatedImage && (
                       <div className="relative h-48 w-full overflow-hidden bg-gray-100">
-                        <Image
-                          src={relatedImage}
-                          alt={item.title}
+                        <SitePicture picture={relatedImage}
                           fill
                           sizes="(max-width: 768px) 100vw, 33vw"
                           className="object-cover transition-transform duration-500 group-hover:scale-105"

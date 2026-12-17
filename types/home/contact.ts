@@ -1,3 +1,5 @@
+import type { Picture } from "@/src/web/site";
+
 export interface HomeContactData {
   active?: boolean;
   backgroundColor?: string;
@@ -15,8 +17,7 @@ export interface HomeContactData {
   formBackgroundColor?: string;
   submitButtonBackgroundColor?: string;
   submitButtonTextColor?: string;
-  advisorImage?: string;
-  advisorImageAlt?: string;
+  advisorImage?: Picture | null;
   advisorStatusText?: string;
   advisorCalloutText?: string;
   confidentialityText?: string;

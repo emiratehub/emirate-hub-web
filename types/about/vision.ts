@@ -8,10 +8,9 @@ export interface VisionBlock {
   description: string;
 }
 
-export interface VisionImage {
-  src: string;
-  alt: string;
-}
+import type { Picture } from "@/src/web/site";
+
+export type VisionImage = Picture | null;
 
 export interface VisionImages {
   column1: VisionImage;

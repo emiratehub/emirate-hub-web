@@ -4,7 +4,8 @@ import type { AdditionalServicesData } from '../../types/service/additionalServi
 import type { FaqData } from '../../types/service/faq'
 import type { ServicesHeroData } from '../../types/service/servicesHero'
 import type { ServiceItem } from '../../types/service/servicesList'
-import { shown, text, url } from './shape'
+import { shown, text } from './shape'
+import { screensOf } from './site'
 
 type Words = ServicesPage['words']
 const number = (index: number) => String(index + 1).padStart(2, '0')
@@ -22,7 +23,7 @@ const listItem = (service: Service, index: number, words: Words): ServiceItem =>
   title: service.title,
   serviceType: service.type === 'main' ? 'main service' : 'normal service',
   active: true,
-  image: url(service.image),
+  image: screensOf(service, 'image'),
   description: service.description ?? '',
   featuresHeading: words.mainFeaturesHeading,
   keyFeatures: features(service),
@@ -43,7 +44,7 @@ export const servicesSections = (page: ServicesPage, services: Service[], compan
           description: text(hero.text),
           buttonText: text(hero.buttonText),
           buttonHref: '/#contact-us',
-          backgroundImage: url(hero.picture),
+          backgroundImage: screensOf(hero, 'picture'),
           breadcrumb: { parentLabel: 'Home', parentHref: '/', label: 'Services' },
         } satisfies ServicesHeroData)
       : null,

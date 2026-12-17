@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import SitePicture from "@/components/common/SitePicture";
 import { VisionData } from "@/types/about/vision";
 
 interface OurVisionProps {
@@ -14,14 +14,10 @@ export default function OurVision({ data }: OurVisionProps) {
   const mission = data.mission;
   const images = data.images;
 
-  const col1Src = images?.column1?.src;
-  const col1Alt = images?.column1?.alt;
-  const col2Src = images?.column2?.src;
-  const col2Alt = images?.column2?.alt;
-  const col3Src = images?.column3?.src;
-  const col3Alt = images?.column3?.alt;
-  const col4Src = images?.column4?.src;
-  const col4Alt = images?.column4?.alt;
+  const col1Src = images?.column1;
+  const col2Src = images?.column2;
+  const col3Src = images?.column3;
+  const col4Src = images?.column4;
 
   return (
     <section
@@ -71,9 +67,7 @@ export default function OurVision({ data }: OurVisionProps) {
             {/* Left Side: Black & White Image */}
             <div className="absolute left-0 top-3 sm:top-5 w-[44%] h-[72%] sm:h-[74%] rounded-2xl sm:rounded-3xl overflow-hidden shadow-md border-2 border-white bg-gray-200 z-0">
               {col1Src && (
-                <Image
-                  src={col1Src}
-                  alt={col1Alt}
+                <SitePicture picture={col1Src}
                   fill
                   sizes="(max-width: 640px) 45vw, 25vw"
                   className="object-cover grayscale contrast-110 brightness-95"
@@ -84,9 +78,7 @@ export default function OurVision({ data }: OurVisionProps) {
             {/* Center Image: Normal Center Position */}
             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[60%] h-[84%] sm:h-[86%] rounded-2xl sm:rounded-3xl overflow-hidden shadow-xl border-2 border-white bg-gray-100 z-10">
               {col2Src && (
-                <Image
-                  src={col2Src}
-                  alt={col2Alt}
+                <SitePicture picture={col2Src}
                   fill
                   sizes="(max-width: 640px) 60vw, 35vw"
                   className="object-cover"
@@ -97,9 +89,7 @@ export default function OurVision({ data }: OurVisionProps) {
             {/* Bottom-Right: Image with Overlay */}
             <div className="absolute right-0 bottom-1 sm:bottom-2 w-[48%] h-[56%] sm:h-[58%] rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl border-2 border-white bg-gray-900 z-20">
               {col3Src && (
-                <Image
-                  src={col3Src}
-                  alt={col3Alt}
+                <SitePicture picture={col3Src}
                   fill
                   sizes="(max-width: 640px) 50vw, 30vw"
                   className="object-cover"
@@ -132,9 +122,7 @@ export default function OurVision({ data }: OurVisionProps) {
           {/* Column 1: Image on Top, Vision Text on Bottom */}
           <div className="flex flex-col justify-between h-full">
             <div className="relative aspect-[4/5] sm:aspect-[3/4] w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm group bg-gray-100 border border-gray-200/80">
-              <Image
-                src={col1Src}
-                alt={col1Alt}
+              <SitePicture picture={col1Src}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
@@ -159,9 +147,7 @@ export default function OurVision({ data }: OurVisionProps) {
           {/* Column 2: Full-Height Tall Image */}
           <div className="flex flex-col h-full">
             <div className="relative h-full min-h-[380px] sm:min-h-[440px] lg:min-h-[480px] w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm group bg-gray-100 border border-gray-200/80">
-              <Image
-                src={col2Src}
-                alt={col2Alt}
+              <SitePicture picture={col2Src}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
@@ -186,9 +172,7 @@ export default function OurVision({ data }: OurVisionProps) {
               </p>
             </div>
             <div className="relative aspect-[4/5] sm:aspect-[3/4] w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm group bg-gray-100 border border-gray-200/80 mt-auto">
-              <Image
-                src={col3Src}
-                alt={col3Alt}
+              <SitePicture picture={col3Src}
                 fill
                 sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                 className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
@@ -200,9 +184,7 @@ export default function OurVision({ data }: OurVisionProps) {
           <div className="flex flex-col h-full">
             <div className="relative h-full min-h-[380px] sm:min-h-[440px] lg:min-h-[480px] w-full rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm group bg-gray-100 border border-gray-200/80">
               {col4Src && (
-                <Image
-                  src={col4Src}
-                  alt={col4Alt}
+                <SitePicture picture={col4Src}
                   fill
                   sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"

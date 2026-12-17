@@ -1,3 +1,5 @@
+import type { Picture } from "@/src/web/site";
+
 export interface HeroHeading {
   prefix: string;
   boldKeyword?: string;
@@ -16,8 +18,7 @@ export interface HeroData {
   descriptionColor?: string;
   buttonBackgroundColor?: string;
   buttonTextColor?: string;
-  backgroundImage: string;
-  backgroundImages?: string[];
+  backgroundImages: Picture[];
   heading: HeroHeading;
   subheading: string;
   description: string;

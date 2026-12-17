@@ -1,3 +1,5 @@
+import type { Picture } from "@/src/web/site";
+
 export type ServiceType = "main service" | "normal service";
 
 export interface ServiceItem {
@@ -8,7 +10,7 @@ export interface ServiceItem {
   title: string;
   serviceType: ServiceType;
   active: boolean;
-  image: string;
+  image: Picture | null;
   description: string;
   featuresHeading: string;
   keyFeatures: string[];

@@ -1,5 +1,7 @@
 "use client";
 
+import SitePicture from "@/components/common/SitePicture";
+
 import { useState, useEffect, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LuChevronLeft, LuChevronRight, LuStar } from "react-icons/lu";
@@ -294,9 +296,7 @@ function TestimonialsContent({
                         item.sizeClass || "w-16 h-16 sm:w-18 sm:h-18 md:w-22 md:h-22 lg:w-26 lg:h-26"
                       }`}
                     >
-                      <img
-                        src={item.image}
-                        alt={item.name}
+                      <SitePicture picture={item.image}
                         className={`w-full h-full object-cover transition-transform duration-500 ${
                           isActive ? "scale-105" : "grayscale-15 group-hover:grayscale-0"
                         }`}

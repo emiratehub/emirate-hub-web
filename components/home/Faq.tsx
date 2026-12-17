@@ -1,5 +1,7 @@
 "use client";
 
+import SitePicture from "@/components/common/SitePicture";
+
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiChevronRight } from "react-icons/fi";
@@ -66,9 +68,7 @@ export default function Faq({ data }: FaqProps) {
           {/* Left Column: Image (Balanced Size) */}
           <div className="lg:col-span-5 relative">
             <div className="relative overflow-hidden rounded-2xl md:rounded-3xl shadow-sm aspect-4/5 w-full bg-gray-200">
-              <img
-                src={faqImage}
-                alt="FAQ Consultation Specialist"
+              <SitePicture picture={faqImage}
                 className="w-full h-full object-cover"
               />
             </div>

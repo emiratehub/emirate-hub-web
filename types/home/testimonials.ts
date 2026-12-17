@@ -1,10 +1,12 @@
+import type { Picture } from "@/src/web/site";
+
 export interface TestimonialItem {
   id?: number | string;
   _key?: string;
   name: string;
   role?: string;
   company?: string;
-  image?: string;
+  image?: Picture | null;
   quote: string;
   rating?: number;
   leftPercent?: number;

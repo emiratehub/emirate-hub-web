@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo } from "react";
-import Image from "next/image";
+import SitePicture from "@/components/common/SitePicture";
 import Link from "next/link";
 import {
   FiClock,
@@ -158,8 +158,8 @@ export default function BlogsList({
     ? filteredBlogs.filter((b) => b.id !== featuredBlog.id)
     : filteredBlogs;
 
-  const featuredImage = featuredBlog?.image?.trim();
-  const featuredAvatar = featuredBlog?.author?.avatar?.trim();
+  const featuredImage = featuredBlog?.image;
+  const featuredAvatar = featuredBlog?.author?.avatar;
 
   return (
     <section
@@ -261,9 +261,7 @@ export default function BlogsList({
               {/* Featured Image */}
               {featuredImage && (
                 <div className="relative h-64 sm:h-80 md:h-96 lg:h-full min-h-[320px] lg:min-h-[440px] lg:col-span-7 overflow-hidden bg-gray-100">
-                  <Image
-                    src={featuredImage}
-                    alt={featuredBlog.title}
+                  <SitePicture picture={featuredImage}
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 58vw"
@@ -333,9 +331,7 @@ export default function BlogsList({
                       <div className="flex items-center gap-3 min-w-0">
                         {featuredAvatar && (
                           <div className="relative w-10 h-10 rounded-full overflow-hidden border border-gray-200 shrink-0">
-                            <Image
-                              src={featuredAvatar}
-                              alt={featuredBlog.author.name}
+                            <SitePicture picture={featuredAvatar}
                               fill
                               className="object-cover"
                             />
@@ -393,8 +389,8 @@ export default function BlogsList({
         {standardBlogs.length > 0 && (
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8 items-stretch">
             {standardBlogs.map((blog) => {
-              const cardImage = blog.image?.trim();
-              const cardAvatar = blog.author?.avatar?.trim();
+              const cardImage = blog.image;
+              const cardAvatar = blog.author?.avatar;
 
               return (
                 <Link
@@ -410,9 +406,7 @@ export default function BlogsList({
                   {/* Image Container */}
                   {cardImage && (
                     <div className="relative h-56 sm:h-60 w-full overflow-hidden bg-gray-100 shrink-0">
-                      <Image
-                        src={cardImage}
-                        alt={blog.title}
+                      <SitePicture picture={cardImage}
                         fill
                         sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 33vw"
                         className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
@@ -469,9 +463,7 @@ export default function BlogsList({
                         <div className="flex items-center gap-2.5 min-w-0">
                           {cardAvatar && (
                             <div className="relative w-8 h-8 rounded-full overflow-hidden border border-gray-200 shrink-0">
-                              <Image
-                                src={cardAvatar}
-                                alt={blog.author.name}
+                              <SitePicture picture={cardAvatar}
                                 fill
                                 className="object-cover"
                               />

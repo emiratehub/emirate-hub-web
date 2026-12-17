@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
-import Image from "next/image";
+import SitePicture from "@/components/common/SitePicture";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { FiMenu, FiX, FiPhone, FiArrowRight } from "react-icons/fi";
@@ -228,11 +228,7 @@ export default function Navbar({ data }: NavbarProps) {
               {/* Logo */}
               <div className="shrink-0 flex items-center">
                 <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="inline-flex justify-start items-center">
-                  {data.logo && <Image
-                    src={data.logo.url}
-                    alt={data.logo.alt}
-                    width={320}
-                    height={100}
+                  {data.logo && <SitePicture picture={data.logo}
                     priority
                     className="h-auto w-52 sm:w-60 md:w-60 lg:w-60 xl:w-72 2xl:w-80 max-h-17.5 sm:max-h-18 lg:max-h-15 cursor-pointer object-contain object-left"
                   />}

@@ -28,7 +28,7 @@ it('REQ-009: a switched-off section is left out of the page', () => {
 it('REQ-010: the top banner shows its heading and pictures, and its button asks about its offer', () => {
   expect(sections().hero).toMatchObject({
     heading: { prefix: 'Your business.', highlightedText: 'The Emirates way.', highlightedBoldKeyword: 'Emirates' },
-    backgroundImages: ['/pictures/a.jpg'],
+    backgroundImages: [expect.objectContaining({ url: '/pictures/a.jpg' })],
     serviceSlug: 'uae-business-license',
     serviceTitle: 'UAE Business License',
   })
@@ -39,7 +39,7 @@ it('REQ-010: price cards carry their price in AED and their own offer', () => {
 })
 
 it('REQ-010: a picked service that isn\'t published is left out, and the rest keep their numbers', () => {
-  expect(sections().services?.services).toEqual([expect.objectContaining({ slug: 'banking', number: '01', image: '/pictures/bank.jpg' })])
+  expect(sections().services?.services).toEqual([expect.objectContaining({ slug: 'banking', number: '01', image: expect.objectContaining({ url: '/pictures/bank.jpg' }) })])
 })
 
 it('REQ-010: with no posts picked the blog shows the newest, and with none published it is left out (ADR-0021 C5)', () => {
