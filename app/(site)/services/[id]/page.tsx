@@ -13,6 +13,9 @@ interface PageProps {
   }>;
 }
 
+// REQ-070: made on the first visit, then kept until something is published.
+export const generateStaticParams = async () => [];
+
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
   const [found, globalSeo] = await Promise.all([getService(id), getGlobalSeo()]);

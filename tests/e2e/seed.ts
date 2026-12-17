@@ -72,7 +72,9 @@ const main = async () => {
       hours: [{ days: 'Mon - Fri', opens: '9:00 AM', closes: '6:00 PM' }, { days: 'Sunday', closed: true }], social: [{ platform: 'linkedin', link: 'https://www.linkedin.com/' }],
     },
   })
-  await payload.updateGlobal({ user, slug: 'search-tracking', data: { siteName: 'Sample Company', defaultTitle: 'Sample Company | Test site', defaultDescription: 'A made-up website for the browser tests.' } })
+  await payload.updateGlobal({ user, slug: 'search-tracking', data: { siteName: 'Sample Company', defaultTitle: 'Sample Company | Test site', defaultDescription: 'A made-up website for the browser tests.',
+    // REQ-053: made-up tracking IDs, so the browser tests can check nothing loads before Accept.
+    tagManager: { on: true, code: 'GTM-TEST1234' }, analytics: { on: true, code: 'G-TEST123456' }, pixel: { on: true, code: '1234567890' } } })
   await payload.updateGlobal({ user,
     slug: 'header-footer',
     data: {

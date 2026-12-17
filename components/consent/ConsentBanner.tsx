@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { useConsent } from "./useConsent";
+
 import { CONSENT_COOKIE, CONSENT_MAX_AGE, TRACKING_COOKIES, type Consent } from "@/src/web/consent";
 
 export const OPEN_CONSENT = "eh-consent-open";
@@ -18,8 +20,13 @@ const clearTracking = () => {
 };
 
 // REQ-053, ADR-0026 W3: one question, "Accept" and "Reject" the same size. W4: kept 6 months.
-export default function ConsentBanner({ answered }: { answered: boolean }) {
-  const [open, setOpen] = useState(!answered);
+// REQ-070: the answer is read in the browser, so the page can be made in advance.
+export default function ConsentBanner() {
+  const consent = useConsent();
+  const answered = consent === "yes" || consent === "no";
+  const [reopened, setOpen] = useState(false);
+  // Shown once the browser knows there is no answer yet, or when "Cookie settings" asks.
+  const open = consent === null || reopened;
   const first = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {

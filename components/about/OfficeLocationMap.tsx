@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useState } from "react";
 import {
   FiMapPin,
   FiClock,
@@ -11,13 +11,9 @@ import {
 } from "react-icons/fi";
 import { LuSparkles, LuBuilding2 } from "react-icons/lu";
 import { LocationData } from "@/types/about/location";
-import { CONSENT_COOKIE, readConsent } from "@/src/web/consent";
+import { useConsent } from "@/components/consent/useConsent";
 
-const noSubscription = () => () => {};
 // Choosing in the cookie banner reloads the page, so the answer never changes while the page is open.
-const hasAccepted = () =>
-  readConsent(document.cookie.split("; ").find((c) => c.startsWith(`${CONSENT_COOKIE}=`))?.split("=")[1]) === "yes";
-
 interface OfficeLocationMapProps {
   data: LocationData;
 }
@@ -25,7 +21,7 @@ interface OfficeLocationMapProps {
 export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
   const [zoom, setZoom] = useState(data.defaultZoom || 16);
   // ADR-0026 W15 (#107): the Google map loads after a click on "Show map", or once tracking is accepted.
-  const accepted = useSyncExternalStore(noSubscription, hasAccepted, () => false);
+  const accepted = useConsent() === "yes";
   const [clicked, setClicked] = useState(false);
   const showMap = accepted || clicked;
 

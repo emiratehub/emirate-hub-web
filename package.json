@@ -22,7 +22,8 @@
     "import:check": "tsx scripts/import/check.ts",
     "prepare": "husky",
     "e2e:seed": "tsx tests/e2e/seed.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "warm": "tsx scripts/warm.ts"
   },
   "dependencies": {
     "@next/third-parties": "^16.5.1",
