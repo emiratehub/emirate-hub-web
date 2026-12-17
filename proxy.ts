@@ -1,9 +1,13 @@
 import { type NextRequest, NextResponse } from 'next/server'
 
+import { isUnknownItem } from './src/web/known'
 import { redirectFor } from './src/web/redirects'
 
 /** Next's draft-mode cookie. Payload's sign-in cookie is `payload-token`. */
 const PREVIEW = '__prerender_bypass'
+
+/** One address that is always the normal 404, so every made-up address shares one kept page. */
+export const NOT_FOUND_ADDRESS = '/services/-'
 
 /**
  * REQ-007, REQ-015: someone who previewed and then signed out (or whose session ran out) still has the
@@ -26,6 +30,11 @@ export async function proxy(request: NextRequest) {
   if (redirect) {
     const to = redirect.to.startsWith('/') ? new URL(redirect.to, request.nextUrl.origin) : new URL(redirect.to)
     return NextResponse.redirect(to, redirect.permanent ? 308 : 307)
+  }
+  // C2: a made-up service or post address never reaches its page, so it can't add a kept page of its own.
+  // A preview may show an unpublished item, so it always reaches the page.
+  if (!request.cookies.has(PREVIEW) && (await isUnknownItem(request.nextUrl.pathname))) {
+    return NextResponse.rewrite(new URL(NOT_FOUND_ADDRESS, request.nextUrl.origin))
   }
   return dropOldPreview(request)
 }

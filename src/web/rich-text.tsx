@@ -76,15 +76,16 @@ const headingIdMap = (data: RichTextData | null | undefined): Map<object, string
   return map
 }
 
-const internalHref = (linkNode: SerializedLinkNode): string => {
+/** The page a link goes to, or null when visitors can't open it, for example because it isn't published. */
+const internalHref = (linkNode: SerializedLinkNode): string | null => {
   const doc = linkNode.fields.doc
-  if (!doc || typeof doc.value !== 'object' || doc.value === null) return '#'
+  if (!doc || typeof doc.value !== 'object' || doc.value === null) return null
   const webName = doc.value.webName
-  if (typeof webName !== 'string' || !webName) return '#'
+  if (typeof webName !== 'string' || !webName) return null
   if (doc.relationTo === 'services') return `/services/${webName}`
   if (doc.relationTo === 'posts') return `/blog/${webName}`
   if (doc.relationTo === 'legal-pages') return `/${webName}`
-  return '#'
+  return null
 }
 
 const renderLink = (
@@ -96,6 +97,8 @@ const renderLink = (
     node.type === 'link' && node.fields.linkType === 'internal'
       ? internalHref(node)
       : (node.fields.url ?? '')
+  // C2: a link visitors can't follow shows as its words, not as a link to nowhere.
+  if (rawHref === null) return <>{children}</>
   const href = isSafeLink(rawHref) ? rawHref : '#'
 
   if (!newTab && href.startsWith('/')) {

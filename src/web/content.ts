@@ -8,7 +8,7 @@ import { previewReader } from './preview'
 import { globalSeoFrom } from './seo'
 import { type Reader, readOne } from './read'
 import { readCopy } from './copy'
-import { type Part, parts } from './parts'
+import { parts } from './parts'
 import { contentSource, readFrom } from './source'
 
 /** REQ-007: in draft mode, someone signed in to Payload reads drafts. Everyone else reads as a visitor. */
@@ -56,19 +56,22 @@ export const getBlogPage = cached('blog-page', parts['blog-page'], null)
 export const getSettings = cached('settings', parts.settings, { company: null, headerFooter: null, brand: null, searchTracking: null, siteText: null })
 
 export const getServices = cached('services', parts.services, [])
-export const getService = cached(
-  'service',
-  (payload, as, webName: string) => readOne(payload, 'services', webName, as),
-  null,
-  async (webName) => (await readCopy<Part<'services'>>('services')).find((s) => s.webName === webName) ?? null,
-)
+/**
+ * C2: one item, found in its list, so a made-up address never adds a kept entry of its own. A preview
+ * still reads the item's newest draft.
+ */
+const oneOf =
+  <T extends { webName: string }>(list: () => Promise<T[]>, preview: (payload: Payload, as: Reader, webName: string) => Promise<T | null>) =>
+  async (webName: string): Promise<T | null> => {
+    if (contentSource() === 'none') return null
+    const as = await reader()
+    if (as.draft) return preview(await getPayload({ config }), as, webName)
+    return (await list()).find((item) => item.webName === webName) ?? null
+  }
+
+export const getService = oneOf(getServices, (payload, as, webName) => readOne(payload, 'services', webName, as))
 export const getPosts = cached('posts', parts.posts, [])
-export const getPost = cached(
-  'post',
-  (payload, as, webName: string) => readOne(payload, 'posts', webName, as),
-  null,
-  async (webName) => (await readCopy<Part<'posts'>>('posts')).find((p) => p.webName === webName) ?? null,
-)
+export const getPost = oneOf(getPosts, (payload, as, webName) => readOne(payload, 'posts', webName, as))
 export const getTestimonials = cached('testimonials', parts.testimonials, [])
 export const getLegalPages = cached('legal-pages', parts['legal-pages'], [])
 

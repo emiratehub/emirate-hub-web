@@ -67,7 +67,6 @@
 
   /* Fonts */
   --font-sans: var(--font-inter);
-  --font-mono: var(--font-geist-mono);
 }
 
 /* Reusable layout classes */
