@@ -144,3 +144,9 @@ it('REQ-080: the proxy runs on every website address, and never on the admin, th
   for (const url of ['/', '/old-page', '/apixyz', '/administration', '/pictures-guide', '/_nextish', '/services/visas']) expect(runsOn(url), url).toBe(true)
   for (const url of ['/api', '/api/users', '/admin', '/admin/collections', '/_next/static/a.js', '/pictures/a.jpg', '/favicon.ico']) expect(runsOn(url), url).toBe(false)
 })
+
+it('REQ-080: the proxy runs on every website address, and never on the admin, the API, Next\'s files or pictures', () => {
+  const runsOn = (url: string) => unstable_doesMiddlewareMatch({ config, url })
+  for (const url of ['/', '/old-page', '/apixyz', '/administration', '/pictures-guide', '/_nextish', '/services/visas']) expect(runsOn(url), url).toBe(true)
+  for (const url of ['/api', '/api/users', '/admin', '/admin/collections', '/_next/static/a.js', '/pictures/a.jpg', '/favicon.ico']) expect(runsOn(url), url).toBe(false)
+})
