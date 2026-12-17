@@ -4,6 +4,7 @@ import { APIError, type CollectionBeforeOperationHook } from 'payload'
 import sharp from 'sharp'
 
 import { isStaff } from './access'
+import { hashedName } from './picture-name'
 
 const MAX_MEGAPIXELS = 50 // More than almost any camera. Counts every frame of an animation.
 
@@ -47,7 +48,7 @@ const cleanImage = async (data: Buffer, name: string) => {
     data: cleaned,
     size: cleaned.length,
     mimetype: `image/${known}`,
-    name: ENDINGS[known].test(name) ? name : `${path.parse(name).name || 'image'}.${ending}`,
+    name: hashedName(ENDINGS[known].test(name) ? name : `${path.parse(name).name || 'image'}.${ending}`, cleaned),
   }
 }
 

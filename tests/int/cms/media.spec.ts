@@ -108,10 +108,12 @@ it.each([
   ['no-ending', 'no-ending.png'],
 ])('names a picture called %s after what it is', async (name, expected) => {
   const { body } = await editor('POST', '/media', form(picture, name, 'image/png', 'Alt text'))
-  expect(body.doc.filename).toBe(expected)
+  // REQ-071: the name also carries a fingerprint of the contents.
+  const named = new RegExp(`^${expected.replace(/\.(\w+)$/, '-[0-9a-f]{8}\\.$1')}$`)
+  expect(body.doc.filename).toMatch(named)
   // It can't be renamed afterwards either.
   const renamed = await editor('PATCH', `/media/${body.doc.id}`, { filename: 'page.html' })
-  expect(renamed.body.doc.filename).toBe(expected)
+  expect(renamed.body.doc.filename).toBe(body.doc.filename)
 })
 
 it('REQ-013: a refused replacement leaves the old picture alone', async () => {

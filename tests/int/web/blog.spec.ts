@@ -8,7 +8,7 @@ import { readGlobal, readList } from '../../../src/web/read'
 import { siteData } from '../../../src/web/site'
 import { addPicture, type Cms, startCms, writing } from '../cms/helpers'
 
-const pic = (name: string) => ({ url: `http://localhost:3000/api/media/file/${name}`, alt: name, width: 100, height: 100 })
+const pic = (name: string) => ({ url: `http://localhost:3000/api/media/file/${name}`, filename: name, alt: name, width: 100, height: 100 })
 const category = { id: 'cat-1', title: 'Tax & VAT', webName: 'tax-compliance', position: 1 }
 
 const makePost = (webName: string, extra: Record<string, unknown> = {}) =>
@@ -65,14 +65,14 @@ it('REQ-010: posts are shaped with category, date, image, key points and quote',
     excerpt: 'Excerpt vat-guide',
     category: 'Tax & VAT',
     date: '2026-12-12T00:00:00.000Z',
-    image: '/api/media/file/vat-guide.jpg',
+    image: '/pictures/vat-guide.jpg',
     keyTakeaways: ['First takeaway'],
     summaryQuote: 'Summary quote text.',
     tags: ['uae', 'tax'],
     author: {
       name: 'Tariq',
       role: 'Senior Advisor',
-      avatar: '/api/media/file/tariq.jpg',
+      avatar: '/pictures/tariq.jpg',
     },
     active: true,
   })

@@ -7,6 +7,8 @@ import { loadEnvConfig } from '@next/env'
 import { getPayload } from 'payload'
 import sharp from 'sharp'
 
+import { refreshAll } from '../../src/cms/refresh'
+
 const words = (text: string) => ({
   root: {
     type: 'root', version: 1, direction: 'ltr' as const, format: '' as const, indent: 0,
@@ -114,6 +116,8 @@ const main = async () => {
   })
   await payload.updateGlobal({ user, slug: 'blog-page', data: { ...published, hero: { badge: 'Blog', title: 'Sample', highlight: 'insights', subtitle: 'Sample.', text: 'Made-up posts.' }, highlightedPost: post.id } })
 
+  // REQ-068: writes the saved copy, which also lists the pictures the website may serve (REQ-069).
+  await refreshAll(payload)
   console.log('Made-up website saved.')
   process.exit(0)
 }

@@ -27,6 +27,7 @@ import { withInUseCheck } from './in-use'
 import { withAtOnce } from './at-once'
 import { withPreview } from './preview'
 import { copyDirFrom } from '../web/copy'
+import { mediaDirFrom } from './media-dir'
 import { withRefresh } from './refresh'
 import { writingBox } from './writing-box'
 
@@ -35,7 +36,7 @@ const root = process.cwd()
 export const cmsConfig = (
   { databaseUrl, secret, siteUrl }: CmsEnv,
   {
-    mediaDir = path.resolve(root, 'media'),
+    mediaDir = mediaDirFrom(),
     copyDir = copyDirFrom(),
     extend = (config) => config,
   }: { mediaDir?: string; copyDir?: string; extend?: (config: Config) => Config } = {},

@@ -57,7 +57,7 @@ describe('page search details', () => {
 
   it('REQ-032: a service without its own search details keeps today\'s titles, text and share picture', () => {
     const meta = serviceMetadata(
-      { title: 'Banking', webName: 'banking', description: page('/services/banking').description, image: { url: '/api/media/file/banking.avif', alt: 'Bank' } } as never,
+      { title: 'Banking', webName: 'banking', description: page('/services/banking').description, image: { url: '/api/media/file/banking.avif', filename: 'banking.avif', alt: 'Bank' } } as never,
       global,
     )
     expect(meta.title).toEqual({ absolute: 'Banking | Emirate Hub' })
@@ -65,7 +65,7 @@ describe('page search details', () => {
     expect(meta.alternates?.canonical).toBe(page('/services/banking').canonical)
     expect(meta.openGraph?.title).toBe(page('/services/banking').shareTitle)
     expect(meta.twitter?.title).toBe(page('/services/banking').twitterTitle)
-    expect(JSON.stringify(meta.openGraph?.images)).toContain('/api/media/file/banking.avif')
+    expect(JSON.stringify(meta.openGraph?.images)).toContain('/pictures/banking.avif')
   })
 
   it('REQ-032: a service or post with its own search details uses them', () => {
@@ -94,7 +94,7 @@ describe('robots.txt and the sitemap (REQ-030)', () => {
     expect(robots.sitemap).toBe(`${SITE}/sitemap.xml`)
     const rules = Array.isArray(robots.rules) ? robots.rules[0] : robots.rules
     expect(rules.disallow).toEqual(['/admin', '/api/', '/preview'])
-    expect(rules.allow).toEqual(['/', '/api/media/file/'])
+    expect(rules.allow).toEqual(['/', '/pictures/'])
   })
 
   const services = [

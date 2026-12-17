@@ -3,7 +3,7 @@ import { expect, it } from 'vitest'
 import { aboutSections } from '../../../src/web/about'
 import { relatedServices, serviceDetail, servicePageFor, servicesSections } from '../../../src/web/services'
 
-const pic = (name: string) => ({ url: `http://localhost:3000/api/media/file/${name}`, alt: name, width: 10, height: 10 })
+const pic = (name: string) => ({ url: `http://localhost:3000/api/media/file/${name}`, filename: name, alt: name, width: 10, height: 10 })
 const service = (webName: string, type: string, position: number, extra = {}) =>
   ({ id: webName, title: webName.toUpperCase(), webName, type, position, tag: 'TAG', description: 'D', image: pic(`${webName}.jpg`), keyFeatures: [{ text: 'One' }], ...extra }) as never
 const banking = service('banking', 'main', 2, { timeline: '3 days', authority: 'DED', steps: [{ title: 'Ask', description: 'We talk' }, { title: 'Get', description: 'Done' }] })
@@ -30,7 +30,7 @@ it('REQ-010: main services list in their order, numbered, linking to their own p
     ['03', 'golden-visa', 'Key Highlights:', 'LEARN MORE', '/services/golden-visa'],
     ['04', 'tax', 'Key Highlights:', 'LEARN MORE', '/services/tax'],
   ])
-  expect(sections().list[1]).toMatchObject({ image: '/api/media/file/banking.jpg', keyFeatures: ['One'] })
+  expect(sections().list[1]).toMatchObject({ image: '/pictures/banking.jpg', keyFeatures: ['One'] })
 })
 
 it('REQ-010: additional services show under their own heading, and offers are never listed', () => {
@@ -82,7 +82,7 @@ it('REQ-010: the About page office card and map come from Company details', () =
 
 it('REQ-010: About pictures keep their descriptions, and a missing one is empty', () => {
   const { hero } = aboutSections(about as never, company)
-  expect(hero?.images.topLeft).toEqual({ src: '/api/media/file/a.jpg', alt: 'a.jpg' })
+  expect(hero?.images.topLeft).toEqual({ src: '/pictures/a.jpg', alt: 'a.jpg' })
   expect(hero?.images.bottomLeft).toEqual({ src: '', alt: '' })
 })
 
