@@ -1,5 +1,8 @@
 import { revalidateTag } from 'next/cache'
-import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Config, GlobalAfterChangeHook, PayloadRequest } from 'payload'
+import { after } from 'next/server'
+import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Config, GlobalAfterChangeHook, Payload, PayloadRequest } from 'payload'
+
+import { writeCopy } from '../web/copy'
 
 /** ADR-0026 W1: everything the website shows is cached under this one tag. */
 export const CONTENT_TAG = 'content'
@@ -17,32 +20,118 @@ const clear = (req: PayloadRequest) => {
   }
 }
 
-const afterChange: CollectionAfterChangeHook & GlobalAfterChangeHook = ({ doc, req }) => {
-  clear(req)
-  return doc
+/** Where the refresh writes the saved copy, and the website to tell. */
+export type RefreshTo = { copyDir: string; siteUrl: string }
+
+/** Lets several changes in a row (an import, say) share one refresh. */
+const SETTLE_MS = 300
+
+let queue: Promise<void> = Promise.resolve()
+let timer: ReturnType<typeof setTimeout> | undefined
+let settled: Promise<void> = Promise.resolve()
+let markSettled = () => {}
+
+/** REQ-068, P4: asks the website to clear its cache, for changes made outside it. Needs `REFRESH_SECRET`. */
+const tellWebsite = async (payload: Payload, siteUrl: string) => {
+  const secret = process.env.REFRESH_SECRET
+  if (!secret) return
+  try {
+    const res = await fetch(`${siteUrl}/site-refresh`, { method: 'POST', headers: { 'x-refresh-secret': secret } })
+    if (!res.ok) payload.logger.warn(`The website did not refresh: it answered ${res.status}.`)
+  } catch {
+    payload.logger.warn('The website did not refresh: it could not be reached.')
+  }
 }
-const afterDelete: CollectionAfterDeleteHook = ({ doc, req }) => {
-  clear(req)
-  return doc
+
+/** Writes the copy, then clears the website's cache: inside the website directly, otherwise by asking it. */
+const refresh = (payload: Payload, to: RefreshTo, inside: boolean) => {
+  queue = queue.then(async () => {
+    try {
+      await writeCopy(payload, to.copyDir)
+    } catch (error) {
+      payload.logger.error({ err: error, msg: 'The saved copy was not written.' })
+    }
+    if (!inside) return tellWebsite(payload, to.siteUrl)
+    try {
+      revalidateTag(CONTENT_TAG, { expire: 0 })
+    } catch {
+      await tellWebsite(payload, to.siteUrl)
+    }
+  })
+  return queue
+}
+
+/**
+ * Payload runs these hooks before the save is final. Inside the website, `after` waits for the response,
+ * which comes once the save is final. Outside it (a script, the scheduler or a test), a short wait does.
+ */
+const refreshOnceFinal = (req: PayloadRequest, to: RefreshTo) => {
+  if (req.context.savesDraft) return
+  try {
+    after(() => refresh(req.payload, to, true))
+    return
+  } catch {
+    // Not inside a website request.
+  }
+  if (!timer) settled = new Promise((resolve) => (markSettled = resolve))
+  clearTimeout(timer)
+  timer = setTimeout(() => {
+    timer = undefined
+    void refresh(req.payload, to, false).finally(markSettled)
+  }, SETTLE_MS)
+}
+
+/** Resolves once every refresh asked for so far has finished. For scripts and tests. */
+export const refreshed = async () => {
+  await settled
+  await queue
+}
+
+/** P4: refreshes now, for changes made outside the website once they are final (the import, the scheduler). */
+export const refreshAll = async (payload: Payload) => {
+  const to = payload.config.custom?.refreshTo as RefreshTo | undefined
+  if (!to) return
+  // A refresh still waiting would only repeat this one.
+  if (timer) {
+    clearTimeout(timer)
+    timer = undefined
+    markSettled()
+  }
+  await refresh(payload, to, false)
 }
 
 /** Adds the refresh to every list and page the website shows. */
-export const withRefresh = (config: Config): Config => ({
-  ...config,
-  collections: config.collections?.map((collection) =>
-    NOT_ON_WEBSITE.has(collection.slug)
-      ? collection
-      : {
-          ...collection,
-          hooks: {
-            ...collection.hooks,
-            afterChange: [...(collection.hooks?.afterChange ?? []), afterChange],
-            afterDelete: [...(collection.hooks?.afterDelete ?? []), afterDelete],
-          },
-        },
-  ),
-  globals: config.globals?.map((global) => ({
-    ...global,
-    hooks: { ...global.hooks, afterChange: [...(global.hooks?.afterChange ?? []), afterChange] },
-  })),
-})
+export const withRefresh =
+  (to: RefreshTo) =>
+  (config: Config): Config => {
+    const afterChange: CollectionAfterChangeHook & GlobalAfterChangeHook = ({ doc, req }) => {
+      clear(req)
+      refreshOnceFinal(req, to)
+      return doc
+    }
+    const afterDelete: CollectionAfterDeleteHook = ({ doc, req }) => {
+      clear(req)
+      refreshOnceFinal(req, to)
+      return doc
+    }
+    return {
+      ...config,
+      custom: { ...config.custom, refreshTo: to },
+      collections: config.collections?.map((collection) =>
+        NOT_ON_WEBSITE.has(collection.slug)
+          ? collection
+          : {
+              ...collection,
+              hooks: {
+                ...collection.hooks,
+                afterChange: [...(collection.hooks?.afterChange ?? []), afterChange],
+                afterDelete: [...(collection.hooks?.afterDelete ?? []), afterDelete],
+              },
+            },
+      ),
+      globals: config.globals?.map((global) => ({
+        ...global,
+        hooks: { ...global.hooks, afterChange: [...(global.hooks?.afterChange ?? []), afterChange] },
+      })),
+    }
+  }

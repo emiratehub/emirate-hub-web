@@ -50,3 +50,6 @@ next-env.d.ts
 # Playwright
 /test-results/
 /playwright-report/
+
+# The saved copy of published content (REQ-068)
+/content-copy/

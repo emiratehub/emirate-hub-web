@@ -13,6 +13,7 @@ import {
   type PayloadRequest,
 } from 'payload'
 
+import { refreshAll } from '../cms/refresh'
 import { checkFields } from './fields'
 import type { Copy } from './copy'
 import type { Manifest, SanityDoc } from './snapshot'
@@ -265,5 +266,8 @@ export const runImport = async (
   const docs = (await read('documents.json')) as SanityDoc[]
   checkFields(docs)
   const copy = { folder: options.from, docs, manifest: (await read('manifest.json')) as Manifest }
-  return importItems(payload, options.build(copy), { write: options.write })
+  const report = await importItems(payload, options.build(copy), { write: options.write })
+  // REQ-068 (C2): once every save is final, the saved copy is rewritten and the website is told.
+  if (options.write) await refreshAll(payload)
+  return report
 }

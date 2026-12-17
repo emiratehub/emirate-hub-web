@@ -7,6 +7,7 @@ import { type Config, getPayload, handleEndpoints } from 'payload'
 import sharp from 'sharp'
 
 import { cmsConfig } from '../../../src/cms/config'
+import { refreshed } from '../../../src/cms/refresh'
 
 const SITE = 'http://localhost:3000'
 const SERVER = process.env.TEST_DATABASE_SERVER ?? 'mongodb://127.0.0.1:27018'
@@ -17,7 +18,8 @@ export const startCms = async (extend?: (config: Config) => Config) => {
   const name = `test-${randomUUID()}`
   const databaseUrl = `${SERVER}/${name}?replicaSet=rs0&directConnection=true`
   const mediaDir = await mkdtemp(path.join(tmpdir(), 'cms-media-'))
-  const config = cmsConfig({ databaseUrl, secret: randomUUID(), siteUrl: SITE }, { mediaDir, extend })
+  const copyDir = await mkdtemp(path.join(tmpdir(), 'cms-copy-'))
+  const config = cmsConfig({ databaseUrl, secret: randomUUID(), siteUrl: SITE }, { mediaDir, copyDir, extend })
   // Without a `key`, this is the same Payload that answers `request` below.
   const payload = await getPayload({ config })
 
@@ -37,6 +39,7 @@ export const startCms = async (extend?: (config: Config) => Config) => {
 
   return {
     payload,
+    copyDir,
     request,
     /** One call by a stranger. */
     call: (method: string, path: string, body?: unknown) => call(method, path, body),
@@ -47,9 +50,11 @@ export const startCms = async (extend?: (config: Config) => Config) => {
       return (method: string, path: string, data?: unknown) => call(method, path, data, body.token)
     },
     stop: async () => {
+      await refreshed()
       await payload.db.connection.dropDatabase()
       await payload.destroy()
       await rm(mediaDir, { recursive: true, force: true })
+      await rm(copyDir, { recursive: true, force: true })
     },
   }
 }

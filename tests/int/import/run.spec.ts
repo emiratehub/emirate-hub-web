@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import type { CollectionSlug } from 'payload'
-import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
 import { buildItems } from '../../../src/import/build'
 import { importItems, type Item, ref, runImport } from '../../../src/import/run'
@@ -136,4 +136,24 @@ it('links to another imported item become its Payload ID, even in a dry run', as
   expect(await importItems(cms.payload, items)).toMatchObject({ created: ['cat', 'needs-cat'] })
   const missing: Item = { source: 'x', collection: 'categories', data: { title: ref('nowhere') as never } }
   expect((await importItems(cms.payload, [missing])).failed?.error).toMatch(/needs nowhere/)
+})
+
+it('REQ-068: a written import refreshes the website before it finishes', async () => {
+  const sent: string[] = []
+  vi.stubEnv('REFRESH_SECRET', 'a-test-secret-for-refreshing-the-site')
+  vi.stubGlobal('fetch', async (url: string) => {
+    sent.push(url)
+    return new Response(null, { status: 204 })
+  })
+  try {
+    await writeFile(path.join(dir, 'documents.json'), '[]')
+    await writeFile(path.join(dir, 'manifest.json'), JSON.stringify({ pictures: [], stockPhotos: [] }))
+    const item: Item = { source: 'refresh-cat', collection: 'categories', data: { title: 'Refresh', webName: 'refresh', position: 9 } }
+    await runImport(cms.payload, { from: dir, database: cms.payload.db.connection.name, write: true, build: () => [item] })
+    expect(sent.length).toBeGreaterThan(0)
+    expect(new Set(sent)).toEqual(new Set(['http://localhost:3000/site-refresh']))
+  } finally {
+    vi.unstubAllEnvs()
+    vi.unstubAllGlobals()
+  }
 })
