@@ -18,7 +18,7 @@ The owner approved the Phase 4 plan on 15 December 2026, choosing the first opti
 
 | # | Question | Chosen | Also considered |
 |---|---|---|---|
-| W1 | How pages get fresh content | Content is kept in a cache that is cleared the moment something is published. Pages are put together on each visit from that cache. The build needs no database | Next.js "Cache Components" |
+| W1 | How pages get fresh content | Content is kept in a cache that is cleared the moment something is published. Pages are put together on each visit from that cache (replaced by ready-made pages in ADR-0029 Q12). The build needs no database | Next.js "Cache Components" |
 | W2 | How editors preview a draft | Both: a Preview button that opens the real page with the draft in a new tab, and a panel beside the form that refreshes on every "Save draft" | Button only; panel only |
 | W3 | What the consent banner asks | One question for all tracking: "Accept" and "Reject", the same size, and "Cookie settings" in the footer | Separate switches for measuring and advertising |
 | W4 | How long the answer is kept | 6 months | 12 months |
@@ -38,7 +38,7 @@ The owner approved the Phase 4 plan on 15 December 2026, choosing the first opti
 
 - One module reads all content through Payload's local API. Each read is cached with tags. Payload hooks clear the tags of whatever was saved, with an immediate expiry, so the next visit renders fresh.
 - If the database can't be reached, the cached copy keeps being served. A page that was never cached gets a short "try again" page with status 503 and no company details.
-- No page content is kept in code, not even as a fallback (REQ-015).
+- No page content is kept in code, not even as a fallback (REQ-015). Changed by ADR-0029: a saved copy is kept as data, outside the code.
 
 ## Consequences
 

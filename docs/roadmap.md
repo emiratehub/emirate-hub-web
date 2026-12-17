@@ -12,12 +12,13 @@ Each phase is a GitHub milestone with its own detailed plan. A phase's plan is w
 | 2. Content model | REQ-002, 003, 004, 006, 008, 009, 011, 042 | Phase 1 is done |
 | 3. Content import | REQ-020, 021, 022, 024 | Phase 2 is done |
 | 4. Website | REQ-007, 010, 012, 014, 015, 023, 030, 031, 032, 053, 064 | Phase 3 is done |
+| 4B. CMS and website improvements | REQ-015 (changed), 066 to 084 | Phase 4 is done |
 | 5. CRM connection | REQ-040, 041, 043, 044, 052, 054 | Phase 2 and 0B are done. Can run beside phases 3 and 4 |
 | 6. Ready to launch | REQ-056, 060, 061, 062, 063, 065 | Phases 4 and 5 are done; N3 and N5 are answered |
 | 7. Launch | none (runs the three launch steps) | Phase 6 is done; N4 and N6 are answered; the owner says go |
 | 8. Close down | none | 30 days after the last launch step |
 
-All 41 requirements appear once. Work on one may begin earlier than the phase that finishes it.
+All 60 requirements appear once. REQ-015 was finished in Phase 4 and is reopened in 4B, because the owner changed it. Work on one may begin earlier than the phase that finishes it.
 
 ## Detailed plans
 
@@ -28,6 +29,7 @@ All 41 requirements appear once. Work on one may begin earlier than the phase th
 | 2 | [Issues in the Phase 2 milestone](https://github.com/emiratehub/emirate-hub-web/milestone/4) | Approved 14 December 2026. Done in pull requests #54 to #60 and #63. Its eight requirements are done. Small leftovers are in #62 |
 | 3 | [Issues in the Phase 3 milestone](https://github.com/emiratehub/emirate-hub-web/milestone/5) | Approved 15 December 2026. Done in pull requests #71 to #75 and #78. Its four requirements are done. Small leftovers are in #77 |
 | 4 | [Issues in the Phase 4 milestone](https://github.com/emiratehub/emirate-hub-web/milestone/6) | Approved 15 December 2026. Done in pull requests #90 to #108. Its eleven requirements are done. The Phase 2 leftovers in #62 were fixed in #106, and the review fixes in #108. Two questions wait on the owner: text colour contrast (#104) and the About page map (#107) |
+| 4B | Decided in #113 to #119 and [ADR-0029](decisions/0029-cms-and-website-improvements.md). The plan follows, for the owner to approve | |
 | 0B, and 5 to 8 | Not written yet | |
 
 ## What 0B will cover

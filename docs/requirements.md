@@ -21,7 +21,7 @@ Each requirement has a permanent ID that is never reused.
 | REQ-012 | Changing a brand colour updates the whole website, and a warning appears if text would be hard to read | Spec | 4 | Done |
 | REQ-013 | Images need alt text | Spec | 1 | Done |
 | REQ-014 | Privacy Policy and Terms are real, editable pages, linked from the footer | Spec | 4 | Done |
-| REQ-015 | No page content is kept as a backup in code. If Payload is down, visitors see the last good page | Spec | 4 | Done |
+| REQ-015 | No page content is kept in the code. If Payload is down, visitors see the saved copy of the last published content | Spec; changed by the owner, 17 December 2026 (#114) | 4B | Accepted |
 | REQ-020 | Every Sanity field is imported or listed as dropped with a reason | Spec | 3 | Done |
 | REQ-021 | The import can be repeated without creating duplicates | Spec | 3 | Done |
 | REQ-022 | The import writes nothing unless the database is confirmed by name | Spec | 3 | Done |
@@ -48,3 +48,22 @@ Each requirement has a permanent ID that is never reused.
 | REQ-063 | A named person is alerted when the website, CRM or API is down, or errors rise | Spec | 6 | Accepted |
 | REQ-064 | Pages meet the agreed speed and accessibility targets | Spec | 4 | Done |
 | REQ-065 | There is an editor guide, plus runbooks for releasing, rolling back, restoring and launching | Spec | 6 | Accepted |
+| REQ-066 | Every word, picture and link a visitor sees or hears comes from Payload, including buttons, form messages, the 404 and "try again" pages, the cookie banner and screen-reader labels | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-067 | The website reads content through one data layer. `CONTENT_SOURCE` picks `auto`, `cms`, `copy` or `none`; `none` also skips every cache; the live site refuses `none` | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-068 | Every publish saves a copy of all published content as files. In `auto`, the copy is used when Payload doesn't answer within 3 seconds, and that is logged. If neither can be read, the "try again" page shows | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-069 | Published pictures load when the database is down. Pictures used only in drafts stay private | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-070 | Pages are ready-made and rebuilt when anything is published. After a release, every sitemap page is opened once automatically | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-071 | Browsers keep pictures for a year, and a replaced picture gets a new address | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-072 | Each picture place has optional phone and tablet pictures. Uploads become WebP copies at 480, 768, 1280 and 1920 px, uploads wider than 2560 px are scaled down, the focus point stays in view, and phone and tablet pictures use the main alt text unless they have their own | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-073 | robots.txt lets search engines in on the live site only. Its safety rules are fixed, and admins can add addresses to keep out | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-074 | Every page and item has "Show in sitemap". Hidden ones are left out, and the sitemap updates on publish | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-075 | Site-wide search settings (default sharing picture, title ending, default description, X account, Google and Bing ownership codes) are editable, and every page has a canonical address with an optional override | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-076 | Business type, areas served and map position are editable, and the business details for search engines use them, with hours and address from Company details and automatic breadcrumbs | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-077 | The logo and the browser-tab icon are uploaded on the Brand page | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-078 | Each service has its own Service Overview rows (label, value, optional highlight). "100% Guaranteed" is not carried over | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-079 | Publishing and unpublishing can be scheduled for posts, services, pages and legal pages, shown in Dubai time | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-080 | Admins manage a list of redirects, and changing a service's or post's web name adds a redirect automatically | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-081 | Search boxes show a Google-style preview, with counters that warn above 60 and 160 characters without blocking a save | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-082 | Posts pick an author from an Authors list (name, photo, role, short bio, LinkedIn), shown on the post; existing names are moved over | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-083 | Starter Privacy Policy and Terms exist as unpublished drafts in the practice CMS, marked as needing a qualified check | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-084 | The ten import problems listed in #77 are fixed | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |

@@ -1,0 +1,85 @@
+---
+status: Accepted
+date: 2026-12-17
+deciders: fasluolassery
+requirements: [REQ-015, REQ-066, REQ-067, REQ-068, REQ-069, REQ-070, REQ-071, REQ-072, REQ-073, REQ-074, REQ-075, REQ-076, REQ-077, REQ-078, REQ-079, REQ-080, REQ-081, REQ-082, REQ-083, REQ-084]
+issue: "#113"
+---
+
+# ADR-0029: Choose how the CMS and website improve in Phase 4B
+
+## Context and problem
+
+Phase 4 moved the website to Payload. Before the CRM work, the owner asked for more:
+- every word and picture from Payload, with nothing fixed in the code;
+- a backup copy of the content, with a switch;
+- full search settings in the CMS;
+- proper caching;
+- pictures for each device;
+- editor tools: scheduling, redirects, a Google preview and authors.
+
+The owner decided every question, in seven rounds recorded in #113 to #119.
+
+## Options considered and decision
+
+"Chosen" is the owner's pick, with any note they added.
+
+| # | Question | Chosen | Also considered |
+|---|---|---|---|
+| Q1 | Which items "23, 23, 24" meant | E2, E3, E4: the service-page claims, scheduled publishing, redirects in the admin | Something else |
+| Q2 | How the backup content works | A saved copy of the published content, refreshed on every publish, with a server setting to switch between Payload and the copy. , read from Payload normally and use the copy only when Payload is down. How the switch behaves: see Q2b | A copy written in the code; No backup |
+| Q2b | How the switch behaves | Automatic with a manual override: `CONTENT_SOURCE` is `auto` (Payload first, the copy only when Payload doesn't answer), or `cms`, or `copy`; a switch to the copy is logged | Automatic only; Manual only |
+| Q3 | Where this goes in the roadmap | A new Phase 4B, before the CRM work | Part of Phase 6 |
+| Q4 | How decisions are recorded | One ADR (ADR-0029) with a row per question, and each round in one issue | One issue per question |
+| Q5 | How far "no fixed text in the website code" goes | Every word a visitor can see or hear, including buttons, form messages, the 404 and "try again" pages, the cookie banner and screen-reader labels | The same, except screen-reader labels and form errors; Only the page labels in E1 |
+| Q6 | Where those words live in the admin | Next to where they appear, with shared words on a new "Site text" settings page | All on one "Site text" page; On each item |
+| Q7 | Where the backup copy is kept | Files on the server, in a folder outside the code, rewritten on every publish | A second database; Cloud storage |
+| Q8 | Pictures when the database is down | Published pictures served as plain files, without asking the database; draft-only pictures stay behind Payload's check | Keep them all behind Payload |
+| Q9 | How long the site waits for Payload before using the copy | 3 seconds. The owner also asked for a `none` setting, so `CONTENT_SOURCE` is `auto`, `cms`, `copy` or `none`. `none` reads neither, for testing what visitors get with no content | 1 second; 10 seconds |
+| Q10 | When neither Payload nor the copy can be read | The "try again" page (status 500, #92) | The same, plus an alert (Phase 6) |
+| Q11 | With the source set to `none`, skip the memory cache too | Yes | No |
+| Q11b | What `none` shows | Every page with empty content: layout, header and footer, with sections that have no content left out. `none` switches off every content source (Payload, the copy, the memory cache and ready-made pages), so any text still showing must be written in the code | The "try again" page; Both, with a separate `offline` setting |
+| Q11c | Where `none` can be used | On a computer and on test servers only; the live site refuses it and uses `auto` | Anywhere |
+| Q12 | How pages are made | Ready-made pages, rebuilt on publish; the cookie answer is read in the browser | Built on every visit (today) |
+| Q13 | What publishing clears | Everything (today) | Only pages that use the changed item |
+| Q14 | How long browsers keep pictures | One year, with a new file name whenever a picture is replaced | One day; Not at all (today) |
+| Q15 | Fill the cache straight after a release | The server opens every sitemap page itself | The first visitors fill it |
+| Q16 | robots.txt | The live site lets search engines in and every other server blocks them automatically; the safety rules stay fixed; single pages are hidden with the existing tick box; an optional list of extra addresses to keep out | The same, without the list; A manual switch in the admin |
+| Q17 | The sitemap | Automatic, with "Show in sitemap" on every page and item; hidden pages are left out; updated on publish | The same, plus priority and change frequency; As today |
+| Q18 | Search settings for the whole site | Default sharing picture, title ending, default description, X account name, Google and Bing ownership codes | Only the sharing picture and title ending |
+| Q19 | The canonical address | Automatic for every page, with an optional override box | Automatic only; None (today) |
+| Q20 | Business details for Google | A section in the admin for business type, areas served and map position; hours and address from Company details; automatic breadcrumbs | From Company details only |
+| Q21 | The logo and browser-tab icon | Uploaded on the Brand page | Files in the code |
+| Q22 | Separate pictures per device | Optional phone and tablet pictures in every picture place; empty ones use the desktop picture, cropped around its focus point | An optional phone picture only; All three required |
+| Q23 | Screen widths | Phone up to 767 px, tablet 768–1023 px, desktop 1024 px and wider | 639 / 640–1279 / 1280 |
+| Q24 | Smaller copies | Payload makes WebP copies at 480, 768, 1280 and 1920 px on upload, and the site picks one per screen | Next.js resizes on request |
+| Q25 | Very large uploads | Scaled down to 2560 px wide on upload | Kept as they are |
+| Q26 | Keeping the important part in view | One focus point per picture, kept in view on every screen | A crop box per device |
+| Q27 | Alt text for phone and tablet pictures | The main picture's alt text unless they have their own | Always their own |
+| Q28 | The Service Overview box | A free list of rows per service: label, value, optional highlight | Four fixed rows with editable values; Remove it |
+| Q29 | What the box starts with | Today's wording except "100% Guaranteed", until the owner decides which services can promise it | Today's wording, including "100% Guaranteed"; Empty |
+| Q30 | What can be scheduled | Publishing and unpublishing, for posts, services, pages and legal pages | Publishing posts only |
+| Q31 | Time shown for schedules | Dubai time (GMT+4) | Each editor's computer time |
+| Q32 | Redirects | A Redirects list in the admin, plus an automatic redirect when a service's or post's web name changes | The list only |
+| Q33 | Who manages redirects | Admins only | Editors too |
+| Q34 | The Google preview | Preview with live counters that warn but still allow saving | Saving blocked while too long |
+| Q35 | When text is too long | Title over 60 characters, description over 160 | Measured width, like Google |
+| Q36 | Authors | An Authors list (name, photo, role, short bio, LinkedIn); each post picks one; typed names moved over | Authors are admin accounts |
+| Q37 | Author pages | Shown on each post only | A page per author too |
+| Q38 | Privacy Policy and Terms | Claude writes starter drafts from what the site does, saved as unpublished drafts in the practice CMS and marked as needing a qualified check (N6) | The owner provides the text; A generator |
+| Q39 | Clean-up items | All four: C1 import problems (#77), C2 the review's small findings, C3 unused fonts, C4 the slow picture test | C1 and C2; None |
+
+## What this changes from earlier decisions
+
+- **REQ-015.** Content still never lives in the code. But a saved copy of the last published content is now kept as files and used when Payload is down (Q2, Q7). ADR-0026's "no page content is kept in code, not even as a fallback" now means "not in the code": the copy is data, rewritten on every publish.
+- **ADR-0026 W1.** "Pages are put together on each visit" is replaced by ready-made pages that are rebuilt on publish (Q12). To make that possible, the cookie answer is read in the browser.
+
+## Consequences
+
+- Good: no fixed text anywhere, so editors can change every word, and `none` proves it
+- Good: the site keeps working, pictures included, when the database is down, even right after a release
+- Good: faster pages and pictures, and full control of search settings in the admin
+- Cost: more settings for editors to look after
+- Cost: a folder of copied content and picture sizes on the server, which also needs backing up (Phase 6)
+- Follow-up: the owner decides which services can promise "100% Guaranteed" (Q29)
+- Follow-up: someone qualified checks the legal drafts before they go live (Q38, N6)
