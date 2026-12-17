@@ -62,7 +62,7 @@ export default async function ServicesPage() {
     <main>
       <StructuredData data={[breadcrumbSchema, collectionSchema]} />
       {sections.hero && <ServicesHero data={sections.hero} />}
-      <ServicesList services={sections.list} />
+      <ServicesList services={sections.list} enquireButton={page.words.enquireButton} />
       {sections.additional && <AdditionalServices data={sections.additional} />}
       {sections.faq && <ServicesFaq data={sections.faq} />}
       {sections.cta && <ServicesCta data={sections.cta} />}

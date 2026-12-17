@@ -8,7 +8,9 @@ const service = (webName: string, type: string, position: number, extra = {}) =>
   ({ id: webName, title: webName.toUpperCase(), webName, type, position, tag: 'TAG', description: 'D', image: pic(`${webName}.jpg`), keyFeatures: [{ text: 'One' }], ...extra }) as never
 const banking = service('banking', 'main', 2, { timeline: '3 days', authority: 'DED', steps: [{ title: 'Ask', description: 'We talk' }, { title: 'Get', description: 'Done' }] })
 const services = [service('setup', 'main', 1), banking, service('golden-visa', 'main', 3), service('tax', 'main', 4), service('pro', 'additional', 1), service('licence-deal', 'offer', 1)]
-const words = { mainFeaturesHeading: 'Key Highlights:', mainButtonText: 'LEARN MORE', additionalFeaturesHeading: 'Includes:', additionalButtonText: 'ENQUIRE SERVICE' }
+import { SERVICE_WORDS } from '../../../src/import/start-text'
+
+const words = { ...SERVICE_WORDS, mainFeaturesHeading: 'Key Highlights:', mainButtonText: 'LEARN MORE', additionalFeaturesHeading: 'Includes:', additionalButtonText: 'ENQUIRE SERVICE' }
 const page = {
   hero: { shown: true, title: 'Services for ', highlight: 'growth', subheading: 'S', text: 'T', buttonText: 'TALK', picture: pic('hero.jpg') },
   words,

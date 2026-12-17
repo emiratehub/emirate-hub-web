@@ -1,5 +1,6 @@
 "use client";
 
+import type { BlogWords } from "@/src/web/blog";
 import { useEffect, useState, useMemo } from "react";
 import SitePicture from "@/components/common/SitePicture";
 import Link from "next/link";
@@ -21,6 +22,8 @@ interface BlogsListProps {
   selectedCategory?: string;
   onSelectCategory?: (category: string) => void;
   searchQuery?: string;
+  /** REQ-066: the words on the list, from the Blog page settings. */
+  words?: BlogWords | null;
 }
 
 export default function BlogsList({
@@ -29,6 +32,7 @@ export default function BlogsList({
   selectedCategory = "all",
   onSelectCategory,
   searchQuery = "",
+  words = null,
 }: BlogsListProps) {
   const [internalCategory, setInternalCategory] = useState<string>(selectedCategory);
   const [copiedId, setCopiedId] = useState<string | null>(null);
@@ -241,7 +245,7 @@ export default function BlogsList({
               onClick={() => handleCategoryChange("all")}
               className="px-6 py-3 rounded-full bg-primary text-white text-xs font-bold uppercase tracking-wider shadow-sm hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] transition-all cursor-pointer"
             >
-              Show All Articles
+              {words?.showAll}
             </button>
           </div>
         )}
@@ -281,7 +285,7 @@ export default function BlogsList({
                   {/* Featured Badge */}
                   <div className="absolute bottom-5 left-5 z-10">
                     <span className="px-3 py-1 rounded-full bg-primary text-white text-[11px] font-bold tracking-widest uppercase shadow-md">
-                      Featured Story
+                      {words?.featured}
                     </span>
                   </div>
                 </div>
@@ -353,8 +357,8 @@ export default function BlogsList({
                       <button
                         type="button"
                         onClick={(e) => handleShare(e, featuredBlog.id)}
-                        title="Copy link"
-                        aria-label="Share article"
+                        title={words?.copyLink}
+                        aria-label={words?.shareArticle}
                         className="sm:hidden p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-800 transition-colors cursor-pointer shrink-0"
                       >
                         <FiShare2 className="w-4 h-4" />
@@ -367,15 +371,15 @@ export default function BlogsList({
                     <button
                       type="button"
                       onClick={(e) => handleShare(e, featuredBlog.id)}
-                      title="Copy link"
-                      aria-label="Share article"
+                      title={words?.copyLink}
+                      aria-label={words?.shareArticle}
                       className="hidden sm:flex p-2.5 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-800 transition-colors cursor-pointer shrink-0"
                     >
                       <FiShare2 className="w-4 h-4" />
                     </button>
 
                     <span className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-full bg-primary/10 text-primary text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 group-hover:bg-primary group-hover:text-white transition-all shadow-xs sm:shadow-none">
-                      <span>Read Article</span>
+                      <span>{words?.readArticle}</span>
                       <FiArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
                     </span>
                   </div>
@@ -488,8 +492,8 @@ export default function BlogsList({
                         <button
                           type="button"
                           onClick={(e) => handleShare(e, blog.id)}
-                          title="Copy article link"
-                          aria-label="Share article"
+                          title={words?.copyLink}
+                          aria-label={words?.shareArticle}
                           className="p-2 rounded-full hover:bg-gray-100 text-gray-400 hover:text-gray-700 transition-colors cursor-pointer"
                         >
                           <FiShare2 className="w-4 h-4" />
@@ -511,7 +515,7 @@ export default function BlogsList({
         {copiedId && (
           <div className="fixed bottom-6 right-6 z-50 bg-gray-950 text-white text-xs px-4 py-3 rounded-full shadow-2xl flex items-center gap-2.5 border border-white/10 animate-fade-in">
             <FiCheckCircle className="text-primary w-4 h-4" />
-            <span className="font-medium">Article link copied to clipboard!</span>
+            <span className="font-medium">{words?.copiedNotice}</span>
           </div>
         )}
       </div>

@@ -3,7 +3,7 @@ import BlogFeed from "@/components/blog/BlogFeed";
 import StructuredData from "@/components/seo/StructuredData";
 import { buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
 import { blogSections } from "@/src/web/blog";
-import { getBlogPage, getGlobalSeo, getPosts } from "@/src/web/content";
+import { getBlogPage, getGlobalSeo, getPosts, getSettings } from "@/src/web/content";
 import { pageMetadata } from "@/src/web/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -12,12 +12,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function BlogPage() {
-  const [page, posts, globalSeo] = await Promise.all([
+  const [page, posts, globalSeo, settings] = await Promise.all([
     getBlogPage(),
     getPosts(),
     getGlobalSeo(),
+    getSettings(),
   ]);
-  const { hero, list } = blogSections(page, posts);
+  const path = settings.siteText?.screenReader;
+  const { hero, list } = blogSections(page, posts, { home: path?.home ?? "", blog: path?.blog ?? "" });
 
   const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
   const breadcrumbSchema = buildBreadcrumbSchema([
@@ -46,7 +48,7 @@ export default async function BlogPage() {
   return (
     <main>
       <StructuredData data={[breadcrumbSchema, blogListingSchema]} />
-      <BlogFeed heroData={hero} blogsData={list} />
+      <BlogFeed heroData={hero} blogsData={list} words={page?.words ?? null} />
     </main>
   );
 }

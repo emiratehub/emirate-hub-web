@@ -53,7 +53,7 @@ export default async function LegalPage({ params }: PageProps) {
           className="flex items-center gap-2 text-xs sm:text-sm text-gray-500 mb-6"
         >
           <Link href="/" className="hover:text-gray-900 transition-colors">
-            Home
+            {text?.screenReader.home}
           </Link>
           <FiChevronRight className="w-3.5 h-3.5 text-gray-400" />
           <span className="text-primary font-semibold">{page.title}</span>

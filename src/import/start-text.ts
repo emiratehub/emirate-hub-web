@@ -50,7 +50,7 @@ export const SITE_TEXT = {
     success: 'Thank you! Your inquiry has been received. Our team will get back to you shortly.',
     failed: 'Something went wrong. Please check your details and try again.',
   },
-  screenReader: { breadcrumb: 'Breadcrumb' },
+  screenReader: { breadcrumb: 'Breadcrumb', home: 'Home', services: 'Services', blog: 'Blog' },
   notFound: {
     badge: 'ERROR 404 • PAGE NOT FOUND',
     titleStart: "Looks Like You've",
@@ -76,4 +76,51 @@ export const HOME_TEXT = {
 export const ABOUT_TEXT = {
   mapNote: 'The map comes from Google, which may set its own cookies when it loads.',
   showMap: 'Show map',
+}
+
+/** REQ-066 (Q41): today's wording on the services list and service pages that the code held. */
+export const SERVICE_WORDS = {
+  enquireButton: 'ENQUIRE NOW',
+  backLink: 'Back to All Services',
+  includedLabel: 'Included Features',
+  stepsHeading: 'How It Works',
+  stepsText: 'Our clear, streamlined 3-step execution process for guaranteed turnaround.',
+  overviewHeading: 'Service Overview',
+  consultNote: 'Free 1-on-1 strategic consultation included',
+  helpBadge: 'EXPERT ASSISTANCE',
+  helpTitle: 'Have specific questions?',
+  helpText: 'Our Dubai-based corporate specialists are ready to guide you through licenses, visas, and banking setups.',
+  helpButton: 'Speak with an advisor',
+  moreBadge: 'MORE SOLUTIONS',
+  moreHeading: 'Explore Other Corporate Services',
+  allServices: 'View All Services',
+  detailsLink: 'View Service Details',
+}
+
+/** REQ-066 (Q41): today's wording on the blog list and posts that the code held. */
+export const BLOG_WORDS = {
+  allTopics: 'All Articles',
+  minRead: 'min read',
+  showAll: 'Show All Articles',
+  featured: 'Featured Story',
+  readArticle: 'Read Article',
+  shareArticle: 'Share Article',
+  copyLink: 'Copy link',
+  linkCopied: 'Link Copied!',
+  copiedNotice: 'Article link copied to clipboard!',
+  shareThis: 'Share this article',
+  shareLinkedIn: 'Share on LinkedIn',
+  shareX: 'Share on X',
+  takeaways: 'Executive Advisory Takeaways',
+  aboutAuthor: 'About the Author',
+  backLink: 'Back to All Articles',
+  helpBadge: 'Need Advisory Assistance?',
+  helpTitle: 'Speak with Our Corporate Advisors',
+  helpText: 'Receive customized structuring guidance on UAE setup, VAT registrations, corporate tax, and trade licenses.',
+  helpPoint1: '100% FTA & Ministry Compliant',
+  helpPoint2: '3-5 Business Days Fast Turnaround',
+  helpPoint3: 'Dedicated Relationship Manager',
+  helpButton: 'Book Free Consultation',
+  contents: 'Table of Contents',
+  allArticles: 'View All Articles',
 }

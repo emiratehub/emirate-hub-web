@@ -1,5 +1,9 @@
 "use client";
 
+import { useSiteText } from "@/components/common/SiteText";
+import type { ServicesPage } from "@/payload-types";
+
+type ServicePageWords = ServicesPage["words"];
 import SitePicture from "@/components/common/SitePicture";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -18,12 +22,16 @@ import type { ServiceDetailData } from "@/types/service/serviceDetail";
 interface ServiceDetailProps {
   service: ServiceDetailData;
   relatedServices: ServiceDetailData[];
+  /** REQ-066: the words on every service page, from the Services page settings. */
+  words: ServicePageWords;
 }
 
 export default function ServiceDetail({
   service,
   relatedServices,
+  words,
 }: ServiceDetailProps) {
+  const path = useSiteText()?.screenReader;
   const router = useRouter();
 
   return (
@@ -36,23 +44,23 @@ export default function ServiceDetail({
             className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white border border-gray-200 text-xs sm:text-sm font-semibold text-gray-700 hover:text-primary hover:border-primary/40 shadow-xs transition-all duration-300 group"
           >
             <FiArrowLeft className="w-3.5 h-3.5 text-gray-500 group-hover:-translate-x-1 group-hover:text-primary transition-all duration-300" />
-            <span>Back to All Services</span>
+            <span>{words.backLink}</span>
           </Link>
 
           {/* Breadcrumbs */}
           <nav
-            aria-label="Breadcrumb"
+            aria-label={path?.breadcrumb}
             className="flex items-center gap-2 text-xs sm:text-sm text-gray-400"
           >
             <Link href="/" className="hover:text-gray-900 transition-colors">
-              Home
+              {path?.home}
             </Link>
             <FiChevronRight className="w-3.5 h-3.5 text-gray-400" />
             <Link
               href="/services"
               className="hover:text-gray-900 transition-colors"
             >
-              Services
+              {path?.services}
             </Link>
             <FiChevronRight className="w-3.5 h-3.5 text-gray-400" />
             <span className="text-primary font-semibold truncate max-w-[180px] sm:max-w-xs">
@@ -105,7 +113,7 @@ export default function ServiceDetail({
                   {service.featuresHeading}
                 </h2>
                 <span className="text-xs font-semibold text-primary uppercase tracking-wider bg-primary/10 px-3 py-1 rounded-full">
-                  Included Features
+                  {words.includedLabel}
                 </span>
               </div>
 
@@ -129,10 +137,10 @@ export default function ServiceDetail({
             {/* How It Works (Simple 3 Steps) */}
             <div className="bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/90 shadow-xs">
               <h2 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight mb-2">
-                How It Works
+                {words.stepsHeading}
               </h2>
               <p className="text-xs sm:text-sm text-gray-500 font-light mb-6">
-                Our clear, streamlined 3-step execution process for guaranteed turnaround.
+                {words.stepsText}
               </p>
 
               <div className="space-y-4">
@@ -163,7 +171,7 @@ export default function ServiceDetail({
             {/* Quick Specs Card */}
             <div className="bg-white rounded-3xl p-6 sm:p-7 border border-gray-200/90 shadow-sm">
               <h3 className="text-base font-bold text-gray-900 tracking-tight mb-5 pb-3 border-b border-gray-100">
-                Service Overview
+                {words.overviewHeading}
               </h3>
 
               <div className="space-y-4 text-xs sm:text-sm">
@@ -223,7 +231,7 @@ export default function ServiceDetail({
                   <FiArrowRight className="w-4 h-4" />
                 </button>
                 <p className="text-[11px] text-gray-400 text-center mt-2.5 font-light">
-                  Free 1-on-1 strategic consultation included
+                  {words.consultNote}
                 </p>
               </div>
             </div>
@@ -232,19 +240,19 @@ export default function ServiceDetail({
             <div className="rounded-3xl p-6 bg-gradient-to-br from-(--brand-darkBackground) to-(--brand-darkBackground) text-white shadow-xl relative overflow-hidden">
               <div className="absolute top-0 right-0 w-32 h-32 bg-primary/20 rounded-full blur-2xl pointer-events-none" />
               <span className="text-[10px] font-bold tracking-widest text-primary uppercase block mb-1.5">
-                EXPERT ASSISTANCE
+                {words.helpBadge}
               </span>
               <h4 className="text-base sm:text-lg font-bold text-white tracking-tight mb-2">
-                Have specific questions?
+                {words.helpTitle}
               </h4>
               <p className="text-xs text-gray-300 font-light leading-relaxed mb-4">
-                Our Dubai-based corporate specialists are ready to guide you through licenses, visas, and banking setups.
+                {words.helpText}
               </p>
               <Link
                 href={`/?slug=${encodeURIComponent(service.id)}&service=${encodeURIComponent(service.title)}#contact-us`}
                 className="inline-flex items-center gap-2 text-xs font-bold text-primary hover:text-white transition-colors"
               >
-                <span>Speak with an advisor</span>
+                <span>{words.helpButton}</span>
                 <FiArrowRight className="w-3.5 h-3.5" />
               </Link>
             </div>
@@ -257,17 +265,17 @@ export default function ServiceDetail({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
               <div>
                 <span className="text-xs font-bold text-primary tracking-widest uppercase block mb-1">
-                  MORE SOLUTIONS
+                  {words.moreBadge}
                 </span>
                 <h2 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
-                  Explore Other Corporate Services
+                  {words.moreHeading}
                 </h2>
               </div>
               <Link
                 href="/services"
                 className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-primary hover:text-gray-900 transition-colors"
               >
-                <span>View All Services</span>
+                <span>{words.allServices}</span>
                 <FiArrowRight className="w-4 h-4" />
               </Link>
             </div>
@@ -305,7 +313,7 @@ export default function ServiceDetail({
                   </div>
 
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-primary pt-2 border-t border-gray-100 group-hover:translate-x-1 transition-transform">
-                    <span>View Service Details</span>
+                    <span>{words.detailsLink}</span>
                     <FiArrowRight className="w-3.5 h-3.5" />
                   </div>
                 </Link>

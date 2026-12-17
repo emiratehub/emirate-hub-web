@@ -116,13 +116,13 @@ const main = async () => {
     data: {
       ...published,
       hero: { title: 'Our', highlight: 'services', subheading: 'Sample.', text: 'Sample services text.', buttonText: 'Contact us', picture: pics[2] },
-      words: { mainFeaturesHeading: 'Included', mainButtonText: 'View details', additionalFeaturesHeading: 'Also included', additionalButtonText: 'Ask us' },
+      words: { enquireButton: 'Sample enquireButton', backLink: 'Sample backLink', includedLabel: 'Sample includedLabel', stepsHeading: 'Sample stepsHeading', stepsText: 'Sample stepsText', overviewHeading: 'Sample overviewHeading', consultNote: 'Sample consultNote', helpBadge: 'Sample helpBadge', helpTitle: 'Sample helpTitle', helpText: 'Sample helpText', helpButton: 'Sample helpButton', moreBadge: 'Sample moreBadge', moreHeading: 'Sample moreHeading', allServices: 'Sample allServices', detailsLink: 'Sample detailsLink', mainFeaturesHeading: 'Included', mainButtonText: 'View details', additionalFeaturesHeading: 'Also included', additionalButtonText: 'Ask us' },
       additional: { badge: 'More', title: 'Other', highlight: 'help', text: 'Sample text.' },
       faq: { badge: 'FAQ', title: 'Common', highlight: 'questions', text: 'Sample.', searchHint: 'Search questions', questions: [{ category: 'General', question: 'Is this real?', answer: 'No.' }], helpTitle: 'Need help?', helpText: 'Ask us.', helpButtonText: 'Call', helpWhatsappText: 'WhatsApp' },
       banner: { badge: 'Start', title: 'Ready?', text: 'Sample banner.', buttonText: 'Begin' },
     },
   })
-  await payload.updateGlobal({ user, slug: 'blog-page', data: { ...published, hero: { badge: 'Blog', title: 'Sample', highlight: 'insights', subtitle: 'Sample.', text: 'Made-up posts.' }, highlightedPost: post.id } })
+  await payload.updateGlobal({ user, slug: 'blog-page', data: { ...published, words: { allTopics: 'Sample allTopics', minRead: 'Sample minRead', showAll: 'Sample showAll', featured: 'Sample featured', readArticle: 'Sample readArticle', shareArticle: 'Sample shareArticle', copyLink: 'Sample copyLink', linkCopied: 'Sample linkCopied', copiedNotice: 'Sample copiedNotice', shareThis: 'Sample shareThis', shareLinkedIn: 'Sample shareLinkedIn', shareX: 'Sample shareX', takeaways: 'Sample takeaways', aboutAuthor: 'Sample aboutAuthor', backLink: 'Sample backLink', helpBadge: 'Sample helpBadge', helpTitle: 'Sample helpTitle', helpText: 'Sample helpText', helpPoint1: 'Sample helpPoint1', helpPoint2: 'Sample helpPoint2', helpPoint3: 'Sample helpPoint3', helpButton: 'Sample helpButton', contents: 'Sample contents', allArticles: 'Sample allArticles' }, hero: { badge: 'Blog', title: 'Sample', highlight: 'insights', subtitle: 'Sample.', text: 'Made-up posts.' }, highlightedPost: post.id } })
 
   // REQ-068: writes the saved copy, which also lists the pictures the website may serve (REQ-069).
   // REQ-066: made-up shared wording. The send button is a 60-character Arabic label (Review Focus 4).
@@ -131,7 +131,7 @@ const main = async () => {
     footer: { headOffice: 'Sample office', mapLink: 'Sample map link', quickLinks: 'Sample links', services: 'Sample services heading', hours: 'Sample hours', closed: 'Sample closed', legal: 'Sample legal', social: 'Sample social', instagram: 'Sample Instagram', youtube: 'Sample YouTube', linkedin: 'Sample LinkedIn', facebook: 'Sample Facebook', twitter: 'Sample X' },
     cookieBanner: { title: 'Sample cookies', text: 'A sample cookie question.', reject: 'Reject', accept: 'Accept', settings: 'Sample cookie settings' },
     enquiryForm: { intro: 'A sample form introduction.', service: 'Sample service list', chooseService: 'Sample choose a service', otherBusiness: 'Sample other', name: 'Sample name', email: 'Sample email', countryCode: 'Sample country code', countrySearch: 'Sample country search', noCountry: 'Sample no country', request: 'Sample request', notRobot: 'Sample tick box', submit: ARABIC_60, submitting: 'Sample sending', success: 'Sample sent.', failed: 'Sample failed.' },
-    screenReader: { breadcrumb: 'Sample path' },
+    screenReader: { breadcrumb: 'Sample path', home: 'Sample path home', services: 'Sample path services', blog: 'Sample path blog' },
     notFound: { badge: 'Sample badge', titleStart: 'Sample lost', titleEnd: 'Sample page.', text: 'A sample not-found text.', home: 'Sample home', services: 'Sample services', help: 'Sample help?', helpLink: 'Sample help link' },
   } })
   await refreshAll(payload)

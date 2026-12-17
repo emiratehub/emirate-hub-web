@@ -8,9 +8,11 @@ import { ServiceItem } from "@/types/service/servicesList";
 
 interface ServicesListProps {
   services: ServiceItem[];
+  /** REQ-066: the enquiry button on each card, from the Services page settings. */
+  enquireButton: string;
 }
 
-export default function ServicesList({ services }: ServicesListProps) {
+export default function ServicesList({ services, enquireButton }: ServicesListProps) {
   const [activeHash, setActiveHash] = useState<string>("");
 
   const activeServices = useMemo(() => {
@@ -266,7 +268,7 @@ export default function ServicesList({ services }: ServicesListProps) {
                         href={`/?slug=${encodeURIComponent(serviceId)}&service=${encodeURIComponent(service.title)}#contact-us`}
                         className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full border border-gray-300 text-gray-700 hover:border-gray-900 hover:text-gray-900 font-semibold text-xs tracking-wider uppercase transition-all duration-300 cursor-pointer active:scale-95"
                       >
-                        <span>ENQUIRE NOW</span>
+                        <span>{enquireButton}</span>
                       </Link>
                     </div>
                   </div>

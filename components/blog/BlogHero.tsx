@@ -1,5 +1,6 @@
 "use client";
 
+import { useSiteText } from "@/components/common/SiteText";
 import Link from "next/link";
 import { FiChevronRight, FiTrendingUp } from "react-icons/fi";
 import { BlogHeroData } from "@/types/blog/blogHero";
@@ -9,6 +10,7 @@ interface BlogHeroProps {
 }
 
 export default function BlogHero({ data }: BlogHeroProps = {}) {
+  const breadcrumb = useSiteText()?.screenReader.breadcrumb;
   if (!data || !data.active) {
     return null;
   }
@@ -38,7 +40,7 @@ export default function BlogHero({ data }: BlogHeroProps = {}) {
           {/* Breadcrumb Navigation - Only shown if breadcrumb data is active */}
           {data.breadcrumb && (
             <nav
-              aria-label="Breadcrumb"
+              aria-label={breadcrumb}
               className="inline-flex items-center gap-2 text-xs sm:text-sm text-gray-300 mb-6 bg-white/[0.06] border border-white/10 px-4 py-1.5 rounded-full backdrop-blur-md shadow-inner"
             >
               {data.breadcrumb.parentHref && data.breadcrumb.parentLabel && (
