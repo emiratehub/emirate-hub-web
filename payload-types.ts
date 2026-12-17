@@ -108,6 +108,7 @@ export interface Config {
     about: About;
     'services-page': ServicesPage;
     'blog-page': BlogPage;
+    'site-text': SiteText;
     'company-details': CompanyDetail;
     'header-footer': HeaderFooter;
     brand: Brand;
@@ -118,6 +119,7 @@ export interface Config {
     about: AboutSelect<false> | AboutSelect<true>;
     'services-page': ServicesPageSelect<false> | ServicesPageSelect<true>;
     'blog-page': BlogPageSelect<false> | BlogPageSelect<true>;
+    'site-text': SiteTextSelect<false> | SiteTextSelect<true>;
     'company-details': CompanyDetailsSelect<false> | CompanyDetailsSelect<true>;
     'header-footer': HeaderFooterSelect<false> | HeaderFooterSelect<true>;
     brand: BrandSelect<false> | BrandSelect<true>;
@@ -1391,6 +1393,123 @@ export interface BlogPage {
   createdAt?: string | null;
 }
 /**
+ * Words used on every page: buttons, the cookie banner, the enquiry form and more.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-text".
+ */
+export interface SiteText {
+  id: string;
+  header: {
+    /**
+     * Read out by screen readers.
+     */
+    openMenu: string;
+    /**
+     * Read out by screen readers.
+     */
+    closeMenu: string;
+    /**
+     * Read out by screen readers.
+     */
+    quickContact: string;
+    whatsApp: string;
+    /**
+     * Read out by screen readers.
+     */
+    whatsAppHelp: string;
+    /**
+     * The phone number follows it.
+     */
+    call: string;
+  };
+  footer: {
+    headOffice: string;
+    mapLink: string;
+    quickLinks: string;
+    services: string;
+    hours: string;
+    closed: string;
+    legal: string;
+    social: string;
+    /**
+     * Read out by screen readers.
+     */
+    instagram: string;
+    /**
+     * Read out by screen readers.
+     */
+    youtube: string;
+    /**
+     * Read out by screen readers.
+     */
+    linkedin: string;
+    /**
+     * Read out by screen readers.
+     */
+    facebook: string;
+    /**
+     * Read out by screen readers.
+     */
+    twitter: string;
+  };
+  cookieBanner: {
+    title: string;
+    text: string;
+    reject: string;
+    accept: string;
+    /**
+     * In the footer, to change the answer later.
+     */
+    settings: string;
+  };
+  enquiryForm: {
+    /**
+     * Where a page has no text of its own.
+     */
+    intro?: string | null;
+    /**
+     * Read out by screen readers.
+     */
+    service: string;
+    chooseService: string;
+    otherBusiness: string;
+    name: string;
+    email: string;
+    /**
+     * Read out by screen readers. The code follows it.
+     */
+    countryCode: string;
+    countrySearch: string;
+    noCountry: string;
+    request: string;
+    notRobot: string;
+    submit: string;
+    submitting: string;
+    success: string;
+    failed: string;
+  };
+  screenReader: {
+    /**
+     * The "Home / Services / …" line at the top of a page.
+     */
+    breadcrumb: string;
+  };
+  notFound: {
+    badge: string;
+    titleStart: string;
+    titleEnd: string;
+    text: string;
+    home: string;
+    services: string;
+    help: string;
+    helpLink: string;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
  * Used everywhere these details appear. Changes show as soon as you save.
  *
  * This interface was referenced by `Config`'s JSON-Schema
@@ -1882,6 +2001,88 @@ export interface BlogPageSelect<T extends boolean = true> {
         shareDescription?: T;
         shareImage?: T;
         hideFromSearch?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "site-text_select".
+ */
+export interface SiteTextSelect<T extends boolean = true> {
+  header?:
+    | T
+    | {
+        openMenu?: T;
+        closeMenu?: T;
+        quickContact?: T;
+        whatsApp?: T;
+        whatsAppHelp?: T;
+        call?: T;
+      };
+  footer?:
+    | T
+    | {
+        headOffice?: T;
+        mapLink?: T;
+        quickLinks?: T;
+        services?: T;
+        hours?: T;
+        closed?: T;
+        legal?: T;
+        social?: T;
+        instagram?: T;
+        youtube?: T;
+        linkedin?: T;
+        facebook?: T;
+        twitter?: T;
+      };
+  cookieBanner?:
+    | T
+    | {
+        title?: T;
+        text?: T;
+        reject?: T;
+        accept?: T;
+        settings?: T;
+      };
+  enquiryForm?:
+    | T
+    | {
+        intro?: T;
+        service?: T;
+        chooseService?: T;
+        otherBusiness?: T;
+        name?: T;
+        email?: T;
+        countryCode?: T;
+        countrySearch?: T;
+        noCountry?: T;
+        request?: T;
+        notRobot?: T;
+        submit?: T;
+        submitting?: T;
+        success?: T;
+        failed?: T;
+      };
+  screenReader?:
+    | T
+    | {
+        breadcrumb?: T;
+      };
+  notFound?:
+    | T
+    | {
+        badge?: T;
+        titleStart?: T;
+        titleEnd?: T;
+        text?: T;
+        home?: T;
+        services?: T;
+        help?: T;
+        helpLink?: T;
       };
   _status?: T;
   updatedAt?: T;

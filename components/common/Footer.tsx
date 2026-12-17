@@ -1,5 +1,6 @@
 "use client";
 
+import { useSiteText } from "@/components/common/SiteText";
 import SitePicture from "@/components/common/SitePicture";
 import CookieSettingsLink from "@/components/consent/CookieSettingsLink";
 import Link from "next/link";
@@ -20,12 +21,13 @@ import {
 import type { IconType } from "react-icons";
 import type { SiteData } from "@/src/web/site";
 
-const socialIcons: Record<string, { icon: IconType; label: string }> = {
-  instagram: { icon: FaInstagram, label: "Instagram" },
-  youtube: { icon: FaYoutube, label: "YouTube" },
-  linkedin: { icon: FaLinkedinIn, label: "LinkedIn" },
-  facebook: { icon: FaFacebookF, label: "Facebook" },
-  twitter: { icon: FaXTwitter, label: "X Twitter" },
+// The names read out come from Site text (REQ-066).
+const socialIcons: Record<string, { icon: IconType; label: "instagram" | "youtube" | "linkedin" | "facebook" | "twitter" }> = {
+  instagram: { icon: FaInstagram, label: "instagram" },
+  youtube: { icon: FaYoutube, label: "youtube" },
+  linkedin: { icon: FaLinkedinIn, label: "linkedin" },
+  facebook: { icon: FaFacebookF, label: "facebook" },
+  twitter: { icon: FaXTwitter, label: "twitter" },
 };
 
 interface FooterProps {
@@ -33,6 +35,7 @@ interface FooterProps {
 }
 
 export default function Footer({ data }: FooterProps) {
+  const t = useSiteText()?.footer;
   const { quickLinks, footerServices: coreServices, legal, phone, phoneHref, email, hours } = data;
   const socialLinks = data.social.filter((link) => socialIcons[link.platform]);
 
@@ -106,7 +109,7 @@ export default function Footer({ data }: FooterProps) {
                       style={headingStyle}
                       className="text-xs font-semibold uppercase tracking-wider mb-0.5 sm:mb-1"
                     >
-                      Head Office
+                      {t?.headOffice}
                     </h4>
                     <p
                       style={textStyle}
@@ -127,7 +130,7 @@ export default function Footer({ data }: FooterProps) {
                       style={{ color: contactIconColor }}
                       className="inline-flex items-center gap-1.5 text-xs font-medium mt-1.5 sm:mt-2 hover:underline group"
                     >
-                      <span>View on Google Maps</span>
+                      <span>{t?.mapLink}</span>
                       <FiExternalLink className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
                     </a>
                   </div>
@@ -170,7 +173,7 @@ export default function Footer({ data }: FooterProps) {
                 style={columnTitleStyle}
                 className="text-xs sm:text-sm md:text-base font-semibold uppercase tracking-wider mb-3 sm:mb-5"
               >
-                Quick Links
+                {t?.quickLinks}
               </h3>
               <ul className="space-y-2 sm:space-y-3">
                 {quickLinks.map((link, idx) => (
@@ -193,7 +196,7 @@ export default function Footer({ data }: FooterProps) {
                 style={columnTitleStyle}
                 className="text-xs sm:text-sm md:text-base font-semibold uppercase tracking-wider mb-3 sm:mb-5"
               >
-                Core Services
+                {t?.services}
               </h3>
               <ul className="space-y-2 sm:space-y-3">
                 {coreServices.map((service, idx) => (
@@ -218,7 +221,7 @@ export default function Footer({ data }: FooterProps) {
                 style={columnTitleStyle}
                 className="text-sm sm:text-base font-semibold uppercase tracking-wider mb-5"
               >
-                Working Hours
+                {t?.hours}
               </h3>
               <div className="space-y-2.5 text-xs sm:text-sm font-light mb-6">
                 {hours.map((line) => (
@@ -237,7 +240,7 @@ export default function Footer({ data }: FooterProps) {
                 style={headingStyle}
                 className="text-xs font-semibold uppercase tracking-wider mb-2"
               >
-                Legal
+                {t?.legal}
               </h4>
               <div className="flex flex-col space-y-1.5 text-xs font-light">
                 {legal.map((link) => (
@@ -276,7 +279,7 @@ export default function Footer({ data }: FooterProps) {
               style={socialIconStyle}
               className="hidden sm:inline text-xs font-light"
             >
-              Connect with us:
+              {t?.social}
             </span>
             <div className="flex items-center gap-4">
               {socialLinks.map((social, idx) => {
@@ -286,7 +289,7 @@ export default function Footer({ data }: FooterProps) {
                   <a
                     key={idx}
                     href={social.url}
-                    aria-label={label}
+                    aria-label={t?.[label]}
                     style={socialIconStyle}
                     {...(isExternal
                       ? { target: "_blank", rel: "noopener noreferrer" }

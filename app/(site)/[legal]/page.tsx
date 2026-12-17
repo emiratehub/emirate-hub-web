@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FiChevronRight } from "react-icons/fi";
-import { getGlobalSeo, getLegalPages } from "@/src/web/content";
+import { getGlobalSeo, getLegalPages, getSettings } from "@/src/web/content";
 import { pageMetadata } from "@/src/web/seo";
 import { RichTextBody } from "@/src/web/rich-text";
 
@@ -43,12 +43,13 @@ export default async function LegalPage({ params }: PageProps) {
   if (!page) {
     notFound();
   }
+  const text = (await getSettings()).siteText;
 
   return (
     <div className="bg-(--brand-warmBackground)/60 min-h-screen pt-28 sm:pt-36 pb-16 sm:pb-24">
       <div className="site-container max-w-4xl mx-auto">
         <nav
-          aria-label="Breadcrumb"
+          aria-label={text?.screenReader.breadcrumb}
           className="flex items-center gap-2 text-xs sm:text-sm text-gray-500 mb-6"
         >
           <Link href="/" className="hover:text-gray-900 transition-colors">

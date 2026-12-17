@@ -23,6 +23,7 @@ import { headerFooter } from './globals/HeaderFooter'
 import { home } from './globals/Home'
 import { searchTracking } from './globals/SearchTracking'
 import { servicesPage } from './globals/ServicesPage'
+import { siteText } from './globals/SiteText'
 import { withInUseCheck } from './in-use'
 import { withAtOnce } from './at-once'
 import { withPreview } from './preview'
@@ -64,7 +65,7 @@ export const cmsConfig = (
       users({ secureCookies: siteUrl.startsWith('https://') }),
     ],
     globals: [
-      ...[home, about, servicesPage, blogPage],
+      ...[home, about, servicesPage, blogPage, siteText],
       ...[companyDetails, headerFooter, brand, searchTracking],
     ],
     onInit: async (payload) => {

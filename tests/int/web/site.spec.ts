@@ -26,7 +26,7 @@ const headerFooter = {
   copyright: '© 2026 Emirate Hub',
 }
 const legal = [{ title: 'Privacy Policy', webName: 'privacy-policy' }]
-const site = (hasPosts = true) => siteData({ company, headerFooter } as never, { legalPages: legal as never, hasPosts })
+const site = (hasPosts = true) => siteData({ company, headerFooter, siteText: { footer: { closed: 'Closed' } } } as never, { legalPages: legal as never, hasPosts })
 
 it('REQ-010: the header and footer come from Company details and Header and footer', () => {
   expect(site()).toMatchObject({

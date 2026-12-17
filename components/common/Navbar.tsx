@@ -1,5 +1,6 @@
 "use client";
 
+import { useSiteText } from "@/components/common/SiteText";
 import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import SitePicture from "@/components/common/SitePicture";
 import Link from "next/link";
@@ -22,6 +23,7 @@ interface NavbarProps {
 }
 
 export default function Navbar({ data }: NavbarProps) {
+  const t = useSiteText()?.header;
   const navLinks = data.menu.map((link) => ({ label: link.name, href: link.href }));
   const { phone, phoneHref, whatsappUrl } = data;
 
@@ -263,7 +265,7 @@ export default function Navbar({ data }: NavbarProps) {
                 <button
                   type="button"
                   onClick={() => setIsMobileMenuOpen((prev) => !prev)}
-                  aria-label={isMobileMenuOpen ? "Close menu" : "Open menu"}
+                  aria-label={isMobileMenuOpen ? t?.closeMenu : t?.openMenu}
                   aria-expanded={isMobileMenuOpen}
                   style={{ color: "var(--nav-link)" }}
                   className={`flex items-center justify-center w-10 h-10 rounded-lg hover:bg-black/5 transition-colors cursor-pointer`}
@@ -316,7 +318,7 @@ export default function Navbar({ data }: NavbarProps) {
 
       {/* Sticky Quick Contact Icons - WhatsApp & Mobile (Phone) in 2 rows at bottom right */}
       <aside
-        aria-label="Quick contact"
+        aria-label={t?.quickContact}
         className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] right-5 sm:bottom-6 sm:right-6 z-30 flex flex-col gap-3 items-end pointer-events-auto"
       >
         {/* Row 1: WhatsApp */}
@@ -324,28 +326,28 @@ export default function Navbar({ data }: NavbarProps) {
           href={whatsappUrl}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label="Chat on WhatsApp"
+          aria-label={t?.whatsAppHelp}
           className="group relative flex items-center justify-center w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-[#25D366] text-white shadow-[0_4px_18px_rgba(37,211,102,0.45)] hover:shadow-[0_6px_24px_rgba(37,211,102,0.65)] hover:scale-110 active:scale-95 transition-all duration-300"
         >
           <FaWhatsapp className="w-6 h-6 sm:w-7 sm:h-7 transition-transform duration-300 group-hover:scale-110" />
 
           {/* Tooltip on desktop */}
           <span className="hidden sm:inline-block pointer-events-none absolute right-full mr-3 whitespace-nowrap px-3 py-1.5 rounded-lg bg-gray-950/90 text-white text-xs font-medium shadow-lg backdrop-blur-md opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 border border-white/10">
-            WhatsApp
+            {t?.whatsApp}
           </span>
         </a>
 
         {/* Row 2: Mobile / Phone Call */}
         <a
           href={phoneHref}
-          aria-label={`Call ${phone}`}
+          aria-label={t && `${t.call} ${phone}`}
           className="group relative flex items-center justify-center w-12 h-12 sm:w-13 sm:h-13 rounded-full bg-(--brand-primary) text-white shadow-[0_4px_18px_color-mix(in_srgb,var(--brand-primary)_45%,transparent)] hover:shadow-[0_6px_24px_color-mix(in_srgb,var(--brand-primary)_65%,transparent)] hover:scale-110 active:scale-95 transition-all duration-300"
         >
           <FiPhone className="w-5 h-5 sm:w-6 sm:h-6 transition-transform duration-300 group-hover:scale-110" />
 
           {/* Tooltip on desktop */}
           <span className="hidden sm:inline-block pointer-events-none absolute right-full mr-3 whitespace-nowrap px-3 py-1.5 rounded-lg bg-gray-950/90 text-white text-xs font-medium shadow-lg backdrop-blur-md opacity-0 translate-x-2 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 border border-white/10">
-            Call {phone}
+            {t?.call} {phone}
           </span>
         </a>
       </aside>

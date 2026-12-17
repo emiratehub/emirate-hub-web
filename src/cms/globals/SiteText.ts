@@ -1,0 +1,80 @@
+import type { Field, GlobalConfig, GroupField } from 'payload'
+
+import { isStaff, publicPageOrStaff } from '../access'
+import { line, lines } from '../fields/text'
+import { pageWithDrafts } from '../publishing'
+
+const group = (name: string, label: string, fields: Field[]): GroupField => ({ name, label, type: 'group', fields })
+
+/**
+ * REQ-066 (ADR-0029 Q6, Q49): the words every page shares, so the code holds none. Editors and
+ * admins change them, with drafts and preview like the other pages.
+ */
+export const siteText: GlobalConfig = pageWithDrafts({
+  slug: 'site-text',
+  label: 'Site text',
+  admin: { group: 'Pages', description: 'Words used on every page: buttons, the cookie banner, the enquiry form and more.' },
+  access: { read: publicPageOrStaff, update: isStaff },
+  fields: [
+    group('header', 'Header', [
+      line('openMenu', 'Open menu button', { help: 'Read out by screen readers.' }),
+      line('closeMenu', 'Close menu button', { help: 'Read out by screen readers.' }),
+      line('quickContact', 'Quick contact buttons, as a group', { help: 'Read out by screen readers.' }),
+      line('whatsApp', 'WhatsApp button'),
+      line('whatsAppHelp', 'WhatsApp button, read out', { help: 'Read out by screen readers.' }),
+      line('call', 'Call button', { help: 'The phone number follows it.' }),
+    ]),
+    group('footer', 'Footer', [
+      line('headOffice', 'Address heading'),
+      line('mapLink', 'Map link'),
+      line('quickLinks', 'Quick links heading'),
+      line('services', 'Services heading'),
+      line('hours', 'Opening hours heading'),
+      line('closed', 'Word for a closed day'),
+      line('legal', 'Legal pages heading'),
+      line('social', 'Social links heading'),
+      line('instagram', 'Instagram link', { help: 'Read out by screen readers.' }),
+      line('youtube', 'YouTube link', { help: 'Read out by screen readers.' }),
+      line('linkedin', 'LinkedIn link', { help: 'Read out by screen readers.' }),
+      line('facebook', 'Facebook link', { help: 'Read out by screen readers.' }),
+      line('twitter', 'X link', { help: 'Read out by screen readers.' }),
+    ]),
+    group('cookieBanner', 'Cookie banner', [
+      line('title', 'Heading'),
+      lines('text', 'Question'),
+      line('reject', 'Reject button'),
+      line('accept', 'Accept button'),
+      line('settings', 'Cookie settings link', { help: 'In the footer, to change the answer later.' }),
+    ]),
+    group('enquiryForm', 'Enquiry form', [
+      lines('intro', 'Text above the form', { optional: true, help: 'Where a page has no text of its own.' }),
+      line('service', 'Service list, read out', { help: 'Read out by screen readers.' }),
+      line('chooseService', 'Service list, before a choice'),
+      line('otherBusiness', 'Choice for anything else'),
+      line('name', 'Name box'),
+      line('email', 'Email box'),
+      line('countryCode', 'Country code button, read out', { help: 'Read out by screen readers. The code follows it.' }),
+      line('countrySearch', 'Country search box'),
+      line('noCountry', 'When no country matches'),
+      line('request', 'Request box'),
+      line('notRobot', 'Tick box'),
+      line('submit', 'Send button'),
+      line('submitting', 'Send button while sending'),
+      lines('success', 'After sending'),
+      lines('failed', 'When sending failed'),
+    ]),
+    group('screenReader', 'Read out by screen readers', [
+      line('breadcrumb', 'The path to a page', { help: 'The "Home / Services / …" line at the top of a page.' }),
+    ]),
+    group('notFound', 'Page not found', [
+      line('badge', 'Small heading'),
+      line('titleStart', 'Heading, first part'),
+      line('titleEnd', 'Heading, coloured part'),
+      lines('text', 'Text'),
+      line('home', 'Home button'),
+      line('services', 'Services button'),
+      line('help', 'Help question'),
+      line('helpLink', 'Help link'),
+    ]),
+  ],
+})

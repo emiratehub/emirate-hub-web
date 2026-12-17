@@ -1,7 +1,11 @@
 import Link from "next/link";
 import { FiArrowLeft, FiArrowRight, FiCompass } from "react-icons/fi";
 
-export default function NotFound() {
+import { getSettings } from "@/src/web/content";
+
+// REQ-066: every word comes from Site text.
+export default async function NotFound() {
+  const t = (await getSettings()).siteText?.notFound;
   return (
     <div className="min-h-screen w-full bg-(--brand-darkBackground) text-white flex flex-col justify-between items-center px-6 pt-32 md:pt-40 pb-16 select-none relative overflow-hidden">
       {/* Subtle Background Glow & Grid Pattern */}
@@ -21,7 +25,7 @@ export default function NotFound() {
         {/* Badge */}
         <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/5 border border-white/10 backdrop-blur-md text-xs sm:text-sm font-semibold tracking-[0.2em] text-primary uppercase mb-6">
           <FiCompass className="w-4 h-4 text-primary" />
-          <span>ERROR 404 • PAGE NOT FOUND</span>
+          <span>{t?.badge}</span>
         </div>
 
         {/* Large 404 Number */}
@@ -31,13 +35,13 @@ export default function NotFound() {
 
         {/* Heading */}
         <h1 className="text-2xl sm:text-4xl md:text-5xl font-extrabold tracking-tight text-white leading-tight mb-4">
-          Looks Like You&apos;ve <br className="hidden sm:block" />
-          <span className="text-primary">Ventured Off Course.</span>
+          {t?.titleStart} <br className="hidden sm:block" />
+          <span className="text-primary">{t?.titleEnd}</span>
         </h1>
 
         {/* Description */}
         <p className="text-gray-400 text-sm sm:text-base md:text-lg font-light max-w-lg mb-9 leading-relaxed">
-          The page you are looking for might have been moved, renamed, or is temporarily unavailable. Let us guide you back to setting up and growing your business in the UAE.
+          {t?.text}
         </p>
 
         {/* Action Buttons */}
@@ -47,14 +51,14 @@ export default function NotFound() {
             className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-primary hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 shadow-lg hover:shadow-primary/30 active:scale-95 cursor-pointer"
           >
             <FiArrowLeft className="w-4 h-4 group-hover:-translate-x-1 transition-transform duration-300" />
-            <span>Back to Home</span>
+            <span>{t?.home}</span>
           </Link>
 
           <Link
             href="/services"
             className="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-white/5 hover:bg-white/15 border border-white/15 hover:border-white/30 text-white font-semibold text-xs sm:text-sm tracking-wider uppercase transition-all duration-300 active:scale-95 cursor-pointer"
           >
-            <span>Explore Services</span>
+            <span>{t?.services}</span>
             <FiArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-300" />
           </Link>
         </div>
@@ -62,12 +66,12 @@ export default function NotFound() {
 
       {/* Bottom Subtle Help Link */}
       <div className="z-10 text-xs sm:text-sm text-gray-500 mt-10">
-        Need immediate assistance?{" "}
+        {t?.help}{" "}
         <Link
           href="/#contact-us"
           className="text-primary hover:text-white underline underline-offset-4 font-medium transition-colors"
         >
-          Contact our setup advisors
+          {t?.helpLink}
         </Link>
       </div>
     </div>

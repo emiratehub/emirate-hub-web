@@ -53,7 +53,7 @@ export const getServicesPage = cached('services-page', parts['services-page'], n
 export const getBlogPage = cached('blog-page', parts['blog-page'], null)
 
 /** Company details, header and footer, brand, and search and tracking: what every page needs. */
-export const getSettings = cached('settings', parts.settings, { company: null, headerFooter: null, brand: null, searchTracking: null })
+export const getSettings = cached('settings', parts.settings, { company: null, headerFooter: null, brand: null, searchTracking: null, siteText: null })
 
 export const getServices = cached('services', parts.services, [])
 export const getService = cached(

@@ -11,15 +11,16 @@ export const parts = {
   about: (payload: Payload, as: Reader) => readGlobal(payload, 'about', as),
   'services-page': (payload: Payload, as: Reader) => readGlobal(payload, 'services-page', as),
   'blog-page': (payload: Payload, as: Reader) => readGlobal(payload, 'blog-page', as),
-  /** Company details, header and footer, brand, and search and tracking: what every page needs. */
+  /** Company details, header and footer, brand, search and tracking, and site text: what every page needs. */
   settings: async (payload: Payload, as: Reader) => {
-    const [company, headerFooter, brand, searchTracking] = await Promise.all([
+    const [company, headerFooter, brand, searchTracking, siteText] = await Promise.all([
       readGlobal(payload, 'company-details', as),
       readGlobal(payload, 'header-footer', as),
       readGlobal(payload, 'brand', as),
       readGlobal(payload, 'search-tracking', { ...as, server: true }),
+      readGlobal(payload, 'site-text', as),
     ])
-    return { company, headerFooter, brand, searchTracking }
+    return { company, headerFooter, brand, searchTracking, siteText }
   },
   services: (payload: Payload, as: Reader) => readList(payload, 'services', { ...as, sort: 'position' }),
   posts: (payload: Payload, as: Reader) => readList(payload, 'posts', { ...as, sort: '-publishedOn' }),
