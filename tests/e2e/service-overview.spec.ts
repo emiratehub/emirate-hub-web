@@ -7,7 +7,8 @@ test('REQ-078: rows show as entered, and a highlighted row gets the badge style'
   const box = page.getByTestId('service-overview')
   await expect(box.getByRole('heading', { name: 'Sample overviewHeading' })).toBeVisible()
   const rows = box.getByTestId('overview-row')
-  await expect(rows).toHaveCount(2)
+  // The third row is the long Arabic one (Q56).
+  await expect(rows).toHaveCount(3)
   await expect(rows.nth(0)).toContainText('Sample time')
   await expect(rows.nth(0)).toContainText('3 to 5 days')
   await expect(rows.nth(0).getByTestId('overview-badge')).toHaveCount(0)

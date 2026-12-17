@@ -3,6 +3,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 
 import type { LegalPage, Post } from '../../../payload-types'
 
+import { dismissFailedSchedule, failedSchedules } from '../../../src/cms/failed-schedules'
 import { refreshed } from '../../../src/cms/refresh'
 import { readCopy } from '../../../src/web/copy'
 import { addAuthor, addPicture, type Cms, startCms, writing } from './helpers'
@@ -122,4 +123,24 @@ it('a schedule due during a restart runs once after it', async () => {
   await run()
   const versions = await cms.payload.findVersions({ collection: 'posts', where: { parent: { equals: post.id }, 'version._status': { equals: 'published' } } })
   expect(versions.totalDocs).toBe(1)
+})
+
+it('REQ-079: a scheduled run that fails is listed for admins, with the item and the reason, until an admin dismisses it (Q55)', async () => {
+  const about = async () => (await failedSchedules(cms.payload)).filter((f) => f.item === 'About page')
+  expect(await about()).toEqual([])
+  // Pages can't be unpublished (ADR-0024), so this run fails.
+  await schedule('unpublish', { global: 'about' }, edId, past())
+  await run()
+  const [failed, ...more] = await about()
+  expect(more).toEqual([])
+  expect(failed).toMatchObject({ action: 'Unpublish', item: 'About page', by: 'ed' })
+  expect(failed.reason).not.toBe('')
+  expect(typeof failed.due).toBe('string')
+
+  const boss = await cms.payload.findByID({ collection: 'users', id: bossId })
+  const ed = await cms.payload.findByID({ collection: 'users', id: edId })
+  await expect(dismissFailedSchedule(cms.payload, ed, failed.id)).rejects.toThrow()
+  expect(await about()).toHaveLength(1)
+  await dismissFailedSchedule(cms.payload, boss, failed.id)
+  expect(await about()).toEqual([])
 })

@@ -82,10 +82,15 @@ The owner decided every question, in seven rounds recorded in #113 to #119. Roun
 | Q51 | Made-up service and post addresses each kept a 404 page until the next publish (C2) | The proxy checks service and post web names against the saved copy, and sends unknown ones to one shared 404 page | Check the address's shape only; Leave it |
 | Q52 | `none` on a built site still showed the pages made at build time | `none` is for the dev server (`npm run dev`) only | Choose `none` at build, with a warning when a site starts with another; Every page read on each visit with `none` |
 | Q53 | With `none`, Home, About and Services gave 404 | They show the empty layout, as Q11b says. A page never published still gives 404 with the other sources | Keep the 404 |
+| Q54 | A redirect could point away from an address that now has a published service or post | The page wins: publishing a service or post removes any redirect from its own address | The redirect wins; Refuse to publish until the redirect is removed |
+| Q55 | A scheduled publish or unpublish that failed was only in the server log | A "Schedules that failed" box on the admin dashboard, for admins, with the item and the reason, until an admin dismisses it | An email to admins; Leave it in the log |
+| Q56 | A long or Arabic label could overflow the read-article button, the category chips or the service overview rows on a phone | The text wraps and sets its own direction (`dir="auto"`), with no length limits | Length limits in the admin; Cut the text short with "…" |
 
 Q41 to Q50 were asked with the plan, and the owner's answer ("go on") was taken as the recommended option for each (#121).
 
 Q51 to Q53 were found while closing the phase and answered by the owner on 17 December 2026 (#155).
+
+Q54 to Q56 were review minors from #158 that needed a choice. The owner answered on 17 December 2026 (#165).
 
 **Technical calls approved with the plan (#121):**
 - P1. The saved copy lives in `content-copy/` (`CONTENT_COPY_DIR` to change it), kept out of git.

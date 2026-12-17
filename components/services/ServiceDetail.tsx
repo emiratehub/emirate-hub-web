@@ -176,16 +176,17 @@ export default function ServiceDetail({
                   <div className="space-y-4 text-xs sm:text-sm">
                     {service.overview.map((row, index) => (
                       <div key={index} data-testid="overview-row" className="flex items-center justify-between gap-3 py-1">
-                        <div className="flex items-center gap-2 text-gray-500">
+                        {/* Q56: long labels and values wrap instead of overflowing, and set their own direction. */}
+                        <div className="flex min-w-0 items-center gap-2 text-gray-500">
                           <FiCheckCircle className="w-4 h-4 shrink-0 text-primary" />
-                          <span>{row.label}</span>
+                          <span dir="auto" className="min-w-0 [overflow-wrap:anywhere]">{row.label}</span>
                         </div>
                         {row.highlight ? (
-                          <span data-testid="overview-badge" className="font-semibold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-full text-[11px] text-right">
+                          <span dir="auto" data-testid="overview-badge" className="min-w-0 max-w-[55%] font-semibold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-full text-[11px] text-end [overflow-wrap:anywhere]">
                             {row.value}
                           </span>
                         ) : (
-                          <span className="font-semibold text-gray-900 text-right">{row.value}</span>
+                          <span dir="auto" className="min-w-0 max-w-[55%] font-semibold text-gray-900 text-end [overflow-wrap:anywhere]">{row.value}</span>
                         )}
                       </div>
                     ))}
