@@ -3,7 +3,7 @@ status: Accepted
 date: 2026-12-17
 deciders: fasluolassery
 requirements: [REQ-015, REQ-066, REQ-067, REQ-068, REQ-069, REQ-070, REQ-071, REQ-072, REQ-073, REQ-074, REQ-075, REQ-076, REQ-077, REQ-078, REQ-079, REQ-080, REQ-081, REQ-082, REQ-083, REQ-084]
-issue: "#113"
+issue: "#113, #121"
 ---
 
 # ADR-0029: Choose how the CMS and website improve in Phase 4B
@@ -18,7 +18,7 @@ Phase 4 moved the website to Payload. Before the CRM work, the owner asked for m
 - pictures for each device;
 - editor tools: scheduling, redirects, a Google preview and authors.
 
-The owner decided every question, in seven rounds recorded in #113 to #119.
+The owner decided every question, in seven rounds recorded in #113 to #119. Round 8 (#121) came up while writing the plan.
 
 ## Options considered and decision
 
@@ -27,7 +27,7 @@ The owner decided every question, in seven rounds recorded in #113 to #119.
 | # | Question | Chosen | Also considered |
 |---|---|---|---|
 | Q1 | Which items "23, 23, 24" meant | E2, E3, E4: the service-page claims, scheduled publishing, redirects in the admin | Something else |
-| Q2 | How the backup content works | A saved copy of the published content, refreshed on every publish, with a server setting to switch between Payload and the copy. , read from Payload normally and use the copy only when Payload is down. How the switch behaves: see Q2b | A copy written in the code; No backup |
+| Q2 | How the backup content works | A saved copy of the published content, refreshed on every publish, with a server setting to switch between Payload and the copy. Owner's note: read from Payload normally and use the copy only when Payload is down. How the switch behaves: see Q2b | A copy written in the code; No backup |
 | Q2b | How the switch behaves | Automatic with a manual override: `CONTENT_SOURCE` is `auto` (Payload first, the copy only when Payload doesn't answer), or `cms`, or `copy`; a switch to the copy is logged | Automatic only; Manual only |
 | Q3 | Where this goes in the roadmap | A new Phase 4B, before the CRM work | Part of Phase 6 |
 | Q4 | How decisions are recorded | One ADR (ADR-0029) with a row per question, and each round in one issue | One issue per question |
@@ -68,11 +68,33 @@ The owner decided every question, in seven rounds recorded in #113 to #119.
 | Q37 | Author pages | Shown on each post only | A page per author too |
 | Q38 | Privacy Policy and Terms | Claude writes starter drafts from what the site does, saved as unpublished drafts in the practice CMS and marked as needing a qualified check (N6) | The owner provides the text; A generator |
 | Q39 | Clean-up items | All four: C1 import problems (#77), C2 the review's small findings, C3 unused fonts, C4 the slow picture test | C1 and C2; None |
+| Q40 | How the fixed pages (home, About, Services, Blog) get made, given ready-made pages (Q12) | The build reads the content (Payload, else the saved copy). In CI the build runs after the test data is loaded. This replaces ADR-0026's "the build needs no database" | Keep that rule, with placeholder pages replaced after release; Keep those four pages built on every visit |
+| Q41 | What fills the new text boxes at first | The import fills them with today's wording, so the site looks the same; the code holds none | Default values in the CMS; Start empty |
+| Q42 | #77-1: does a never-published draft stop an admin unpublishing a service it links to | No, only published pages count | Drafts count too |
+| Q43 | #77-2: may the import change the default lead status | Only when there's no default yet | Always follow Sanity |
+| Q44 | #77-5: Sanity has a different web name for a lead status | Keep Payload's and list it in the import report | Import Sanity's |
+| Q45 | #77-7: an item was removed from Sanity since the last import | List it in the report; nothing is deleted | List it and unpublish it |
+| Q46 | #77-8: the import would link a page to a draft or binned item | Leave the link out and list it | Leave it, as today |
+| Q47 | #77-10: unpublishing a post picked for the home page | Refused while the home page uses it | Allowed; the home page leaves it out |
+| Q48 | Words on the "try again" page, shown when nothing can be read | One short fixed sentence in the code, the only exception to REQ-066 | No words, a reload button with an icon; Words in a server setting |
+| Q49 | Who can edit the "Site text" page | Editors and admins | Admins only |
+| Q50 | Who can manage the Authors list | Editors and admins | Admins only |
+
+Q41 to Q50 were asked with the plan, and the owner's answer ("go on") was taken as the recommended option for each (#121).
+
+**Technical calls approved with the plan (#121):**
+- P1. The saved copy lives in `content-copy/` (`CONTENT_COPY_DIR` to change it), kept out of git.
+- P2. `SITE_ENV=live` marks the live site, for robots (Q16) and for refusing `none` (Q11c).
+- P3. Scheduled publishing runs inside the website server, checking once a minute.
+- P4. Content changes outside a page request (the scheduler, `npm run import`) refresh the website through a private address protected by a secret setting.
+- P5. No database migration scripts; the practice database is imported again.
+- P6. If no content can be read during a build, the build stops with a clear message.
 
 ## What this changes from earlier decisions
 
 - **REQ-015.** Content still never lives in the code. But a saved copy of the last published content is now kept as files and used when Payload is down (Q2, Q7). ADR-0026's "no page content is kept in code, not even as a fallback" now means "not in the code": the copy is data, rewritten on every publish.
 - **ADR-0026 W1.** "Pages are put together on each visit" is replaced by ready-made pages that are rebuilt on publish (Q12). To make that possible, the cookie answer is read in the browser.
+- **ADR-0026 W1, the build.** "The build needs no database" is replaced: the build reads the content (Q40).
 
 ## Consequences
 
