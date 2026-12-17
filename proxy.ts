@@ -30,6 +30,8 @@ export async function proxy(request: NextRequest) {
   const redirect = await redirectFor(request.nextUrl.pathname)
   if (redirect) {
     const to = redirect.to.startsWith('/') ? new URL(redirect.to, request.nextUrl.origin) : new URL(redirect.to)
+    // #163: the query string, such as utm_ tags, goes along. The redirect's own query wins.
+    for (const [key, value] of request.nextUrl.searchParams) if (!to.searchParams.has(key)) to.searchParams.append(key, value)
     return NextResponse.redirect(to, redirect.permanent ? 308 : 307)
   }
   // C2: a made-up service or post address never reaches its page, so it can't add a kept page of its own.
@@ -42,6 +44,7 @@ export async function proxy(request: NextRequest) {
 }
 
 export const config = {
-  // Every website address. The admin, the API, Next's own files and pictures never redirect.
-  matcher: ['/((?!api|admin|_next|pictures|favicon.ico).*)'],
+  // Every website address. The admin, the API, Next's own files and pictures never redirect. #163: whole
+  // path parts only, so /administration or /pictures-guide still redirect.
+  matcher: ['/((?!api/|api$|admin/|admin$|_next/|pictures/|favicon\\.ico$).*)'],
 }

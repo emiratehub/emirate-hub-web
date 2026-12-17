@@ -50,8 +50,8 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-064 | 0018, 0021, 0026 | #88, #89, #104 | #105 | – | `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
 | REQ-065 | 0018 | – | – | – | – | Accepted |
 | REQ-066 | 0029 | #132, #134, #136, #138, #155 | #133, #135, #137, #139, #156 | – | `site-text.spec.ts` › REQ-066, `no-fixed-text.spec.ts` › REQ-066, `web/rich-text.spec.ts` › REQ-066 | Done |
-| REQ-067 | 0029 | #122, #155 | #123, #156 | – | `web/source.spec.ts` › REQ-067 | Done |
-| REQ-068 | 0029 | #124, #157 | #125, #158 | – | `web/copy.spec.ts` › REQ-068, `web/site-refresh.spec.ts` › REQ-068, `import/run.spec.ts` › REQ-068, `web/server-start.spec.ts` › REQ-068 | Done |
+| REQ-067 | 0029 | #122, #155, #163 | #123, #156, #164 | – | `web/source.spec.ts` › REQ-067 | Done |
+| REQ-068 | 0029 | #124, #157, #163 | #125, #158, #164 | – | `web/copy.spec.ts` › REQ-068, `web/site-refresh.spec.ts` › REQ-068, `import/run.spec.ts` › REQ-068, `web/server-start.spec.ts` › REQ-068 | Done |
 | REQ-069 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-069 | Done |
 | REQ-070 | 0029 | #130, #155, #157 | #131, #156, #158 | – | `web/warm.spec.ts` › REQ-070, `ready-made.spec.ts` › REQ-070, `web/known.spec.ts` › REQ-070 | Done |
 | REQ-071 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-071 | Done |
@@ -63,8 +63,8 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-077 | 0029 | #142 | #143 | – | `web/schema.spec.ts` › REQ-077, `search.spec.ts` › REQ-077 | Done |
 | REQ-078 | 0029 | #138 | #139 | – | `service-overview.spec.ts` › REQ-078, `import/lists.spec.ts` › REQ-078 | Done |
 | REQ-079 | 0029 | #148, #157 | #149, #158 | – | `cms/schedule.spec.ts` › REQ-079, `web/server-start.spec.ts` › REQ-079 | Done |
-| REQ-080 | 0029 | #150 | #151 | – | `web/redirects.spec.ts` › REQ-080, `search.spec.ts` › REQ-080 | Done |
+| REQ-080 | 0029 | #150, #163 | #151, #164 | – | `web/redirects.spec.ts` › REQ-080, `search.spec.ts` › REQ-080 | Done |
 | REQ-081 | 0029 | #144 | #145 | – | `cms/search-preview.spec.ts` › REQ-081 | Done |
 | REQ-082 | 0029 | #146 | #147 | – | `cms/authors.spec.ts` › REQ-082, `web/blog.spec.ts` › REQ-082, `site-text.spec.ts` › REQ-082 | Done |
 | REQ-083 | 0029 | #152 | #153 | – | `cms/legal-drafts.spec.ts` › REQ-083 | Done |
-| REQ-084 | 0029 | #77 | #154 | – | `import/leftovers.spec.ts` › REQ-084, `cms/in-use.spec.ts` › REQ-084 | Done |
+| REQ-084 | 0029 | #77, #163 | #154, #164 | – | `import/leftovers.spec.ts` › REQ-084, `cms/in-use.spec.ts` › REQ-084 | Done |

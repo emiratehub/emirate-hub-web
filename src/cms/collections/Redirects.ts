@@ -1,4 +1,4 @@
-import type { CollectionConfig, PayloadRequest } from 'payload'
+import type { CollectionConfig, PayloadRequest, Where } from 'payload'
 
 import { isAdmin } from '../access'
 import { isSafeLink } from '../links'
@@ -10,6 +10,24 @@ export const cleanPath = (value: string) => {
 }
 
 const SITE_PATH = /^\/[A-Za-z0-9\-._~/%]*$/
+
+/**
+ * #163: follows the other redirects from `to`. Returns the path round, if it comes back to `from`,
+ * or null when it ends anywhere else.
+ */
+const loopBack = async (req: PayloadRequest, to: string, from: string, self?: number | string) => {
+  const route = [from, to]
+  let at = to
+  for (let step = 0; step < 50; step++) {
+    const where: Where = { and: [{ from: { equals: at } }, ...(self ? [{ id: { not_equals: self } }] : [])] }
+    const [next] = (await req.payload.find({ collection: 'redirects', where, limit: 1, depth: 0, overrideAccess: true, req })).docs
+    if (!next || !next.to.startsWith('/')) return null
+    at = cleanPath(next.to)
+    route.push(at)
+    if (at === from) return route
+  }
+  return null
+}
 
 /** REQ-080 (ADR-0029 Q32, Q33): old addresses that send visitors on. Admins only. */
 export const redirects: CollectionConfig = {
@@ -43,11 +61,13 @@ export const redirects: CollectionConfig = {
       required: true,
       admin: { description: 'A page on this site, like /services, or a full address starting with https://.' },
       hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? value.trim() : value)] },
-      validate: (value: unknown, { siblingData }: { siblingData: { from?: string } }) => {
+      validate: async (value: unknown, { siblingData, req, id }: { siblingData: { from?: string }; req: PayloadRequest; id?: number | string }) => {
         if (typeof value !== 'string' || !((value.startsWith('/') || /^https:\/\//i.test(value)) && isSafeLink(value))) {
           return 'Use a page on this site, like /services, or an address starting with https://.'
         }
-        return cleanPath(value) !== siblingData.from || 'A redirect cannot send visitors to the same address.'
+        if (cleanPath(value) === siblingData.from) return 'A redirect cannot send visitors to the same address.'
+        const loop = siblingData.from && value.startsWith('/') ? await loopBack(req, cleanPath(value), siblingData.from, id) : null
+        return !loop || `This makes a loop: ${loop.join(' → ')}. Visitors would never arrive.`
       },
     },
     {
