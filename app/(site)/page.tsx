@@ -10,9 +10,10 @@ import Testimonials from "@/components/home/Testimonials";
 
 import { notFound } from "next/navigation";
 
-import { getGlobalSeo, getHome, getPosts, getServices, getTestimonials } from "@/src/web/content";
-import { pageMetadata } from "@/src/web/seo";
+import { getGlobalSeo, getHome, getPosts, getServices, getSettings, getTestimonials } from "@/src/web/content";
+import { pageMetadata, siteUrl as siteAddress, titleOf } from "@/src/web/seo";
 import { formChoices, homeSections } from "@/src/web/home";
+import { breadcrumbsFor, pageSchema } from "@/src/web/schema";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [home, globalSeo] = await Promise.all([
@@ -34,25 +35,17 @@ export default async function Home() {
   if (!home) notFound();
   const sections = homeSections(home, { posts, testimonials });
 
-  const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const webPageSchema = {
-    "@context": "https://schema.org",
-    "@type": "WebPage",
-    "@id": `${siteUrl}/#webpage`,
-    url: `${siteUrl}/`,
-    name: "Emirate Hub | Business Setup & Company Formation Dubai, UAE",
-    description: globalSeo.defaultMetaDescription,
-    isPartOf: {
-      "@id": `${siteUrl}/#website`,
-    },
-    about: {
-      "@id": `${siteUrl}/#organization`,
-    },
-  };
+  // REQ-076: breadcrumbs and the page, named as its title, for search engines.
+  const siteUrl = siteAddress();
+  const settings = await getSettings();
+  const schema = [
+    breadcrumbsFor(siteUrl, settings.siteText?.screenReader ?? {}, []),
+    pageSchema(siteUrl, { type: "WebPage", path: "/", name: titleOf(await generateMetadata()), description: globalSeo.defaultMetaDescription }),
+  ];
 
   return (
     <main>
-      <StructuredData data={webPageSchema} />
+      <StructuredData data={schema} />
       {sections.hero && <Hero data={sections.hero} />}
       {sections.pricing && <PriceCards data={sections.pricing} />}
       {sections.services && <Service data={sections.services} />}

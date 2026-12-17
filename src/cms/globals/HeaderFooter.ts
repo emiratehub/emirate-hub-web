@@ -18,10 +18,9 @@ const links = (name: string, label: string): ArrayField => ({
 export const headerFooter = adminSettings({
   slug: 'header-footer',
   label: 'Header and footer',
-  description: 'Phone, email, address and social links come from Company details.',
+  description: 'Phone, email, address and social links come from Company details; the header logo from Brand.',
   read: everyone,
   fields: [
-    ...pictures('logo', 'Logo in the header'),
     ...pictures('footerLogo', 'Logo in the footer'),
     links('menu', 'Menu'),
     line('buttonText', 'Button text in the header'),

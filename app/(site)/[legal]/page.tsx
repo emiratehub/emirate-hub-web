@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import StructuredData from "@/components/seo/StructuredData";
 import { notFound } from "next/navigation";
 import { FiChevronRight } from "react-icons/fi";
 import { getGlobalSeo, getLegalPages, getSettings } from "@/src/web/content";
-import { missingMetadata, pageMetadata } from "@/src/web/seo";
+import { missingMetadata, pageMetadata, siteUrl as siteAddress } from "@/src/web/seo";
 import { RichTextBody } from "@/src/web/rich-text";
+import { breadcrumbsFor } from "@/src/web/schema";
 
 const ALLOWED_LEGAL_PAGES = ["privacy-policy", "terms-and-conditions"] as const;
 
@@ -44,9 +46,12 @@ export default async function LegalPage({ params }: PageProps) {
     notFound();
   }
   const text = (await getSettings()).siteText;
+  // REQ-076: breadcrumbs for search engines.
+  const breadcrumbs = breadcrumbsFor(siteAddress(), text?.screenReader ?? {}, [{ name: page.title, path: `/${page.webName}` }]);
 
   return (
     <div className="bg-(--brand-warmBackground)/60 min-h-screen pt-28 sm:pt-36 pb-16 sm:pb-24">
+      <StructuredData data={breadcrumbs} />
       <div className="site-container max-w-4xl mx-auto">
         <nav
           aria-label={text?.screenReader.breadcrumb}

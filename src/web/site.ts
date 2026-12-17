@@ -1,4 +1,4 @@
-import type { CompanyDetail, HeaderFooter, LegalPage, Media, Service , SiteText } from '../../payload-types'
+import type { Brand, CompanyDetail, HeaderFooter, LegalPage, Media, Service , SiteText } from '../../payload-types'
 
 export type SiteLink = { name: string; href: string }
 /** REQ-072: one of a picture's smaller WebP copies. */
@@ -87,7 +87,8 @@ export const siteData = (
     company,
     headerFooter,
     siteText = null,
-  }: { company: CompanyDetail | null; headerFooter: HeaderFooter | null; siteText?: SiteText | null },
+    brand = null,
+  }: { company: CompanyDetail | null; headerFooter: HeaderFooter | null; siteText?: SiteText | null; brand?: Brand | null },
   { legalPages, hasPosts }: { legalPages: Pick<LegalPage, 'title' | 'webName'>[]; hasPosts: boolean },
 ): SiteData | null => {
   if (!company || !headerFooter) return null
@@ -97,7 +98,7 @@ export const siteData = (
     (service): service is Service => typeof service === 'object' && service !== null,
   )
   return {
-    logo: pictureOf(headerFooter.logo),
+    logo: screensOf(brand, 'logo'),
     footerLogo: pictureOf(headerFooter.footerLogo),
     menu: links(headerFooter.menu),
     buttonText: headerFooter.buttonText,

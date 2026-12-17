@@ -312,7 +312,7 @@ export const FIELDS: Record<string, TypeRules | { dropped: string }> = {
     ...colours('backgroundColor'),
   },
   emirateNavbar: {
-    logo: to('header-footer.logo'),
+    logo: to('brand.logo'),
     logoAlt: drop('It said "emirate-logo", so the logo gets a better description (ADR-0025 R7)'),
     'navLinks[].name': to('header-footer.menu[].label'),
     'navLinks[].href': to('header-footer.menu[].page'),

@@ -82,10 +82,13 @@ const main = async () => {
     titleEnding: 'Sample Company', xAccount: '@samplecompany', googleCode: 'sample-google-code-123', bingCode: 'SAMPLEBING123', keepOut: [{ address: '/sample-hidden' }],
     // REQ-053: made-up tracking IDs, so the browser tests can check nothing loads before Accept.
     tagManager: { on: true, code: 'GTM-TEST1234' }, analytics: { on: true, code: 'G-TEST123456' }, pixel: { on: true, code: '1234567890' } } })
+  // REQ-076, REQ-077: made-up business details, logo and icon.
+  await payload.updateGlobal({ user, slug: 'brand', data: { logo: pics[0], icon: pics[1] } })
+  await payload.updateGlobal({ user, slug: 'search-tracking', data: { business: { type: 'AccountingService', areas: [{ name: 'Sample City' }], latitude: 25.1, longitude: 55.2 } } })
   await payload.updateGlobal({ user,
     slug: 'header-footer',
     data: {
-      logo: pics[0], footerLogo: pics[0], buttonText: 'Contact Us', footerText: 'A made-up footer text.', copyright: '© 2026 Sample Company.',
+      footerLogo: pics[0], buttonText: 'Contact Us', footerText: 'A made-up footer text.', copyright: '© 2026 Sample Company.',
       menu: [{ label: 'Home', page: '/' }, { label: 'About Us', page: '/about' }, { label: 'Services', page: '/services' }, { label: 'Blog', page: '/blog' }],
       quickLinks: [{ label: 'Home', page: '/' }, { label: 'Services', page: '/services' }], footerServices: [setup.id, visas.id],
     },

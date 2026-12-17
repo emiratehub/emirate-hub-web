@@ -356,7 +356,6 @@ const headerFooter = (copy: Copy): Item => {
     source: 'settings:header-footer',
     global: 'header-footer',
     data: {
-      logo: picture(navbar.logo),
       footerLogo: picture(footer.logo),
       menu: links(navbar.navLinks),
       buttonText: navbar.ctaText,
@@ -369,7 +368,8 @@ const headerFooter = (copy: Copy): Item => {
 }
 
 /** ADR-0025 R4: the 10 brand colours start at their defaults. */
-const brand = (): Item => ({ source: 'settings:brand', global: 'brand', data: {} })
+/** REQ-077 (ADR-0029 Q21): the header logo moves to Brand. The icon is uploaded there by an admin. */
+const brand = (copy: Copy): Item => ({ source: 'settings:brand', global: 'brand', data: { logo: picture(one(copy, 'emirateNavbar').logo) } })
 
 /** REQ-066 (ADR-0029 Q41): today's shared wording, published, so the site reads the same. */
 const siteText = (): Item => ({ source: 'page:site-text', global: 'site-text', status: 'published', data: SITE_TEXT })
@@ -404,7 +404,7 @@ const searchTracking = (copy: Copy): Item => {
 const PAGES: [(copy: Copy) => Item, string[]][] = [
   [companyDetails, ['emirateFooter', 'emirateNavbar', 'emirateGlobalSeo', 'emirateAboutLocation']],
   [headerFooter, ['emirateFooter', 'emirateNavbar']],
-  [brand, ['emirateGlobalSeo']],
+  [brand, ['emirateGlobalSeo', 'emirateNavbar']],
   [searchTracking, ['emirateGlobalSeo']],
   [home, ['emirateHomeHero', 'emirateHomePricing', 'emirateHomeServices', 'emirateHomeContact', 'emirateHomeFaq']],
   [about, ['emirateAboutHero', 'emirateAboutVision', 'emirateAboutLocation']],

@@ -1,11 +1,12 @@
 import { colour } from '../fields/colour'
+import { picture, pictures } from '../fields/links-to'
 import { adminSettings, everyone } from './admin-settings'
 
 /** ADR-0011: the only colours on the website. Defaults are today's most used ones. */
 export const brand = adminSettings({
   slug: 'brand',
   label: 'Brand',
-  description: 'The colours of the whole website. Use colour codes like #E02126.',
+  description: 'The logo, the browser-tab icon and the colours of the whole website.',
   read: everyone,
   fields: [
     {
@@ -23,5 +24,8 @@ export const brand = adminSettings({
     colour({ name: 'warmBackground', label: 'Warm light background', defaultValue: '#FAF9F6' }),
     colour({ name: 'coolBackground', label: 'Cool light background', defaultValue: '#F8F6FB' }),
     colour({ name: 'lines', label: 'Lines and borders', defaultValue: '#E2E8F0' }),
+    // REQ-077 (ADR-0029 Q21): uploaded here, not kept in the code.
+    ...pictures('logo', 'Logo', { optional: true, help: 'In the header, and for search engines.' }),
+    picture('icon', 'Browser-tab icon', { optional: true, help: 'A square PNG, at least 512 × 512 pixels. Also used on phone home screens.' }),
   ],
 })

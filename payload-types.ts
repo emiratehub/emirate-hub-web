@@ -1701,16 +1701,13 @@ export interface CompanyDetail {
   createdAt?: string | null;
 }
 /**
- * Phone, email, address and social links come from Company details.
+ * Phone, email, address and social links come from Company details; the header logo from Brand.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header-footer".
  */
 export interface HeaderFooter {
   id: string;
-  logo: string | Media;
-  logoPhone?: (string | null) | Media;
-  logoTablet?: (string | null) | Media;
   footerLogo: string | Media;
   footerLogoPhone?: (string | null) | Media;
   footerLogoTablet?: (string | null) | Media;
@@ -1738,13 +1735,23 @@ export interface HeaderFooter {
   createdAt?: string | null;
 }
 /**
- * The colours of the whole website. Use colour codes like #E02126.
+ * The logo, the browser-tab icon and the colours of the whole website.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "brand".
  */
 export interface Brand {
   id: string;
+  /**
+   * In the header, and for search engines.
+   */
+  logo?: (string | null) | Media;
+  logoPhone?: (string | null) | Media;
+  logoTablet?: (string | null) | Media;
+  /**
+   * A square PNG, at least 512 × 512 pixels. Also used on phone home screens.
+   */
+  icon?: (string | null) | Media;
   /**
    * Buttons and coloured words.
    */
@@ -1795,6 +1802,29 @@ export interface SearchTracking {
    * Optional. For example: the code from the Bing Webmaster Tools tag.
    */
   bingCode?: string | null;
+  /**
+   * The address, opening hours, phone and email come from Company details.
+   */
+  business: {
+    type: 'ProfessionalService' | 'AccountingService' | 'LegalService' | 'FinancialService' | 'LocalBusiness';
+    /**
+     * For example: Dubai, United Arab Emirates.
+     */
+    areas?:
+      | {
+          name: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Optional. For example: 25.1857.
+     */
+    latitude?: number | null;
+    /**
+     * Optional. For example: 55.2637.
+     */
+    longitude?: number | null;
+  };
   /**
    * Only on the live site. For example: /thank-you. The admin, the API and previews are always kept out.
    */
@@ -2346,9 +2376,6 @@ export interface CompanyDetailsSelect<T extends boolean = true> {
  * via the `definition` "header-footer_select".
  */
 export interface HeaderFooterSelect<T extends boolean = true> {
-  logo?: T;
-  logoPhone?: T;
-  logoTablet?: T;
   footerLogo?: T;
   footerLogoPhone?: T;
   footerLogoTablet?: T;
@@ -2379,6 +2406,10 @@ export interface HeaderFooterSelect<T extends boolean = true> {
  * via the `definition` "brand_select".
  */
 export interface BrandSelect<T extends boolean = true> {
+  logo?: T;
+  logoPhone?: T;
+  logoTablet?: T;
+  icon?: T;
   primary?: T;
   heading?: T;
   text?: T;
@@ -2406,6 +2437,19 @@ export interface SearchTrackingSelect<T extends boolean = true> {
   xAccount?: T;
   googleCode?: T;
   bingCode?: T;
+  business?:
+    | T
+    | {
+        type?: T;
+        areas?:
+          | T
+          | {
+              name?: T;
+              id?: T;
+            };
+        latitude?: T;
+        longitude?: T;
+      };
   keepOut?:
     | T
     | {

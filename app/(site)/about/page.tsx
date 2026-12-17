@@ -7,8 +7,8 @@ import { notFound } from "next/navigation";
 
 import { aboutSections } from "@/src/web/about";
 import { getAbout, getGlobalSeo, getSettings } from "@/src/web/content";
-import { headingOf, pageMetadata } from "@/src/web/seo";
-import { buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
+import { headingOf, pageMetadata, siteUrl as siteAddress, titleOf } from "@/src/web/seo";
+import { breadcrumbsFor, pageSchema } from "@/src/web/schema";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [about, globalSeo] = await Promise.all([getAbout(), getGlobalSeo()]);
@@ -21,30 +21,16 @@ export default async function AboutPage() {
   if (!about) notFound();
   const sections = aboutSections(about, settings.company, settings.siteText?.footer.closed);
 
-  const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const breadcrumbSchema = buildBreadcrumbSchema([
-    { name: "Home", url: `${siteUrl}/` },
-    { name: "About Us", url: `${siteUrl}/about` },
-  ]);
-
-  const aboutPageSchema = {
-    "@context": "https://schema.org",
-    "@type": "AboutPage",
-    "@id": `${siteUrl}/about/#webpage`,
-    url: `${siteUrl}/about`,
-    name: "About Emirate Hub | Certified UAE Corporate Advisory & Setup",
-    description: globalSeo.organizationDescription,
-    isPartOf: {
-      "@id": `${siteUrl}/#website`,
-    },
-    about: {
-      "@id": `${siteUrl}/#organization`,
-    },
-  };
+  // REQ-076: breadcrumbs and the page, named as its title, for search engines.
+  const siteUrl = siteAddress();
+  const schema = [
+    breadcrumbsFor(siteUrl, settings.siteText?.screenReader ?? {}, [{ name: headingOf(about.hero), path: "/about" }]),
+    pageSchema(siteUrl, { type: "AboutPage", path: "/about", name: titleOf(await generateMetadata()), description: globalSeo.organizationDescription }),
+  ];
 
   return (
     <main>
-      <StructuredData data={[breadcrumbSchema, aboutPageSchema]} />
+      <StructuredData data={schema} />
       {sections.hero && <AboutHero data={sections.hero} />}
       {sections.vision && <OurVision data={sections.vision} />}
       {sections.location && <OfficeLocationMap data={sections.location} />}

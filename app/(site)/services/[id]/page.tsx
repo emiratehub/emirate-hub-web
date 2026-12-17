@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getGlobalSeo, getService, getServices, getServicesPage, getSettings } from "@/src/web/content";
-import { missingMetadata, serviceMetadata } from "@/src/web/seo";
+import { missingMetadata, serviceMetadata, siteUrl as siteAddress } from "@/src/web/seo";
 import { relatedServices, serviceDetail, servicePageFor } from "@/src/web/services";
 import ServiceDetail from "@/components/services/ServiceDetail";
 import StructuredData from "@/components/seo/StructuredData";
-import { buildBreadcrumbSchema, buildServiceSchema } from "@/lib/seo/schemaOrg";
+import { breadcrumbsFor, serviceSchema as serviceSchema_ } from "@/src/web/schema";
 
 interface PageProps {
   params: Promise<{
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ServiceDetailPage({ params }: PageProps) {
   const { id } = await params;
-  const [found, all, page, globalSeo] = await Promise.all([getService(id), getServices(), getServicesPage(), getGlobalSeo()]);
+  const [found, all, page, settings] = await Promise.all([getService(id), getServices(), getServicesPage(), getSettings()]);
   const current = servicePageFor(found);
   // Offers, drafts, unknown names and a services page never published: the normal 404.
   if (!current || !page) {
@@ -33,15 +33,18 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   }
   const service = serviceDetail(current, page.words);
 
-  const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const serviceSlug = service.slug || service.id || id;
-  const breadcrumbSchema = buildBreadcrumbSchema([
-    { name: "Home", url: `${siteUrl}/` },
-    { name: "Services", url: `${siteUrl}/services` },
-    { name: service.title, url: `${siteUrl}/services/${serviceSlug}` },
+  // REQ-076: breadcrumbs and the service, for search engines.
+  const siteUrl = siteAddress();
+  const path = settings.siteText?.screenReader;
+  const breadcrumbSchema = breadcrumbsFor(siteUrl, path ?? {}, [
+    { name: path?.services ?? "", path: "/services" },
+    { name: current.title, path: `/services/${current.webName}` },
   ]);
-
-  const serviceSchema = buildServiceSchema(service, globalSeo);
+  const serviceSchema = serviceSchema_(
+    siteUrl,
+    { webName: current.webName, title: current.title, description: current.description, image: service.image?.url },
+    settings.searchTracking?.business?.areas ?? [],
+  );
   const related = relatedServices(current, all, page.words);
 
   return (

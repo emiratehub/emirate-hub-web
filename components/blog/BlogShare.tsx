@@ -28,7 +28,7 @@ export default function BlogShare({ title, variant, words }: BlogShareProps) {
   const handleShareTwitter = () => {
     const url = shareUrl();
     if (!url) return;
-    const text = encodeURIComponent(`${title} - Emirate Hub Dubai`);
+    const text = encodeURIComponent(title);
     window.open(`https://twitter.com/intent/tweet?text=${text}&url=${encodeURIComponent(url)}`, "_blank", "noopener,noreferrer");
   };
 

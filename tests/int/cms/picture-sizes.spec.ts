@@ -59,7 +59,7 @@ it('REQ-072: picture places offer optional phone and tablet pictures; sharing pi
   expect(fieldNames('services', 'collections')).toEqual(expect.arrayContaining(['image', 'imagePhone', 'imageTablet']))
   expect(fieldNames('posts', 'collections')).toEqual(expect.arrayContaining(['image', 'imagePhone', 'imageTablet']))
   expect(fieldNames('home', 'globals')).toEqual(expect.arrayContaining(['images', 'imagesPhone', 'imagesTablet']))
-  expect(fieldNames('header-footer', 'globals')).toEqual(expect.arrayContaining(['logo', 'logoPhone', 'logoTablet']))
+  expect(fieldNames('brand', 'globals')).toEqual(expect.arrayContaining(['logo', 'logoPhone', 'logoTablet']))
   expect(fieldNames('about', 'globals')).toEqual(expect.arrayContaining(['topLeft', 'topLeftPhone', 'topLeftTablet']))
   expect(fieldNames('services', 'collections')).not.toContain('shareImagePhone')
   expect(fieldNames('search-tracking', 'globals')).not.toContain('defaultShareImagePhone')

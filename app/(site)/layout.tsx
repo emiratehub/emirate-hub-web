@@ -10,11 +10,11 @@ import { SiteTextProvider } from "@/components/common/SiteText";
 import StructuredData from "@/components/seo/StructuredData";
 import PreviewBar from "@/components/common/PreviewBar";
 import { getGlobalSeo, getLegalPages, getPosts, getSettings, isPreviewing } from "@/src/web/content";
-import { globalSeoFrom, siteMetadata } from "@/src/web/seo";
+import { brandIcons, siteMetadata, siteUrl } from "@/src/web/seo";
 import { brandStyle } from "@/src/web/brand";
 import { trackingIds } from "@/src/web/consent";
 import { siteData } from "@/src/web/site";
-import { buildOrganizationSchema, buildWebSiteSchema } from "@/lib/seo/schemaOrg";
+import { businessSchema, webSiteSchema } from "@/src/web/schema";
 
 const geistSans = Geist({
   variable: "--font-geist-sans",
@@ -42,9 +42,10 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
-// REQ-075: the site-wide search defaults, from Search and tracking.
+// REQ-075: the site-wide search defaults, from Search and tracking. REQ-077: the icon, from Brand.
 export async function generateMetadata(): Promise<Metadata> {
-  return siteMetadata(await getGlobalSeo());
+  const [globalSeo, settings] = await Promise.all([getGlobalSeo(), getSettings()]);
+  return siteMetadata(globalSeo, brandIcons(settings));
 }
 
 export default async function RootLayout({
@@ -61,9 +62,10 @@ export default async function RootLayout({
   const site = siteData(settings, { legalPages, hasPosts: posts.length > 0 });
   const tracking = trackingIds(settings.searchTracking);
 
-  const globalSeo = globalSeoFrom(settings);
-  const organizationSchema = buildOrganizationSchema(globalSeo);
-  const webSiteSchema = buildWebSiteSchema(globalSeo);
+  // REQ-076: the business and the website, for search engines, on every page.
+  const address = siteUrl();
+  const business = businessSchema(settings, address);
+  const webSite = webSiteSchema(address, settings.searchTracking?.siteName);
 
   return (
     <html
@@ -79,7 +81,7 @@ export default async function RootLayout({
       </head>
       <body className="min-h-full flex flex-col bg-white">
         <Analytics ids={tracking} />
-        <StructuredData data={[organizationSchema, webSiteSchema]} />
+        <StructuredData data={[business, webSite]} />
         <PageLoader />
         <SiteTextProvider text={settings.siteText}>
           {site && <Navbar data={site} />}

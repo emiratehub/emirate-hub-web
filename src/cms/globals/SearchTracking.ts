@@ -64,6 +64,39 @@ export const searchTracking = adminSettings({
       ],
     },
     {
+      // REQ-076 (ADR-0029 Q20): what search engines show about the business. Address and hours come from Company details.
+      name: 'business',
+      label: 'Business details for Google',
+      type: 'group',
+      admin: { description: 'The address, opening hours, phone and email come from Company details.' },
+      fields: [
+        {
+          name: 'type',
+          label: 'Type of business',
+          type: 'select',
+          required: true,
+          defaultValue: 'ProfessionalService',
+          options: [
+            { label: 'Professional services', value: 'ProfessionalService' },
+            { label: 'Accounting', value: 'AccountingService' },
+            { label: 'Legal services', value: 'LegalService' },
+            { label: 'Financial services', value: 'FinancialService' },
+            { label: 'Local business (general)', value: 'LocalBusiness' },
+          ],
+        },
+        {
+          name: 'areas',
+          label: 'Areas served',
+          labels: { singular: 'Area', plural: 'Areas' },
+          type: 'array',
+          admin: { description: 'For example: Dubai, United Arab Emirates.' },
+          fields: [{ name: 'name', label: 'Area', type: 'text', required: true }],
+        },
+        { name: 'latitude', label: 'Map position: latitude', type: 'number', min: -90, max: 90, admin: { description: 'Optional. For example: 25.1857.' } },
+        { name: 'longitude', label: 'Map position: longitude', type: 'number', min: -180, max: 180, admin: { description: 'Optional. For example: 55.2637.' } },
+      ],
+    },
+    {
       // REQ-073 (ADR-0029 Q16): the admin, the API and previews are always kept out; this adds more.
       type: 'collapsible',
       label: 'Search engines',

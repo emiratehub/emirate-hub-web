@@ -59,8 +59,8 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-073 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-073, `search.spec.ts` › REQ-073 | Accepted |
 | REQ-074 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-074 | Accepted |
 | REQ-075 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-075, `search.spec.ts` › REQ-075 | Accepted |
-| REQ-076 | 0029 | – | – | – | – | Accepted |
-| REQ-077 | 0029 | – | – | – | – | Accepted |
+| REQ-076 | 0029 | #142 | #143 | – | `web/schema.spec.ts` › REQ-076, `search.spec.ts` › REQ-076 | Accepted |
+| REQ-077 | 0029 | #142 | #143 | – | `web/schema.spec.ts` › REQ-077, `search.spec.ts` › REQ-077 | Accepted |
 | REQ-078 | 0029 | #138 | #139 | – | `service-overview.spec.ts` › REQ-078, `import/lists.spec.ts` › REQ-078 | Accepted |
 | REQ-079 | 0029 | – | – | – | – | Accepted |
 | REQ-080 | 0029 | – | – | – | – | Accepted |
