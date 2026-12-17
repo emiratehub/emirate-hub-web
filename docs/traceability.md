@@ -65,6 +65,6 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-079 | 0029 | – | – | – | – | Accepted |
 | REQ-080 | 0029 | – | – | – | – | Accepted |
 | REQ-081 | 0029 | #144 | #145 | – | `cms/search-preview.spec.ts` › REQ-081 | Accepted |
-| REQ-082 | 0029 | #146 | #147 | – | `cms/authors.spec.ts` › REQ-082, `web/blog.spec.ts` › REQ-082, `site-text.spec.ts` › REQ-082, `cms/roles.spec.ts` › REQ-002 | Accepted |
+| REQ-082 | 0029 | #146 | #147 | – | `cms/authors.spec.ts` › REQ-082, `web/blog.spec.ts` › REQ-082, `site-text.spec.ts` › REQ-082 | Accepted |
 | REQ-083 | 0029 | – | – | – | – | Accepted |
 | REQ-084 | 0029 | – | – | – | – | Accepted |
