@@ -1,5 +1,6 @@
 "use client";
 
+import { useSiteText } from "@/components/common/SiteText";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -67,10 +68,12 @@ function ServiceParamListener({
 }
 
 export default function ContactForm({
-  subtitle = "Let us know how we can help! Fill out our contact form and we will get back to you as soon as possible.",
+  subtitle,
   className = "",
   serviceOptions,
 }: ContactFormProps) {
+  const t = useSiteText()?.enquiryForm;
+  const otherLabel = t?.otherBusiness ?? "";
   const [formData, setFormData] = useState({
     businessActivity: "",
     name: "",
@@ -143,15 +146,15 @@ export default function ContactForm({
 
     if (!hasOther) {
       dedupedList.push({
-        label: "Other Business",
+        label: otherLabel,
         value: "other-business",
         slug: "other-business",
-        title: "Other Business",
+        title: otherLabel,
       });
     }
 
     return dedupedList;
-  }, [serviceOptions]);
+  }, [serviceOptions, otherLabel]);
 
   const applyServiceSelection = useCallback(
     (detail: string | { slug?: string; title?: string }) => {
@@ -311,9 +314,7 @@ export default function ContactForm({
         ...(formData.request.trim() && { message: formData.request.trim() }),
       });
 
-      setSubmitSuccess(
-        "Thank you! Your inquiry has been received. Our team will get back to you shortly."
-      );
+      setSubmitSuccess(t?.success ?? "");
       setFormData({
         businessActivity: "",
         name: "",
@@ -332,7 +333,7 @@ export default function ContactForm({
         raw.length > 180;
       setSubmitError(
         looksTechnical
-          ? "Something went wrong. Please check your details and try again."
+          ? (t?.failed ?? "")
           : raw
       );
     } finally {
@@ -346,9 +347,9 @@ export default function ContactForm({
         <ServiceParamListener onSelectService={applyServiceSelection} />
       </Suspense>
       <div>
-        {subtitle && (
+        {(subtitle ?? t?.intro) && (
           <p className="text-xs md:text-sm text-gray-500 mb-6 leading-relaxed">
-            {subtitle}
+            {subtitle ?? t?.intro}
           </p>
         )}
 
@@ -358,12 +359,12 @@ export default function ContactForm({
             <select
               value={formData.businessActivity}
               onChange={(e) => setFormData({ ...formData, businessActivity: e.target.value })}
-              aria-label="Service"
+              aria-label={t?.service}
               className="w-full border-b border-gray-300 py-2.5 text-sm text-gray-700 bg-transparent outline-none focus:border-primary cursor-pointer whitespace-nowrap truncate block"
               required
             >
               <option value="" className="whitespace-nowrap">
-                Select Service
+                {t?.chooseService}
               </option>
               {allOptions.map((option: SelectOption) => {
                 const optKey = option.slug || option.value;
@@ -384,7 +385,7 @@ export default function ContactForm({
           <div>
             <input
               type="text"
-              placeholder="Name"
+              placeholder={t?.name}
               value={formData.name}
               onChange={(e) => setFormData({ ...formData, name: e.target.value })}
               className="w-full border-b border-gray-300 py-2.5 text-sm text-gray-700 outline-none focus:border-primary placeholder-gray-400"
@@ -396,7 +397,7 @@ export default function ContactForm({
           <div>
             <input
               type="email"
-              placeholder="Email Address"
+              placeholder={t?.email}
               value={formData.email}
               onChange={(e) => setFormData({ ...formData, email: e.target.value })}
               className="w-full border-b border-gray-300 py-2.5 text-sm text-gray-700 outline-none focus:border-primary placeholder-gray-400"
@@ -415,7 +416,7 @@ export default function ContactForm({
                 setIsCountryOpen((prev) => !prev);
                 setCountrySearch("");
               }}
-              aria-label={`Country code ${selectedCountry.dialCode}`}
+              aria-label={t && `${t.countryCode} ${selectedCountry.dialCode}`}
               className="flex items-center gap-1.5 text-sm text-gray-700 hover:text-gray-900 shrink-0 cursor-pointer select-none focus:outline-none pr-1.5 border-r border-gray-200"
             >
               <img
@@ -442,7 +443,7 @@ export default function ContactForm({
                     type="text"
                     value={countrySearch}
                     onChange={(e) => setCountrySearch(e.target.value)}
-                    placeholder="Search country or code..."
+                    placeholder={t?.countrySearch}
                     className="w-full text-xs text-gray-700 bg-transparent outline-none placeholder-gray-400"
                     autoFocus
                   />
@@ -484,7 +485,7 @@ export default function ContactForm({
                     })
                   ) : (
                     <div className="px-4 py-3 text-xs text-gray-400 text-center">
-                      No matching country found
+                      {t?.noCountry}
                     </div>
                   )}
                 </div>
@@ -504,7 +505,7 @@ export default function ContactForm({
           <div>
             <input
               type="text"
-              placeholder="Your Request"
+              placeholder={t?.request}
               value={formData.request}
               onChange={(e) => setFormData({ ...formData, request: e.target.value })}
               className="w-full border-b border-gray-300 py-2.5 text-sm text-gray-700 outline-none focus:border-primary placeholder-gray-400"
@@ -522,11 +523,7 @@ export default function ContactForm({
                 required
               />
               <span>
-                I&apos;m not a robot{""}
-                {/* <a href="#" className="text-primary hover:underline font-medium">
-                  Privacy Policy
-                </a> */}
-                .
+                {t?.notRobot}
               </span>
             </label>
           </div>
@@ -553,7 +550,7 @@ export default function ContactForm({
               disabled={isSubmitting}
               className="w-full py-3.5 bg-primary hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] disabled:opacity-60 disabled:cursor-not-allowed text-white font-bold text-sm tracking-wide rounded-lg transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-md active:scale-[0.99]"
             >
-              <span>{isSubmitting ? "Submitting..." : "Submit"}</span>
+              <span>{isSubmitting ? t?.submitting : t?.submit}</span>
               <FiArrowRight className="w-5 h-5" />
             </button>
           </div>

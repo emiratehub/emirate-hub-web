@@ -30,6 +30,7 @@ const PAGES = {
   about:             ['SEA', 'EA', 'EA', 'EA'],
   'services-page':   ['SEA', 'EA', 'EA', 'EA'],
   'blog-page':       ['SEA', 'EA', 'EA', 'EA'],
+  'site-text':       ['SEA', 'EA', 'EA', 'EA'],
   'company-details': ['SEA', null, 'A', 'A'],
   'header-footer':   ['SEA', null, 'A', 'A'],
   brand:             ['SEA', null, 'A', 'A'],

@@ -1,4 +1,5 @@
 import { PAGE_SEO, REDIRECTED } from './code-texts'
+import { SITE_TEXT } from './start-text'
 import { type Copy, ofType, page, pictureId, positionOf, webNameOf } from './copy'
 import { HERO_OFFER, priceCardOffer } from './lists'
 import { pictureRef } from './pictures'
@@ -361,6 +362,9 @@ const headerFooter = (copy: Copy): Item => {
 /** ADR-0025 R4: the 10 brand colours start at their defaults. */
 const brand = (): Item => ({ source: 'settings:brand', global: 'brand', data: {} })
 
+/** REQ-066 (ADR-0029 Q41): today's shared wording, published, so the site reads the same. */
+const siteText = (): Item => ({ source: 'page:site-text', global: 'site-text', status: 'published', data: SITE_TEXT })
+
 const searchTracking = (copy: Copy): Item => {
   const seo = one(copy, 'emirateGlobalSeo')
   return {
@@ -387,6 +391,7 @@ const PAGES: [(copy: Copy) => Item, string[]][] = [
   [about, ['emirateAboutHero', 'emirateAboutVision', 'emirateAboutLocation']],
   [servicesPage, ['emirateServicesHero', 'emirateServicesFaq', 'emirateServicesCta']],
   [blogPage, ['emirateBlogHero']],
+  [siteText, ['emirateNavbar']],
 ]
 
 /** After the lists, because pages link to services, posts and pictures. */

@@ -9,6 +9,9 @@ import sharp from 'sharp'
 
 import { refreshAll } from '../../src/cms/refresh'
 
+/** 60 characters of Arabic, for the longest button label we expect (Review Focus 4). */
+const ARABIC_60 = 'أرسل طلبك الآن وسيتواصل معك فريق المستشارين لدينا خلال يومين'
+
 const words = (text: string) => ({
   root: {
     type: 'root', version: 1, direction: 'ltr' as const, format: '' as const, indent: 0,
@@ -122,6 +125,15 @@ const main = async () => {
   await payload.updateGlobal({ user, slug: 'blog-page', data: { ...published, hero: { badge: 'Blog', title: 'Sample', highlight: 'insights', subtitle: 'Sample.', text: 'Made-up posts.' }, highlightedPost: post.id } })
 
   // REQ-068: writes the saved copy, which also lists the pictures the website may serve (REQ-069).
+  // REQ-066: made-up shared wording. The send button is a 60-character Arabic label (Review Focus 4).
+  await payload.updateGlobal({ user, slug: 'site-text', data: { ...published,
+    header: { openMenu: 'Sample open menu', closeMenu: 'Sample close menu', quickContact: 'Sample quick contact', whatsApp: 'Sample chat', whatsAppHelp: 'Sample chat button', call: 'Sample call' },
+    footer: { headOffice: 'Sample office', mapLink: 'Sample map link', quickLinks: 'Sample links', services: 'Sample services heading', hours: 'Sample hours', closed: 'Sample closed', legal: 'Sample legal', social: 'Sample social', instagram: 'Sample Instagram', youtube: 'Sample YouTube', linkedin: 'Sample LinkedIn', facebook: 'Sample Facebook', twitter: 'Sample X' },
+    cookieBanner: { title: 'Sample cookies', text: 'A sample cookie question.', reject: 'Reject', accept: 'Accept', settings: 'Sample cookie settings' },
+    enquiryForm: { intro: 'A sample form introduction.', service: 'Sample service list', chooseService: 'Sample choose a service', otherBusiness: 'Sample other', name: 'Sample name', email: 'Sample email', countryCode: 'Sample country code', countrySearch: 'Sample country search', noCountry: 'Sample no country', request: 'Sample request', notRobot: 'Sample tick box', submit: ARABIC_60, submitting: 'Sample sending', success: 'Sample sent.', failed: 'Sample failed.' },
+    screenReader: { breadcrumb: 'Sample path' },
+    notFound: { badge: 'Sample badge', titleStart: 'Sample lost', titleEnd: 'Sample page.', text: 'A sample not-found text.', home: 'Sample home', services: 'Sample services', help: 'Sample help?', helpLink: 'Sample help link' },
+  } })
   await refreshAll(payload)
   console.log('Made-up website saved.')
   process.exit(0)

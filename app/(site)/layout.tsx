@@ -6,6 +6,7 @@ import Footer from "@/components/common/Footer";
 import PageLoader from "@/components/common/PageLoader";
 import Analytics from "@/components/analytics/Analytics";
 import ConsentBanner from "@/components/consent/ConsentBanner";
+import { SiteTextProvider } from "@/components/common/SiteText";
 import StructuredData from "@/components/seo/StructuredData";
 import PreviewBar from "@/components/common/PreviewBar";
 import { getGlobalSeo, getLegalPages, getPosts, getSettings, isPreviewing } from "@/src/web/content";
@@ -108,10 +109,12 @@ export default async function RootLayout({
         <Analytics ids={tracking} />
         <StructuredData data={[organizationSchema, webSiteSchema]} />
         <PageLoader />
-        {site && <Navbar data={site} />}
-        <main>{children}</main>
-        {site && <Footer data={site} />}
-        <ConsentBanner />
+        <SiteTextProvider text={settings.siteText}>
+          {site && <Navbar data={site} />}
+          <main>{children}</main>
+          {site && <Footer data={site} />}
+          <ConsentBanner />
+        </SiteTextProvider>
         {previewing && <PreviewBar serverURL={process.env.SITE_URL ?? ""} />}
       </body>
     </html>

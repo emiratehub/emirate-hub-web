@@ -1,4 +1,4 @@
-import type { CompanyDetail, HeaderFooter, LegalPage, Media, Service } from '../../payload-types'
+import type { CompanyDetail, HeaderFooter, LegalPage, Media, Service , SiteText } from '../../payload-types'
 
 export type SiteLink = { name: string; href: string }
 /** REQ-072: one of a picture's smaller WebP copies. */
@@ -83,7 +83,11 @@ const joined = (...parts: (string | null | undefined)[]) => parts.filter(Boolean
  * ADR-0021 C5: links to the blog are left out while it has no published post.
  */
 export const siteData = (
-  { company, headerFooter }: { company: CompanyDetail | null; headerFooter: HeaderFooter | null },
+  {
+    company,
+    headerFooter,
+    siteText = null,
+  }: { company: CompanyDetail | null; headerFooter: HeaderFooter | null; siteText?: SiteText | null },
   { legalPages, hasPosts }: { legalPages: Pick<LegalPage, 'title' | 'webName'>[]; hasPosts: boolean },
 ): SiteData | null => {
   if (!company || !headerFooter) return null
@@ -112,7 +116,7 @@ export const siteData = (
     },
     mapLink: company.mapLink,
     hours: company.hours.map((line) =>
-      line.closed ? { days: line.days, text: 'Closed', closed: true } : { days: line.days, text: `${line.opens} – ${line.closes}` },
+      line.closed ? { days: line.days, text: siteText?.footer.closed ?? '', closed: true } : { days: line.days, text: `${line.opens} – ${line.closes}` },
     ),
     social: (company.social ?? []).map((account) => ({ platform: account.platform, url: account.link })),
   }

@@ -2,6 +2,8 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import { useSiteText } from "@/components/common/SiteText";
+
 import { useConsent } from "./useConsent";
 
 import { CONSENT_COOKIE, CONSENT_MAX_AGE, TRACKING_COOKIES, type Consent } from "@/src/web/consent";
@@ -23,6 +25,7 @@ const clearTracking = () => {
 // REQ-070: the answer is read in the browser, so the page can be made in advance.
 export default function ConsentBanner() {
   const consent = useConsent();
+  const t = useSiteText()?.cookieBanner;
   const answered = consent === "yes" || consent === "no";
   const [reopened, setOpen] = useState(false);
   // Shown once the browser knows there is no answer yet, or when "Cookie settings" asks.
@@ -55,17 +58,16 @@ export default function ConsentBanner() {
       onKeyDown={(e) => answered && e.key === "Escape" && setOpen(false)}
       className="fixed bottom-3 left-3 z-[90] w-[calc(100%-1.5rem)] max-w-sm rounded-2xl bg-white p-4 text-sm text-gray-800 shadow-2xl ring-1 ring-black/10 sm:bottom-5 sm:left-5"
     >
-      <h2 id="consent-title" className="mb-1 font-semibold text-black">Cookies</h2>
+      <h2 id="consent-title" className="mb-1 font-semibold text-black">{t?.title}</h2>
       <p id="consent-text" className="mb-3 text-xs leading-relaxed text-gray-600">
-        We&apos;d like to use cookies from Google and Meta to count visits and improve our adverts. Nothing is used until you
-        choose.
+        {t?.text}
       </p>
       <div className="grid grid-cols-2 gap-2">
         <button ref={first} type="button" onClick={() => choose("no")} className="rounded-full border border-black px-4 py-2 font-semibold text-black hover:bg-gray-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-          Reject
+          {t?.reject}
         </button>
         <button type="button" onClick={() => choose("yes")} className="rounded-full border border-black bg-black px-4 py-2 font-semibold text-white hover:bg-gray-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2">
-          Accept
+          {t?.accept}
         </button>
       </div>
     </section>
