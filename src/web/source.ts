@@ -42,6 +42,13 @@ export const contentSource = (env: Record<string, string | undefined> = process.
   return source
 }
 
+/**
+ * What a page with no content shows. With `none`, the empty layout: header and footer, every section left out
+ * (ADR-0029 Q11b, Q53). Otherwise the page was never published, so the normal 404 (REQ-015).
+ */
+export const whenMissing = (env: Record<string, string | undefined> = process.env, warn?: (message: string) => void) =>
+  contentSource(env, warn) === 'none' ? 'empty' : 'not-found'
+
 type Ways<R> = {
   /** Reads Payload, through the cache when there is one. */
   cms: () => Promise<R>

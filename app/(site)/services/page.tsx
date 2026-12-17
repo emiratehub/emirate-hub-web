@@ -6,6 +6,7 @@ import ServicesFaq from "@/components/services/Faq";
 import ServicesCta from "@/components/services/ServicesCta";
 import StructuredData from "@/components/seo/StructuredData";
 import { notFound } from "next/navigation";
+import { whenMissing } from "@/src/web/source";
 
 import { getGlobalSeo, getServices, getServicesPage, getSettings } from "@/src/web/content";
 import { headingOf, pageMetadata, siteUrl as siteAddress, titleOf } from "@/src/web/seo";
@@ -25,7 +26,11 @@ export default async function ServicesPage() {
     getGlobalSeo(),
   ]);
   // REQ-015: never published, so there is nothing to show.
-  if (!page) notFound();
+  if (!page) {
+    // ADR-0029 Q53: with no content source, the empty layout.
+    if (whenMissing() === "empty") return <main />;
+    notFound();
+  }
   const sections = servicesSections(page, services, settings.company);
 
   // REQ-076: breadcrumbs and the page, named as its title, with its list of services, for search engines.

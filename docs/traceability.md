@@ -50,7 +50,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-064 | 0018, 0021, 0026 | #88, #89, #104 | #105 | – | `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
 | REQ-065 | 0018 | – | – | – | – | Accepted |
 | REQ-066 | 0029 | #132, #134, #136, #138, #155 | #133, #135, #137, #139, #156 | – | `site-text.spec.ts` › REQ-066, `no-fixed-text.spec.ts` › REQ-066, `web/rich-text.spec.ts` › REQ-066 | Accepted |
-| REQ-067 | 0029 | #122 | #123 | – | `web/source.spec.ts` › REQ-067 | Accepted |
+| REQ-067 | 0029 | #122, #155 | #123, #156 | – | `web/source.spec.ts` › REQ-067 | Accepted |
 | REQ-068 | 0029 | #124 | #125 | – | `web/copy.spec.ts` › REQ-068, `web/site-refresh.spec.ts` › REQ-068, `import/run.spec.ts` › REQ-068 | Accepted |
 | REQ-069 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-069 | Accepted |
 | REQ-070 | 0029 | #130, #155 | #131, #156 | – | `web/warm.spec.ts` › REQ-070, `ready-made.spec.ts` › REQ-070, `web/known.spec.ts` › REQ-070 | Accepted |

@@ -49,7 +49,7 @@ Each requirement has a permanent ID that is never reused.
 | REQ-064 | Pages meet the agreed speed and accessibility targets | Spec | 4 | Done |
 | REQ-065 | There is an editor guide, plus runbooks for releasing, rolling back, restoring and launching | Spec | 6 | Accepted |
 | REQ-066 | Every word, picture and link a visitor sees or hears comes from Payload, including buttons, form messages, the 404 and "try again" pages, the cookie banner and screen-reader labels | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
-| REQ-067 | The website reads content through one data layer. `CONTENT_SOURCE` picks `auto`, `cms`, `copy` or `none`; `none` also skips every cache; the live site refuses `none` | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
+| REQ-067 | The website reads content through one data layer. `CONTENT_SOURCE` picks `auto`, `cms`, `copy` or `none`; `none` also skips every cache and is for the dev server only (ADR-0029 Q52); the live site refuses `none` | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
 | REQ-068 | Every publish saves a copy of all published content as files. In `auto`, the copy is used when Payload doesn't answer within 3 seconds, and that is logged. If neither can be read, the "try again" page shows | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
 | REQ-069 | Published pictures load when the database is down. Pictures used only in drafts stay private | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
 | REQ-070 | Pages are ready-made and rebuilt when anything is published. After a release, every sitemap page is opened once automatically | Owner, 17 December 2026 (#113 to #119) | 4B | Accepted |
