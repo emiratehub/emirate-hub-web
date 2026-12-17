@@ -40,6 +40,7 @@ export const startCms = async (extend?: (config: Config) => Config) => {
   return {
     payload,
     copyDir,
+    mediaDir,
     request,
     /** One call by a stranger. */
     call: (method: string, path: string, body?: unknown) => call(method, path, body),

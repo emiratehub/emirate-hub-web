@@ -89,7 +89,7 @@ export const postMetadata = (post: Post, global: GlobalSeoData): Metadata => {
 
 /** REQ-030, ADR-0024 Q15: search engines stay out of the admin, the API and previews, but may see pictures. */
 export const robotsFor = (site: string): MetadataRoute.Robots => ({
-  rules: { userAgent: '*', allow: ['/', '/api/media/file/'], disallow: ['/admin', '/api/', '/preview'] },
+  rules: { userAgent: '*', allow: ['/', '/pictures/'], disallow: ['/admin', '/api/', '/preview'] },
   sitemap: `${site}/sitemap.xml`,
 })
 

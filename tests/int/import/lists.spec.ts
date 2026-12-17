@@ -103,7 +103,7 @@ const find = async (collection: 'services' | 'posts' | 'categories' | 'testimoni
 it('REQ-024: each used picture and both stock photos are in the image library, described', async () => {
   const media = await find('media')
   expect(media.map((m) => m.alt).sort()).toEqual([ALT_TEXT[P1], ALT_TEXT[P2], ...STOCK_PHOTOS.map((s) => ALT_TEXT[s.id])].sort())
-  expect(media.map((m) => m.filename)).toEqual(expect.arrayContaining(['setup.png', 'visa.png']))
+  expect(media.map((m) => m.filename)).toEqual(expect.arrayContaining([expect.stringMatching(/^setup-[0-9a-f]{8}\.png$/), expect.stringMatching(/^visa-[0-9a-f]{8}\.png$/)]))
 })
 
 it('REQ-024: a picture with no description stops the import, by name', () => {

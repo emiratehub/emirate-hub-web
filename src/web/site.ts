@@ -24,10 +24,10 @@ export type SiteData = {
   social: { platform: string; url: string }[]
 }
 
-/** A picture with its address, or null if it isn't there (not loaded, or binned). */
+/** A picture with its own address (REQ-069), or null if it isn't there (not loaded, or binned). */
 export const pictureOf = (value: string | Media | null | undefined): Picture | null =>
-  value && typeof value === 'object' && value.url
-    ? { url: value.url.replace(/^https?:\/\/[^/]+(?=\/api\/media\/)/, ''), alt: value.alt ?? '', width: value.width ?? 0, height: value.height ?? 0 }
+  value && typeof value === 'object' && value.filename
+    ? { url: `/pictures/${encodeURIComponent(value.filename)}`, alt: value.alt ?? '', width: value.width ?? 0, height: value.height ?? 0 }
     : null
 
 const joined = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(', ')

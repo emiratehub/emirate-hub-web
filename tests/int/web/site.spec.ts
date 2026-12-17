@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 
 import { siteData } from '../../../src/web/site'
 
-const picture = { url: '/api/media/file/logo.png', alt: 'Emirate Hub', width: 180, height: 60 }
+const picture = { url: '/pictures/logo.png', alt: 'Emirate Hub', width: 180, height: 60 }
 const company = {
   phone: '+971 50 943 2297',
   whatsapp: '+971 50 943 2297',
@@ -60,6 +60,6 @@ it('REQ-015: with no company details or header and footer saved, there is nothin
 
 it('REQ-010: a picture from our own library is linked by its path, so the image tool accepts it', async () => {
   const { pictureOf } = await import('../../../src/web/site')
-  expect(pictureOf({ url: 'http://localhost:3010/api/media/file/logo.png', alt: 'Logo', width: 1, height: 1 } as never)?.url).toBe('/api/media/file/logo.png')
+  expect(pictureOf({ url: 'http://localhost:3010/api/media/file/logo.png', filename: 'logo.png', alt: 'Logo', width: 1, height: 1 } as never)?.url).toBe('/pictures/logo.png')
   expect(pictureOf('an-id-not-loaded')).toBeNull()
 })

@@ -2,7 +2,7 @@ import { expect, it } from 'vitest'
 
 import { formChoices, homeSections } from '../../../src/web/home'
 
-const pic = (name: string) => ({ url: `http://localhost:3000/api/media/file/${name}`, alt: name, width: 10, height: 10 })
+const pic = (name: string) => ({ url: `http://localhost:3000/api/media/file/${name}`, filename: name, alt: name, width: 10, height: 10 })
 const offer = { title: 'UAE Business License', webName: 'uae-business-license', type: 'offer', position: 1 }
 const banking = { id: 's1', title: 'Banking', webName: 'banking', type: 'main', position: 4, tag: 'BANKS', description: 'Open an account & more', image: pic('bank.jpg') }
 const post = { id: 'p1', title: 'Setting up', excerpt: 'How it works', webName: 'setting-up', image: pic('post.jpg') }
@@ -28,7 +28,7 @@ it('REQ-009: a switched-off section is left out of the page', () => {
 it('REQ-010: the top banner shows its heading and pictures, and its button asks about its offer', () => {
   expect(sections().hero).toMatchObject({
     heading: { prefix: 'Your business.', highlightedText: 'The Emirates way.', highlightedBoldKeyword: 'Emirates' },
-    backgroundImages: ['/api/media/file/a.jpg'],
+    backgroundImages: ['/pictures/a.jpg'],
     serviceSlug: 'uae-business-license',
     serviceTitle: 'UAE Business License',
   })
@@ -39,7 +39,7 @@ it('REQ-010: price cards carry their price in AED and their own offer', () => {
 })
 
 it('REQ-010: a picked service that isn\'t published is left out, and the rest keep their numbers', () => {
-  expect(sections().services?.services).toEqual([expect.objectContaining({ slug: 'banking', number: '01', image: '/api/media/file/bank.jpg' })])
+  expect(sections().services?.services).toEqual([expect.objectContaining({ slug: 'banking', number: '01', image: '/pictures/bank.jpg' })])
 })
 
 it('REQ-010: with no posts picked the blog shows the newest, and with none published it is left out (ADR-0021 C5)', () => {

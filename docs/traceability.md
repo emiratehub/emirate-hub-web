@@ -52,9 +52,9 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-066 | 0029 | – | – | – | – | Accepted |
 | REQ-067 | 0029 | #122 | #123 | – | `web/source.spec.ts` › REQ-067 | Accepted |
 | REQ-068 | 0029 | #124 | #125 | – | `web/copy.spec.ts` › REQ-068, `web/site-refresh.spec.ts` › REQ-068, `import/run.spec.ts` › REQ-068 | Accepted |
-| REQ-069 | 0029 | – | – | – | – | Accepted |
+| REQ-069 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-069 | Accepted |
 | REQ-070 | 0029 | – | – | – | – | Accepted |
-| REQ-071 | 0029 | – | – | – | – | Accepted |
+| REQ-071 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-071 | Accepted |
 | REQ-072 | 0029 | – | – | – | – | Accepted |
 | REQ-073 | 0029 | – | – | – | – | Accepted |
 | REQ-074 | 0029 | – | – | – | – | Accepted |
