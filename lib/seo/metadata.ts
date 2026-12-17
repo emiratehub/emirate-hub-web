@@ -10,7 +10,7 @@ export function generatePageMetadata(
   const rawCanonical = pageSeo.canonicalUrl || `${siteUrl}${fallbackRoute}`;
   const canonical = rawCanonical.startsWith("http") ? rawCanonical : `${siteUrl}${rawCanonical}`;
 
-  const title = pageSeo.seoTitle || globalSeo.defaultSeoTitle || "Emirate Hub";
+  const title = pageSeo.seoTitle || globalSeo.defaultSeoTitle || globalSeo.siteName || "";
   const description = pageSeo.metaDescription || globalSeo.defaultMetaDescription;
   const keywords = pageSeo.keywords && pageSeo.keywords.length > 0 ? pageSeo.keywords : globalSeo.defaultKeywords;
 
@@ -32,7 +32,7 @@ export function generatePageMetadata(
       title: ogTitle,
       description: ogDescription,
       url: canonical,
-      siteName: globalSeo.siteName || "Emirate Hub",
+      siteName: globalSeo.siteName,
       locale: globalSeo.locale || "en_AE",
       type: "website",
       images: ogImage

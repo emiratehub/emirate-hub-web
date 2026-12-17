@@ -367,7 +367,7 @@ export const FIELDS: Record<string, TypeRules | { dropped: string }> = {
     locale: drop(WHY.fixed),
     titleSeparator: drop(WHY.fixed),
     twitterCardType: drop(WHY.fixed),
-    disallowedPaths: drop('robots.txt is set in code (Phase 4)'),
+    disallowedPaths: to('search-tracking.keepOut[].address'),
     defaultKeywords: drop('Search engines ignore keywords (ADR-0024 Q12)'),
   },
   leadStatus: {

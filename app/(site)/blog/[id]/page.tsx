@@ -5,7 +5,7 @@ import StructuredData from "@/components/seo/StructuredData";
 import { buildArticleSchema, buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
 import { postDetail, relatedPosts } from "@/src/web/blog";
 import { getBlogPage, getGlobalSeo, getPost, getPosts, getSettings } from "@/src/web/content";
-import { postMetadata } from "@/src/web/seo";
+import { missingMetadata, postMetadata } from "@/src/web/seo";
 
 interface PageProps {
   params: Promise<{
@@ -19,7 +19,7 @@ export const generateStaticParams = async () => [];
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { id } = await params;
   const [post, globalSeo] = await Promise.all([getPost(id), getGlobalSeo()]);
-  return post ? postMetadata(post, globalSeo) : { title: { absolute: "Article Not Found | Emirate Hub" } };
+  return post ? postMetadata(post, globalSeo) : missingMetadata((await getSettings()).siteText?.notFound, globalSeo);
 }
 
 export default async function BlogPostPage({ params }: PageProps) {

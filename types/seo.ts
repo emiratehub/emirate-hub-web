@@ -4,6 +4,13 @@ export interface SocialLink {
 }
 
 export interface GlobalSeoData {
+  /** REQ-075: added once to every title after " | ". */
+  titleEnding?: string;
+  xAccount?: string;
+  googleCode?: string;
+  bingCode?: string;
+  /** REQ-073: extra addresses robots.txt keeps out on the live site. */
+  keepOut?: string[];
   siteName?: string;
   siteUrl?: string;
   titleSeparator?: string;

@@ -8,13 +8,13 @@ import StructuredData from "@/components/seo/StructuredData";
 import { notFound } from "next/navigation";
 
 import { getGlobalSeo, getServices, getServicesPage, getSettings } from "@/src/web/content";
-import { pageMetadata } from "@/src/web/seo";
+import { headingOf, pageMetadata } from "@/src/web/seo";
 import { servicesSections } from "@/src/web/services";
 import { buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [page, globalSeo] = await Promise.all([getServicesPage(), getGlobalSeo()]);
-  return pageMetadata(page?.seo, { path: "/services", title: "Services" }, globalSeo);
+  return pageMetadata(page?.seo, { path: "/services", title: headingOf(page?.hero) }, globalSeo);
 }
 
 export default async function ServicesPage() {

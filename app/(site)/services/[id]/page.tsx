@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { getGlobalSeo, getService, getServices, getServicesPage } from "@/src/web/content";
-import { serviceMetadata } from "@/src/web/seo";
+import { getGlobalSeo, getService, getServices, getServicesPage, getSettings } from "@/src/web/content";
+import { missingMetadata, serviceMetadata } from "@/src/web/seo";
 import { relatedServices, serviceDetail, servicePageFor } from "@/src/web/services";
 import ServiceDetail from "@/components/services/ServiceDetail";
 import StructuredData from "@/components/seo/StructuredData";
@@ -20,7 +20,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const { id } = await params;
   const [found, globalSeo] = await Promise.all([getService(id), getGlobalSeo()]);
   const service = servicePageFor(found);
-  return service ? serviceMetadata(service, globalSeo) : { title: { absolute: "Service Not Found | Emirate Hub" } };
+  return service ? serviceMetadata(service, globalSeo) : missingMetadata((await getSettings()).siteText?.notFound, globalSeo);
 }
 
 export default async function ServiceDetailPage({ params }: PageProps) {

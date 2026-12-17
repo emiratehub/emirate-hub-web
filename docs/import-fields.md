@@ -490,7 +490,7 @@ The import stops if Sanity has a field that isn't listed here (REQ-020, ADR-0025
 | `locale` | | Fixed by the website code, not something editors change |
 | `titleSeparator` | | Fixed by the website code, not something editors change |
 | `twitterCardType` | | Fixed by the website code, not something editors change |
-| `disallowedPaths` | | robots.txt is set in code (Phase 4) |
+| `disallowedPaths` | `search-tracking.keepOut[].address` | |
 | `defaultKeywords` | | Search engines ignore keywords (ADR-0024 Q12) |
 
 ## leadStatus

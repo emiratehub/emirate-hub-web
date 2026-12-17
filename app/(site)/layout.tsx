@@ -10,7 +10,7 @@ import { SiteTextProvider } from "@/components/common/SiteText";
 import StructuredData from "@/components/seo/StructuredData";
 import PreviewBar from "@/components/common/PreviewBar";
 import { getGlobalSeo, getLegalPages, getPosts, getSettings, isPreviewing } from "@/src/web/content";
-import { globalSeoFrom, siteUrl } from "@/src/web/seo";
+import { globalSeoFrom, siteMetadata } from "@/src/web/seo";
 import { brandStyle } from "@/src/web/brand";
 import { trackingIds } from "@/src/web/consent";
 import { siteData } from "@/src/web/site";
@@ -42,37 +42,9 @@ export const viewport: Viewport = {
   viewportFit: "cover",
 };
 
+// REQ-075: the site-wide search defaults, from Search and tracking.
 export async function generateMetadata(): Promise<Metadata> {
-  const globalSeo = await getGlobalSeo();
-  const site = globalSeo.siteUrl ?? siteUrl();
-  const defaultTitle = globalSeo.defaultSeoTitle || "Emirate Hub";
-  return {
-    metadataBase: new URL(site),
-    title: { absolute: defaultTitle },
-    description: globalSeo.defaultMetaDescription,
-    alternates: { canonical: site },
-    openGraph: {
-      title: defaultTitle,
-      description: globalSeo.defaultMetaDescription,
-      url: site,
-      siteName: globalSeo.siteName,
-      locale: globalSeo.locale,
-      type: "website",
-      images: globalSeo.defaultOgImage ? [{ url: globalSeo.defaultOgImage, alt: defaultTitle, width: 1200, height: 630 }] : undefined,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title: defaultTitle,
-      description: globalSeo.defaultMetaDescription,
-      images: globalSeo.defaultOgImage ? [globalSeo.defaultOgImage] : undefined,
-    },
-    appleWebApp: { capable: true, statusBarStyle: "black-translucent", title: globalSeo.siteName },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: { index: true, follow: true, "max-video-preview": -1, "max-image-preview": "large", "max-snippet": -1 },
-    },
-  };
+  return siteMetadata(await getGlobalSeo());
 }
 
 export default async function RootLayout({

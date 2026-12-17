@@ -56,9 +56,9 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-070 | 0029 | #130 | #131 | – | `web/warm.spec.ts` › REQ-070, `ready-made.spec.ts` › REQ-070 | Accepted |
 | REQ-071 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-071 | Accepted |
 | REQ-072 | 0029 | #128 | #129 | – | `cms/picture-sizes.spec.ts` › REQ-072, `web/picture-sources.spec.ts` › REQ-072, `pictures.spec.ts` › REQ-072 | Accepted |
-| REQ-073 | 0029 | – | – | – | – | Accepted |
-| REQ-074 | 0029 | – | – | – | – | Accepted |
-| REQ-075 | 0029 | – | – | – | – | Accepted |
+| REQ-073 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-073, `search.spec.ts` › REQ-073 | Accepted |
+| REQ-074 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-074 | Accepted |
+| REQ-075 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-075, `search.spec.ts` › REQ-075 | Accepted |
 | REQ-076 | 0029 | – | – | – | – | Accepted |
 | REQ-077 | 0029 | – | – | – | – | Accepted |
 | REQ-078 | 0029 | #138 | #139 | – | `service-overview.spec.ts` › REQ-078, `import/lists.spec.ts` › REQ-078 | Accepted |

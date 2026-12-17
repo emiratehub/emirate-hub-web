@@ -3,7 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { FiChevronRight } from "react-icons/fi";
 import { getGlobalSeo, getLegalPages, getSettings } from "@/src/web/content";
-import { pageMetadata } from "@/src/web/seo";
+import { missingMetadata, pageMetadata } from "@/src/web/seo";
 import { RichTextBody } from "@/src/web/rich-text";
 
 const ALLOWED_LEGAL_PAGES = ["privacy-policy", "terms-and-conditions"] as const;
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const [page, globalSeo] = await Promise.all([findLegalPage(legal), getGlobalSeo()]);
   return page
     ? pageMetadata(page.seo, { path: `/${page.webName}`, title: page.title }, globalSeo)
-    : { title: { absolute: "Page Not Found | Emirate Hub" } };
+    : missingMetadata((await getSettings()).siteText?.notFound, globalSeo);
 }
 
 export default async function LegalPage({ params }: PageProps) {

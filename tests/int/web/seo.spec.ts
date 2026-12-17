@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import nextConfig from '../../../next.config'
 import live from '../../fixtures/live-metadata.json'
-import { globalSeoFrom, pageMetadata, pageTitle, postMetadata, robotsFor, serviceMetadata, sitemapFor } from '../../../src/web/seo'
+import { globalSeoFrom, pageMetadata, pageTitle, postMetadata, robotsFor, serviceMetadata, siteMetadata, sitemapFor } from '../../../src/web/seo'
 
 const SITE = 'https://emiratehub.ae'
 const page = (path: keyof typeof live.pages) => live.pages[path]
@@ -13,24 +13,25 @@ const settings = {
     address: { unit: 'Unit 2204', building: 'Iris Bay Tower', area: 'Business Bay, Dubai', country: 'AE' },
     social: [{ platform: 'linkedin', link: 'https://linkedin.com/company/x' }],
   },
-  searchTracking: { siteName: 'Emirate Hub', defaultTitle: 'Emirate Hub | Default', defaultDescription: 'Default text.' },
+  searchTracking: { siteName: 'Emirate Hub', defaultTitle: 'Emirate Hub | Default', defaultDescription: 'Default text.', titleEnding: 'Emirate Hub' },
 } as never
 const global = globalSeoFrom(settings, SITE)
+const HUB = { ending: 'Emirate Hub' }
 
 describe('search titles (ADR-0026 W8)', () => {
   it('REQ-032: " | Emirate Hub" is added once, and the home page keeps its full title', () => {
-    expect(pageTitle(page('/').title, true)).toBe(page('/').title)
-    expect(pageTitle('Corporate Services & Solutions | Emirate Hub Dubai')).toBe('Corporate Services & Solutions | Emirate Hub')
-    expect(pageTitle('Banking')).toBe('Banking | Emirate Hub')
-    expect(pageTitle('About Emirate Hub | Certified UAE Corporate Advisory & Setup')).toBe(page('/about').title)
-    expect(pageTitle('Emirate Hub')).toBe('Emirate Hub')
+    expect(pageTitle(page('/').title, { home: true })).toBe(page('/').title)
+    expect(pageTitle('Corporate Services & Solutions | Emirate Hub Dubai', HUB)).toBe('Corporate Services & Solutions | Emirate Hub')
+    expect(pageTitle('Banking', HUB)).toBe('Banking | Emirate Hub')
+    expect(pageTitle('About Emirate Hub | Certified UAE Corporate Advisory & Setup', HUB)).toBe(page('/about').title)
+    expect(pageTitle('Emirate Hub', HUB)).toBe('Emirate Hub')
   })
 
   it('REQ-032: no live title says the brand twice at the end once fixed, and fixing twice changes nothing', () => {
     for (const { title } of Object.values(live.pages)) {
-      const fixed = pageTitle(title.replace(/ \| Emirate Hub$/, ''))
+      const fixed = pageTitle(title.replace(/ \| Emirate Hub$/, ''), HUB)
       expect(fixed, title).not.toMatch(/Emirate Hub[^|]*\| Emirate Hub$/)
-      expect(pageTitle(fixed)).toBe(fixed)
+      expect(pageTitle(fixed, HUB)).toBe(fixed)
     }
   })
 })
@@ -90,10 +91,10 @@ describe('page search details', () => {
 
 describe('robots.txt and the sitemap (REQ-030)', () => {
   it('REQ-030: robots.txt keeps search engines out of the admin, the API and previews, but lets them see pictures', () => {
-    const robots = robotsFor(SITE)
+    const robots = robotsFor(SITE, { live: true, keepOut: [] })
     expect(robots.sitemap).toBe(`${SITE}/sitemap.xml`)
     const rules = Array.isArray(robots.rules) ? robots.rules[0] : robots.rules
-    expect(rules.disallow).toEqual(['/admin', '/api/', '/preview'])
+    expect(rules.disallow).toEqual(['/admin', '/api/', '/preview', '/site-refresh'])
     expect(rules.allow).toEqual(['/', '/pictures/'])
   })
 
@@ -125,5 +126,73 @@ describe('old addresses (REQ-031)', () => {
   it('REQ-031: /coming-soon goes to the home page for good (W6)', async () => {
     const rules = (await nextConfig.redirects?.()) ?? []
     expect(rules).toContainEqual({ source: '/coming-soon', destination: '/', permanent: true })
+  })
+})
+
+describe('search settings (REQ-073, REQ-074, REQ-075)', () => {
+  const rulesOf = (robots: ReturnType<typeof robotsFor>) => (Array.isArray(robots.rules) ? robots.rules[0] : robots.rules)
+
+  it('REQ-073: robots on the live site and on a test server', () => {
+    const live = robotsFor(SITE, { live: true, keepOut: [] })
+    expect(rulesOf(live).allow).toEqual(['/', '/pictures/'])
+    expect(rulesOf(live).disallow).toEqual(['/admin', '/api/', '/preview', '/site-refresh'])
+    expect(live.sitemap).toBe(`${SITE}/sitemap.xml`)
+
+    const test = robotsFor(SITE, { live: false, keepOut: ['/old-offers'] })
+    expect(rulesOf(test)).toEqual({ userAgent: '*', disallow: '/' })
+    expect(test.sitemap).toBeUndefined()
+  })
+
+  it('REQ-073: an added address is kept out', () => {
+    const robots = robotsFor(SITE, { live: true, keepOut: ['/old-offers', ' /thank-you '] })
+    expect(rulesOf(robots).disallow).toEqual(['/admin', '/api/', '/preview', '/site-refresh', '/old-offers', '/thank-you'])
+  })
+
+  it('REQ-074: unticking "Show in sitemap" or ticking "Hide from search" leaves the sitemap', () => {
+    const at = '2026-01-01T00:00:00.000Z'
+    const list = sitemapFor(SITE, {
+      services: [
+        { webName: 'shown', type: 'main', updatedAt: at },
+        { webName: 'unticked', type: 'main', seo: { inSitemap: false }, updatedAt: at },
+        { webName: 'hidden', type: 'main', seo: { hideFromSearch: true }, updatedAt: at },
+      ] as never,
+      posts: [{ webName: 'unticked-post', seo: { inSitemap: false }, updatedAt: at }] as never,
+      legalPages: [{ webName: 'terms', seo: { inSitemap: false }, updatedAt: at }] as never,
+      pages: { about: { seo: { inSitemap: false } }, services: { seo: { hideFromSearch: true } } } as never,
+    }).map((entry) => entry.url)
+    expect(list).toEqual([`${SITE}/`, `${SITE}/blog`, `${SITE}/services/shown`])
+  })
+
+  it('REQ-075: each default appears in the page\'s code', () => {
+    const defaults = globalSeoFrom(
+      {
+        company: null,
+        searchTracking: {
+          siteName: 'Sample Site', defaultTitle: 'Sample Site | Home', defaultDescription: 'Sample text.', titleEnding: 'Sample Ending',
+          xAccount: '@sample', googleCode: 'google-code-123', bingCode: 'BING123ABC',
+          defaultShareImage: { url: '/api/media/file/share.jpg', filename: 'share.jpg', mimeType: 'image/jpeg', alt: 'Share', width: 1200, height: 630 },
+        },
+      } as never,
+      SITE,
+    )
+    const site = siteMetadata(defaults)
+    expect(site.verification).toEqual({ google: 'google-code-123', other: { 'msvalidate.01': 'BING123ABC' } })
+    expect(site.twitter).toMatchObject({ site: '@sample' })
+    expect(site.description).toBe('Sample text.')
+    expect(JSON.stringify(site.openGraph)).toContain('/pictures/share.jpg')
+
+    const about = pageMetadata({ title: 'About us' }, { path: '/about', title: 'About' }, defaults)
+    expect(about.title).toEqual({ absolute: 'About us | Sample Ending' })
+    expect(about.twitter).toMatchObject({ site: '@sample' })
+    expect(pageTitle('Banking | Sample Ending', { ending: 'Sample Ending' })).toBe('Banking | Sample Ending')
+  })
+
+  it('REQ-075: the canonical address is automatic, and the override wins', () => {
+    const auto = pageMetadata({}, { path: '/about', title: 'About' }, global)
+    expect(auto.alternates?.canonical).toBe(`${SITE}/about`)
+    const path = pageMetadata({ canonical: '/about-us' }, { path: '/about', title: 'About' }, global)
+    expect(path.alternates?.canonical).toBe(`${SITE}/about-us`)
+    const full = pageMetadata({ canonical: 'https://partner.example/about' }, { path: '/about', title: 'About' }, global)
+    expect(full.alternates?.canonical).toBe('https://partner.example/about')
   })
 })
