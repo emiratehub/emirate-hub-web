@@ -50,7 +50,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-064 | 0018, 0021, 0026 | #88, #89, #104 | #105 | – | `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
 | REQ-065 | 0018 | – | – | – | – | Accepted |
 | REQ-066 | 0029 | – | – | – | – | Accepted |
-| REQ-067 | 0029 | – | – | – | – | Accepted |
+| REQ-067 | 0029 | #122 | #123 | – | `web/source.spec.ts` › REQ-067 | Accepted |
 | REQ-068 | 0029 | – | – | – | – | Accepted |
 | REQ-069 | 0029 | – | – | – | – | Accepted |
 | REQ-070 | 0029 | – | – | – | – | Accepted |
