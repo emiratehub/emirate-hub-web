@@ -4,9 +4,10 @@ import { binOrDelete, isAdmin, isStaff, notInBin, publicOrStaff } from '../acces
 import { pictures } from '../fields/links-to'
 import { seo } from '../fields/seo'
 import { keepWhenRestoring, webName } from '../fields/web-name'
+import { withMoveRedirect } from '../move-redirect'
 import { withDrafts } from '../publishing'
 
-export const posts: CollectionConfig = withDrafts({
+export const posts: CollectionConfig = withMoveRedirect(withDrafts({
   slug: 'posts',
   labels: { singular: 'Post', plural: 'Posts' },
   admin: {
@@ -84,4 +85,4 @@ export const posts: CollectionConfig = withDrafts({
     },
     seo({ title: ['title'], description: 'excerpt', path: '/blog/{webName}' }),
   ],
-})
+}), '/blog')

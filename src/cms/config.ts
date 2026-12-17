@@ -6,6 +6,7 @@ import sharp from 'sharp'
 import { withActionLog } from './action-log/with-action-log'
 import { authors } from './collections/Authors'
 import { categories } from './collections/Categories'
+import { redirects } from './collections/Redirects'
 import { allowOneDefault, leadStatuses } from './collections/LeadStatuses'
 import { importRecords } from './collections/ImportRecords'
 import { legalPages } from './collections/LegalPages'
@@ -64,6 +65,7 @@ export const cmsConfig = (
       legalPages,
       media({ mediaDir }),
       leadStatuses,
+      redirects,
       importRecords,
       users({ secureCookies: siteUrl.startsWith('https://') }),
     ],

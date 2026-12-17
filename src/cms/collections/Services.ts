@@ -5,6 +5,7 @@ import { isAdmin, isAdminField, isStaff, notInBin, publicOrStaff } from '../acce
 import { pictures } from '../fields/links-to'
 import { seo } from '../fields/seo'
 import { keepWhenRestoring, webName } from '../fields/web-name'
+import { withMoveRedirect } from '../move-redirect'
 import { withDrafts } from '../publishing'
 
 /** An offer only names a deal for the CRM, so it has none of the page's text. */
@@ -14,7 +15,7 @@ const neededForMain: UploadFieldSingleValidation = (value, options) =>
   upload(value, { ...options, required: (options.data as { type?: string }).type === 'main' })
 
 /** REQ-011: service pages, home page cards, the enquiry form and the CRM all use this one list. */
-export const services: CollectionConfig = withDrafts(
+export const services: CollectionConfig = withMoveRedirect(withDrafts(
   {
     slug: 'services',
     labels: { singular: 'Service', plural: 'Services' },
@@ -115,4 +116,4 @@ export const services: CollectionConfig = withDrafts(
     ],
   },
   { onlyAdminsUnpublish: true },
-)
+), '/services')
