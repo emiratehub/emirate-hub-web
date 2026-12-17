@@ -1,4 +1,4 @@
-import { chmod, readdir, readFile, writeFile } from 'node:fs/promises'
+import { chmod, readdir, readFile, utimes, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -131,4 +131,17 @@ it('REQ-068: a failed copy write is marked, loudly, and the next good write clea
   expect(errors).toHaveLength(1)
   expect(await saveCopy(cms.payload, cms.copyDir)).toBe(true)
   expect(await copyFailed(cms.copyDir)).toBe(false)
+})
+
+it('REQ-068: a write removes half-written files an earlier crash left behind, but not one being written now (#163)', async () => {
+  const old = path.join(cms.copyDir, 'home.json.crashed.tmp')
+  const fresh = path.join(cms.copyDir, 'about.json.writing.tmp')
+  await writeFile(old, '{')
+  await writeFile(fresh, '{')
+  const tenMinutesAgo = new Date(Date.now() - 10 * 60_000)
+  await utimes(old, tenMinutesAgo, tenMinutesAgo)
+  await writeCopy(cms.payload, cms.copyDir)
+  const files = await readdir(cms.copyDir)
+  expect(files).not.toContain('home.json.crashed.tmp')
+  expect(files).toContain('about.json.writing.tmp')
 })

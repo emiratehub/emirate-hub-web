@@ -13,6 +13,7 @@ import {
   type PayloadRequest,
 } from 'payload'
 
+import { nameStart } from '../cms/picture-name'
 import { refreshAll } from '../cms/refresh'
 import { checkFields } from './fields'
 import type { Copy } from './copy'
@@ -221,9 +222,12 @@ const write = async (
   } catch (error) {
     await killTransaction(req)
     // REQ-084 (#77-9): Payload has written the file by now. Without this, the next run would save it as "-1".
-    if (filesBefore) {
+    // #163: only this picture's own files (its name and sizes all start the same), not an editor's upload.
+    const own = item.file ? nameStart(item.file.name) : null
+    if (own && filesBefore) {
       const dir = mediaDir(payload)
-      for (const name of [...(await mediaFiles(payload))].filter((name) => !filesBefore?.has(name))) await rm(path.join(dir, name), { force: true })
+      const created = [...(await mediaFiles(payload))].filter((name) => !filesBefore?.has(name) && name.startsWith(own))
+      for (const name of created) await rm(path.join(dir, name), { force: true })
     }
     throw error
   }

@@ -89,3 +89,11 @@ it('REQ-067: with none, a page with no content shows the empty layout; otherwise
   // The live site never runs on none (Q11c).
   expect(whenMissing({ CONTENT_SOURCE: 'none', SITE_ENV: 'live' }, () => {})).toBe('not-found')
 })
+
+it('REQ-067: the error names only the sources that were tried (#163)', async () => {
+  const failed = (source: 'cms' | 'copy' | 'auto') =>
+    readFrom('home', { cms: down, copy: noCopy, empty: null }, { source, log: () => {} }).catch((error: Error) => error.message)
+  expect(await failed('copy')).toBe('content source: the saved copy could not be read for home')
+  expect(await failed('cms')).toBe('content source: Payload could not be read for home')
+  expect(await failed('auto')).toBe('content source: neither Payload nor the saved copy could be read for home')
+})

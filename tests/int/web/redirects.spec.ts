@@ -3,9 +3,10 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 
 import { NextRequest } from 'next/server'
+import { unstable_doesMiddlewareMatch } from 'next/experimental/testing/server'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { proxy } from '../../../proxy'
+import { config, proxy } from '../../../proxy'
 import { refreshed } from '../../../src/cms/refresh'
 import { readCopy } from '../../../src/web/copy'
 import { addAuthor, addPicture, addStaff, type Cms, startCms, writing } from '../cms/helpers'
@@ -33,7 +34,9 @@ describe('the website follows the redirects list', () => {
     ])
     expect(where(await visit('/old-offer'))).toEqual([308, 'https://example.test/services/banking'])
     expect(where(await visit('/old-offer/'))).toEqual([308, 'https://example.test/services/banking'])
-    expect(where(await visit('/summer?from=ad'))).toEqual([307, 'https://example.org/sale'])
+    // #163: the query string, such as utm_ tags, goes along.
+    expect(where(await visit('/summer?utm_source=ad'))).toEqual([307, 'https://example.org/sale?utm_source=ad'])
+    expect(where(await visit('/old-offer?utm_source=ad&x=1'))).toEqual([308, 'https://example.test/services/banking?utm_source=ad&x=1'])
     expect((await visit('/about')).headers.get('location')).toBeNull()
 
     // A change to the list shows at once, without a restart.
@@ -79,6 +82,21 @@ describe('the redirects list in Payload', () => {
     await boss('DELETE', `/redirects/${made.body.doc.id}`)
   })
 
+  it('REQ-080: a redirect that would make a loop is refused, however long the loop', async () => {
+    const a = await boss('POST', '/redirects', { from: '/a', to: '/b' })
+    expect(a.status).toBe(201)
+    expect((await boss('POST', '/redirects', { from: '/b', to: '/a' })).status).toBe(400)
+    const b = await boss('POST', '/redirects', { from: '/b', to: '/c' })
+    expect(b.status).toBe(201)
+    expect((await boss('POST', '/redirects', { from: '/c', to: '/a' })).status).toBe(400)
+    // Changing a redirect is checked too.
+    const c = await boss('POST', '/redirects', { from: '/c', to: '/d' })
+    expect((await boss('PATCH', `/redirects/${c.body.doc.id}`, { to: '/a' })).status).toBe(400)
+    // Pointing at a full address, or along the chain without closing it, is fine.
+    expect((await boss('PATCH', `/redirects/${c.body.doc.id}`, { to: 'https://example.org/a' })).status).toBe(200)
+    for (const made of [a, b, c]) await boss('DELETE', `/redirects/${made.body.doc.id}`)
+  })
+
   it('REQ-080: changing a web name adds a redirect, with no chains', async () => {
     const image = await addPicture(cms)
     const category = (await boss('POST', '/categories', { title: 'Tax', position: 1 })).body.doc.id
@@ -105,4 +123,10 @@ describe('the redirects list in Payload', () => {
     await boss('PATCH', `/services/${service}`, { webName: 'visa-services', _status: 'published' })
     expect(await list()).toContainEqual(['/services/visas', '/services/visa-services', true])
   })
+})
+
+it('REQ-080: the proxy runs on every website address, and never on the admin, the API, Next\'s files or pictures', () => {
+  const runsOn = (url: string) => unstable_doesMiddlewareMatch({ config, url })
+  for (const url of ['/', '/old-page', '/apixyz', '/administration', '/pictures-guide', '/_nextish', '/services/visas']) expect(runsOn(url), url).toBe(true)
+  for (const url of ['/api', '/api/users', '/admin', '/admin/collections', '/_next/static/a.js', '/pictures/a.jpg', '/favicon.ico']) expect(runsOn(url), url).toBe(false)
 })

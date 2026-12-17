@@ -145,7 +145,11 @@ it('REQ-084: #77-9 a failed picture save removes its file', async () => {
   const { db } = cms.payload
   const create = db.create.bind(db)
   const spy = vi.spyOn(db, 'create').mockImplementation(async (args) => {
-    if (args.collection === 'import-records') throw new Error('The record could not be saved.')
+    if (args.collection === 'import-records') {
+      // #163: an editor uploads a picture while the import runs.
+      await writeFile(path.join(mediaDir, 'editors-upload-1a2b3c4d.png'), 'x')
+      throw new Error('The record could not be saved.')
+    }
     return create(args)
   })
   try {
@@ -154,7 +158,9 @@ it('REQ-084: #77-9 a failed picture save removes its file', async () => {
   } finally {
     spy.mockRestore()
   }
-  expect(await readdir(mediaDir)).toEqual(before)
+  // Only the import's own files are removed: the editor's upload stays.
+  expect(await readdir(mediaDir)).toEqual([...before, 'editors-upload-1a2b3c4d.png'].sort())
+  await rm(path.join(mediaDir, 'editors-upload-1a2b3c4d.png'))
   // The next run saves it cleanly: one picture, and no left-over files beside its own.
   await importItems(cms.payload, [await picture('teal.png')], { write: true })
   const { docs } = await cms.payload.find({ collection: 'media' })
