@@ -4,6 +4,7 @@ import OurVision from "@/components/about/OurVision";
 import OfficeLocationMap from "@/components/about/OfficeLocationMap";
 import StructuredData from "@/components/seo/StructuredData";
 import { notFound } from "next/navigation";
+import { whenMissing } from "@/src/web/source";
 
 import { aboutSections } from "@/src/web/about";
 import { getAbout, getGlobalSeo, getSettings } from "@/src/web/content";
@@ -18,7 +19,11 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AboutPage() {
   const [about, settings, globalSeo] = await Promise.all([getAbout(), getSettings(), getGlobalSeo()]);
   // REQ-015: never published, so there is nothing to show.
-  if (!about) notFound();
+  if (!about) {
+    // ADR-0029 Q53: with no content source, the empty layout.
+    if (whenMissing() === "empty") return <main />;
+    notFound();
+  }
   const sections = aboutSections(about, settings.company, settings.siteText?.footer.closed);
 
   // REQ-076: breadcrumbs and the page, named as its title, for search engines.

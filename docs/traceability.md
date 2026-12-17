@@ -20,7 +20,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-010 | 0002, 0026 | #80, #82, #83, #84, #89, #109 | #90, #93, #94, #97, #108 | – | `web/refresh.spec.ts` › REQ-010, `web/read.spec.ts` › REQ-010, `web/home.spec.ts` › REQ-010, `web/services.spec.ts` › REQ-010, `web/blog.spec.ts` › REQ-010 | Done |
 | REQ-011 | 0002, 0019, 0024 | #47, #49, #50 | #55, #57, #58 | – | `cms/services.spec.ts` › REQ-011, `cms/writing.spec.ts` › REQ-011, `cms/pages.spec.ts` › REQ-011 | Done |
 | REQ-012 | 0011, 0026 | #81, #89 | #91 | – | `web/brand.spec.ts` › REQ-012 | Done |
-| REQ-013 | 0015 | #30, #39, #42 | #38, #40, #43 | – | `cms/media.spec.ts` › REQ-013 | Done |
+| REQ-013 | 0015 | #30, #39, #42, #155 | #38, #40, #43, #156 | – | `cms/media.spec.ts` › REQ-013 | Done |
 | REQ-014 | 0005, 0026 | #81, #84, #89 | #91, #97 | – | `web/site.spec.ts` › REQ-014, `web/blog.spec.ts` › REQ-014 | Done |
 | REQ-015 | 0005, 0026, 0029 | #82, #83, #84, #88, #89, #109, #114, #124 | #93, #94, #97, #103, #108, #125 | – | `web/copy.spec.ts` › REQ-015, `web/home.spec.ts` › REQ-015, `web/services.spec.ts` › REQ-015, `web/blog.spec.ts` › REQ-015, `web/no-sanity.spec.ts` › REQ-015 | Accepted |
 | REQ-020 | 0005, 0025 | #65, #66, #67, #69, #76, #70 | #71, #72, #73, #75, #78, #79 | – | `import/snapshot.spec.ts` › REQ-020, `import/fields.spec.ts` › REQ-020, `import/compare.spec.ts` › REQ-020 | Done |
@@ -49,11 +49,11 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-063 | 0018, 0021 | – | – | – | – | Accepted |
 | REQ-064 | 0018, 0021, 0026 | #88, #89, #104 | #105 | – | `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
 | REQ-065 | 0018 | – | – | – | – | Accepted |
-| REQ-066 | 0029 | #132, #134, #136, #138 | #133, #135, #137, #139 | – | `site-text.spec.ts` › REQ-066, `no-fixed-text.spec.ts` › REQ-066 | Accepted |
-| REQ-067 | 0029 | #122 | #123 | – | `web/source.spec.ts` › REQ-067 | Accepted |
+| REQ-066 | 0029 | #132, #134, #136, #138, #155 | #133, #135, #137, #139, #156 | – | `site-text.spec.ts` › REQ-066, `no-fixed-text.spec.ts` › REQ-066, `web/rich-text.spec.ts` › REQ-066 | Accepted |
+| REQ-067 | 0029 | #122, #155 | #123, #156 | – | `web/source.spec.ts` › REQ-067 | Accepted |
 | REQ-068 | 0029 | #124 | #125 | – | `web/copy.spec.ts` › REQ-068, `web/site-refresh.spec.ts` › REQ-068, `import/run.spec.ts` › REQ-068 | Accepted |
 | REQ-069 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-069 | Accepted |
-| REQ-070 | 0029 | #130 | #131 | – | `web/warm.spec.ts` › REQ-070, `ready-made.spec.ts` › REQ-070 | Accepted |
+| REQ-070 | 0029 | #130, #155 | #131, #156 | – | `web/warm.spec.ts` › REQ-070, `ready-made.spec.ts` › REQ-070, `web/known.spec.ts` › REQ-070 | Accepted |
 | REQ-071 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-071 | Accepted |
 | REQ-072 | 0029 | #128 | #129 | – | `cms/picture-sizes.spec.ts` › REQ-072, `web/picture-sources.spec.ts` › REQ-072, `pictures.spec.ts` › REQ-072 | Accepted |
 | REQ-073 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-073, `search.spec.ts` › REQ-073 | Accepted |

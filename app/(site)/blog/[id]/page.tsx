@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { isWebName } from "@/src/cms/fields/web-name";
 import BlogDetail from "@/components/blog/BlogDetail";
 import StructuredData from "@/components/seo/StructuredData";
 import { postDetail, relatedPosts } from "@/src/web/blog";
@@ -24,6 +25,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { id } = await params;
+  // C2: an address that can't be a web name is turned away before anything is read.
+  if (!isWebName(id)) notFound();
   const [current, posts, page, settings] = await Promise.all([
     getPost(id),
     getPosts(),

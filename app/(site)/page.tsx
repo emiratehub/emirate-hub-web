@@ -9,6 +9,7 @@ import StructuredData from "@/components/seo/StructuredData";
 import Testimonials from "@/components/home/Testimonials";
 
 import { notFound } from "next/navigation";
+import { whenMissing } from "@/src/web/source";
 
 import { getGlobalSeo, getHome, getPosts, getServices, getSettings, getTestimonials } from "@/src/web/content";
 import { pageMetadata, siteUrl as siteAddress, titleOf } from "@/src/web/seo";
@@ -32,7 +33,11 @@ export default async function Home() {
     getGlobalSeo(),
   ]);
   // REQ-015: never published, so there is nothing to show (no old text in its place).
-  if (!home) notFound();
+  if (!home) {
+    // ADR-0029 Q53: with no content source, the empty layout.
+    if (whenMissing() === "empty") return <main />;
+    notFound();
+  }
   const sections = homeSections(home, { posts, testimonials });
 
   // REQ-076: breadcrumbs and the page, named as its title, for search engines.

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { isWebName } from "@/src/cms/fields/web-name";
 import { getGlobalSeo, getService, getServices, getServicesPage, getSettings } from "@/src/web/content";
 import { missingMetadata, serviceMetadata, siteUrl as siteAddress } from "@/src/web/seo";
 import { relatedServices, serviceDetail, servicePageFor } from "@/src/web/services";
@@ -25,6 +26,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function ServiceDetailPage({ params }: PageProps) {
   const { id } = await params;
+  // C2: an address that can't be a web name is turned away before anything is read.
+  if (!isWebName(id)) notFound();
   const [found, all, page, settings] = await Promise.all([getService(id), getServices(), getServicesPage(), getSettings()]);
   const current = servicePageFor(found);
   // Offers, drafts, unknown names and a services page never published: the normal 404.

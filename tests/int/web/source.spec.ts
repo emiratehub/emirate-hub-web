@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest'
 
-import { CMS_TIMEOUT_MS, contentSource, NoContentError, NoCopyError, readFrom } from '../../../src/web/source'
+import { CMS_TIMEOUT_MS, contentSource, NoContentError, NoCopyError, readFrom, whenMissing } from '../../../src/web/source'
 
 afterEach(() => {
   vi.useRealTimers()
@@ -81,4 +81,11 @@ it('REQ-067: auto waits no more than 3 seconds for Payload, then uses the copy a
 it('REQ-067: auto with Payload down and no copy gives the try-again page', async () => {
   const log = vi.fn()
   await expect(readFrom('home', { cms: down, copy: noCopy, empty: null }, { source: 'auto', log })).rejects.toBeInstanceOf(NoContentError)
+})
+
+it('REQ-067: with none, a page with no content shows the empty layout; otherwise it was never published, so 404', () => {
+  expect(whenMissing({ CONTENT_SOURCE: 'none' })).toBe('empty')
+  for (const value of ['auto', 'cms', 'copy', ''] as const) expect(whenMissing({ CONTENT_SOURCE: value })).toBe('not-found')
+  // The live site never runs on none (Q11c).
+  expect(whenMissing({ CONTENT_SOURCE: 'none', SITE_ENV: 'live' }, () => {})).toBe('not-found')
 })

@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import StructuredData from "@/components/seo/StructuredData";
 import { notFound } from "next/navigation";
+import { isWebName } from "@/src/cms/fields/web-name";
 import { FiChevronRight } from "react-icons/fi";
 import { getGlobalSeo, getLegalPages, getSettings } from "@/src/web/content";
 import { missingMetadata, pageMetadata, siteUrl as siteAddress } from "@/src/web/seo";
@@ -40,7 +41,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function LegalPage({ params }: PageProps) {
   const { legal } = await params;
-  const page = await findLegalPage(legal);
+  const page = isWebName(legal) ? await findLegalPage(legal) : null;
 
   if (!page) {
     notFound();

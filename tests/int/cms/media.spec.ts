@@ -1,5 +1,7 @@
+import { crc32, deflateSync } from 'node:zlib'
+
 import sharp from 'sharp'
-import { afterAll, beforeAll, expect, it } from 'vitest'
+import { afterAll, beforeAll, expect, it, vi } from 'vitest'
 
 import { type Cms, startCms } from './helpers'
 
@@ -126,14 +128,35 @@ it('REQ-013: a refused replacement leaves the old picture alone', async () => {
   expect((await view(filename)).status).toBe(200)
 })
 
-it('refuses a small file with huge dimensions, quickly', async () => {
-  const create = { width: 12_000, height: 12_000, channels: 3, background: 'teal' } as const
-  const huge = Buffer.from(await sharp({ create }).png().toBuffer())
-  const started = Date.now()
-  const res = await editor('POST', '/media', form(huge, 'huge.png', 'image/png', 'Alt text'))
-  expect(res.status).toBe(400)
-  expect(res.body.errors[0].message).toMatch(/50 megapixels/)
-  expect(Date.now() - started).toBeLessThan(1000)
+/** A 115-byte PNG that claims to be 12,000 × 12,000: its header, and only the first row of the picture. */
+const pngClaiming = (width: number, height: number) => {
+  const chunk = (type: string, data: Buffer) => {
+    const length = Buffer.alloc(4)
+    length.writeUInt32BE(data.length)
+    const crc = Buffer.alloc(4)
+    crc.writeUInt32BE(crc32(Buffer.concat([Buffer.from(type), data])))
+    return Buffer.concat([length, Buffer.from(type), data, crc])
+  }
+  const header = Buffer.alloc(13)
+  header.writeUInt32BE(width, 0)
+  header.writeUInt32BE(height, 4)
+  header.set([8, 2, 0, 0, 0], 8) // 8 bits, colour, no interlace.
+  const firstRow = deflateSync(Buffer.alloc(1 + width * 3))
+  const signature = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a])
+  return Buffer.concat([signature, chunk('IHDR', header), chunk('IDAT', firstRow), chunk('IEND', Buffer.alloc(0))])
+}
+
+it('REQ-013: refuses a small file with huge dimensions before opening it', async () => {
+  // C4: checks that the picture is never decoded, not how long the refusal takes.
+  const decoded = vi.spyOn(sharp.prototype, 'toBuffer')
+  try {
+    const res = await editor('POST', '/media', form(pngClaiming(12_000, 12_000), 'huge.png', 'image/png', 'Alt text'))
+    expect(decoded).not.toHaveBeenCalled()
+    expect(res.status).toBe(400)
+    expect(res.body.errors[0].message).toMatch(/50 megapixels/)
+  } finally {
+    decoded.mockRestore()
+  }
 })
 
 it("does no work on a stranger's file", async () => {

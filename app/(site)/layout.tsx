@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono, Inter } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/common/Navbar";
 import Footer from "@/components/common/Footer";
@@ -16,20 +16,10 @@ import { trackingIds } from "@/src/web/consent";
 import { siteData } from "@/src/web/site";
 import { businessSchema, webSiteSchema } from "@/src/web/schema";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
   display: "swap",
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
 });
 
 // REQ-070 (ADR-0029 Q12, Q40): pages are made in advance and kept until something is published. Nothing
@@ -70,7 +60,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${inter.variable} ${geistSans.variable} ${geistMono.variable} h-full antialiased bg-black`}
+      className={`${inter.variable} h-full antialiased bg-black`}
       style={brandStyle(settings.brand) as React.CSSProperties}
     >
       <head>
