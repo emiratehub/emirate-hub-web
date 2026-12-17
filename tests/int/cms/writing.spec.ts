@@ -1,12 +1,13 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
-import { addPicture, addStaff, type Cms, paragraph, startCms, writing } from './helpers'
+import { addAuthor, addPicture, addStaff, type Cms, paragraph, startCms, writing } from './helpers'
 
 let cms: Cms
 let boss: Awaited<ReturnType<typeof addStaff>>['boss']
 let ed: typeof boss
 let image: string
 let category: string
+let author: string
 
 const bin = { deletedAt: new Date().toISOString() }
 const post = (changes: object = {}) => ({
@@ -14,8 +15,8 @@ const post = (changes: object = {}) => ({
   excerpt: 'The first steps.',
   image,
   category,
+  author,
   content: writing('Start here.'),
-  author: { name: 'Sam' },
   _status: 'published',
   ...changes,
 })
@@ -35,6 +36,7 @@ const link = (fields: object) =>
 
 beforeAll(async () => {
   cms = await startCms()
+  author = await addAuthor(cms)
   ;({ boss, ed } = await addStaff(cms))
   image = await addPicture(cms)
 })
@@ -161,7 +163,7 @@ it('the first publish date stays when a post is published again', async () => {
 it('a post cannot be published without its main parts', async () => {
   const res = await ed('POST', '/posts', { title: 'Only a title', _status: 'published' })
   expect(res.status).toBe(400)
-  for (const name of ['Short summary', 'Main picture', 'Post', 'Category', 'Name']) {
+  for (const name of ['Short summary', 'Main picture', 'Post', 'Category', 'Author']) {
     expect(res.body.errors[0].message).toContain(name)
   }
 })

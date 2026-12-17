@@ -2,6 +2,7 @@ import SitePicture from "@/components/common/SitePicture";
 import type { SiteText } from "@/payload-types";
 import type { BlogWords } from "@/src/web/blog";
 import Link from "next/link";
+import { FaLinkedinIn } from "react-icons/fa";
 import {
   FiArrowLeft,
   FiArrowRight,
@@ -25,9 +26,11 @@ interface BlogDetailProps {
   /** REQ-066: the words on every post (Blog page settings) and the page path (Site text). */
   words: BlogWords | null;
   path: SiteText["screenReader"] | null;
+  /** REQ-082: the name of the author's LinkedIn link, from Site text. */
+  linkedInLabel?: string;
 }
 
-export default function BlogDetail({ blog, content, relatedBlogs, words, path }: BlogDetailProps) {
+export default function BlogDetail({ blog, content, relatedBlogs, words, path, linkedInLabel = "" }: BlogDetailProps) {
   const headings = richTextHeadings(content);
   const mainImage = blog.image;
   const authorAvatar = blog.author?.avatar;
@@ -230,6 +233,23 @@ export default function BlogDetail({ blog, content, relatedBlogs, words, path }:
                     <p className="text-xs text-gray-500 font-normal mb-2">
                       {blog.author.role}
                     </p>
+                  )}
+                  {blog.author.bio && (
+                    <p data-testid="author-bio" className="text-sm text-gray-600 leading-relaxed mt-2">
+                      {blog.author.bio}
+                    </p>
+                  )}
+                  {blog.author.linkedIn && (
+                    <a
+                      href={blog.author.linkedIn}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${blog.author.name}: ${linkedInLabel}`}
+                      className="inline-flex items-center gap-1.5 mt-3 text-xs font-semibold text-primary hover:underline"
+                    >
+                      <FaLinkedinIn className="w-3.5 h-3.5" />
+                      <span>{linkedInLabel}</span>
+                    </a>
                   )}
                 </div>
               </div>

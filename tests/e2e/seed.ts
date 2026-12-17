@@ -60,10 +60,13 @@ const main = async () => {
   const offer = await service('Starter Licence', 'starter-licence', 'offer', 4)
 
   const category = await payload.create({ user, collection: 'categories', data: { title: 'Guides', webName: 'guides', position: 1 } })
+  // REQ-082: a made-up author, with every box filled.
+  const writer = await payload.create({ user, collection: 'authors', data: {
+    name: 'Sample Writer', role: 'Sample Role', photo: pics[2], bio: 'A made-up short bio.', linkedIn: 'https://www.linkedin.com/in/sample-writer' } })
   const post = await payload.create({
     user,
     collection: 'posts',
-    data: { ...published, title: 'A sample guide', excerpt: 'A made-up post for the browser tests.', image: pics[5], webName: 'a-sample-guide', category: category.id, author: { name: 'Sample Writer' }, publishedOn: '2026-01-15T00:00:00.000Z', content: words('Some sample writing for the test site.'), keyPoints: [{ text: 'One point' }] },
+    data: { ...published, title: 'A sample guide', excerpt: 'A made-up post for the browser tests.', image: pics[5], webName: 'a-sample-guide', category: category.id, author: writer.id, publishedOn: '2026-01-15T00:00:00.000Z', content: words('Some sample writing for the test site.'), keyPoints: [{ text: 'One point' }] },
   })
   await payload.create({ user, collection: 'legal-pages', data: { ...published, title: 'Privacy Policy', webName: 'privacy-policy', content: words('Sample privacy text.') } })
   for (const [i, name] of ['Sam Sample', 'Alex Example'].entries())

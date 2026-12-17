@@ -33,3 +33,11 @@ test('REQ-066: a 60-character Arabic send button fits a 375-pixel phone', async 
   expect(fits.overflow).toBeLessThanOrEqual(0)
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375)
 })
+
+test('REQ-082: a post shows its author\'s name, photo, role, bio and LinkedIn', async ({ page }) => {
+  await page.goto('/blog/a-sample-guide')
+  await expect(page.getByText('Sample Writer').first()).toBeVisible()
+  await expect(page.getByText('Sample Role').first()).toBeVisible()
+  await expect(page.getByTestId('author-bio')).toHaveText('A made-up short bio.')
+  await expect(page.getByRole('link', { name: /^Sample Writer:/ })).toHaveAttribute('href', 'https://www.linkedin.com/in/sample-writer')
+})

@@ -1,4 +1,4 @@
-import type { BlogPage, Category, Post } from '../../payload-types'
+import type { Author, BlogPage, Category, Post } from '../../payload-types'
 import type { BlogCategory, BlogItem, BlogsPageData } from '../../types/blog/blog'
 import type { BlogHeroData } from '../../types/blog/blogHero'
 import { readingMinutes } from '../cms/reading-time'
@@ -31,11 +31,15 @@ export const postDetail = (post: Post, minRead: string): BlogItem => ({
   category: loaded<Category>(post.category) ? post.category.title : '',
   date: text(post.publishedOn),
   readTime: `${readingMinutes(post.content)} ${minRead}`.trim(),
-  author: {
-    name: post.author?.name ?? '',
-    role: text(post.author?.role),
-    avatar: screensOf(post.author, 'picture'),
-  },
+  author: loaded<Author>(post.author)
+    ? {
+        name: post.author.name,
+        role: text(post.author.role),
+        avatar: screensOf(post.author, 'photo'),
+        bio: text(post.author.bio),
+        linkedIn: text(post.author.linkedIn),
+      }
+    : null,
   image: screensOf(post, 'image'),
   active: true,
   tags: post.tags ?? [],

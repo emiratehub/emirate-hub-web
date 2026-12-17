@@ -16,6 +16,7 @@ const LISTS = {
   testimonials:    ['EA', 'SEA', 'EA', 'EA',    'EA',  'EA',   'EA',     'EA', 'A'],
   'legal-pages':   ['A',  'SEA', 'EA', 'EA',    'EA',  'EA',   'A',      'A',  'A'],
   categories:      ['EA', 'SEA', null, 'EA',    'EA',  null,   null,     'EA', 'A'],
+  authors:         ['EA', 'SEA', null, 'EA',    'EA',  null,   null,     'EA', 'A'],
   media:           ['EA', 'EA',  null, null,    'EA',  null,   null,     'EA', 'A'],
   'lead-statuses': ['A',  'A',   null, 'A',     'A',   null,   null,     null, ''],
   users:           ['A',  'A',   null, null,    'A',   null,   null,     null, 'A'],
@@ -44,6 +45,7 @@ let cms: Cms
 let people: Record<'S' | 'E' | 'A', Call>
 let image: string
 let category: string
+let author: string
 
 const data = (list: List): Record<string, unknown> => {
   const name = `Item ${randomUUID()}`
@@ -52,10 +54,11 @@ const data = (list: List): Record<string, unknown> => {
       ...{ title: name, type: 'main', position: 1, tag: 'T', description: 'D', image, timeline: '1 day' },
       ...{ authority: 'X', keyFeatures: [{ text: 'A' }], steps: [{ title: 'A', description: 'B' }] },
     },
-    posts: { title: name, excerpt: 'E', image, content: writing('Hi'), category, author: { name: 'Sam' } },
+    posts: { title: name, excerpt: 'E', image, content: writing('Hi'), category, author },
     testimonials: { name, quote: 'Good', rating: '5', position: 1 },
     'legal-pages': { title: name, content: writing('Text') },
     categories: { title: name, position: 1 },
+    authors: { name },
     media: { alt: name },
     'lead-statuses': { title: name, position: 1, outcome: 'none' },
     users: { name, email: `${randomUUID()}@example.com`, password: 'nine quiet lanterns', role: 'editor' },
@@ -113,6 +116,7 @@ beforeAll(async () => {
   people = { S: cms.call, E: ed, A: boss }
   image = await addPicture(cms)
   category = await make('categories')
+  author = await make('authors')
   await make('lead-statuses') // The first one becomes the default, which has rules of its own.
 })
 afterAll(() => cms?.stop())
@@ -136,6 +140,8 @@ const checkList = async (list: List) => {
 
 it('REQ-002: editors can work on content, and only admins can do the rest', async () => {
   for (const list of ['posts', 'testimonials', 'categories', 'media', 'legal-pages'] as const) await checkList(list)
+  // REQ-082 (ADR-0029 Q50): editors and admins manage the Authors list.
+  await checkList('authors')
 }, 60_000)
 
 it('REQ-004: only admins can unpublish, bin or delete a service', () => checkList('services'), 60_000)

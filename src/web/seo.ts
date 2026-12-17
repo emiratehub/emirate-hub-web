@@ -149,7 +149,7 @@ export const postMetadata = (post: Post, global: GlobalSeoData): Metadata => {
   const meta = pageMetadata(post.seo, { path: `/blog/${post.webName}`, title: post.title, description: post.excerpt, image: post.image, shareTitle: post.title }, global)
   return {
     ...meta,
-    openGraph: { ...meta.openGraph, type: 'article', publishedTime: post.publishedOn ?? undefined, authors: post.author?.name ? [post.author.name] : [] },
+    openGraph: { ...meta.openGraph, type: 'article', publishedTime: post.publishedOn ?? undefined, authors: typeof post.author === 'object' && post.author ? [post.author.name] : [] },
   }
 }
 

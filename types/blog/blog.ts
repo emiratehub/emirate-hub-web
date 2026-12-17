@@ -4,6 +4,8 @@ export interface BlogAuthor {
   name: string;
   role?: string;
   avatar?: Picture | null;
+  bio?: string;
+  linkedIn?: string;
 }
 
 export interface BlogSection {
@@ -19,7 +21,7 @@ export interface BlogItem {
   category?: string;
   date?: string;
   readTime?: string;
-  author?: BlogAuthor;
+  author?: BlogAuthor | null;
   image?: Picture | null;
   featured?: boolean;
   active: boolean;

@@ -4,6 +4,7 @@ import { buildConfig, type Config } from 'payload'
 import sharp from 'sharp'
 
 import { withActionLog } from './action-log/with-action-log'
+import { authors } from './collections/Authors'
 import { categories } from './collections/Categories'
 import { allowOneDefault, leadStatuses } from './collections/LeadStatuses'
 import { importRecords } from './collections/ImportRecords'
@@ -57,6 +58,7 @@ export const cmsConfig = (
       services,
       posts,
       categories,
+      authors,
       testimonials,
       legalPages,
       media({ mediaDir }),

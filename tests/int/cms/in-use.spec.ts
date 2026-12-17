@@ -1,12 +1,13 @@
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
-import { addPicture, addStaff, type Cms, startCms, writing } from './helpers'
+import { addAuthor, addPicture, addStaff, type Cms, startCms, writing } from './helpers'
 
 let cms: Cms
 let boss: Awaited<ReturnType<typeof addStaff>>['boss']
 let ed: typeof boss
 let image: string
 let category: string
+let author: string
 
 const now = () => new Date().toISOString()
 const bin = (list: string, id: string) => ed('PATCH', `/${list}/${id}`, { deletedAt: now() })
@@ -19,7 +20,7 @@ const draftPost = (data: object = {}) =>
   add('posts', { title: 'How to start', ...data, _status: 'draft' }, '?draft=true')
 const publishedPost = async (data: object = {}) =>
   add('posts', {
-    ...{ title: 'How to start', excerpt: 'First steps', author: { name: 'Sam' }, category },
+    ...{ title: 'How to start', excerpt: 'First steps', category, author },
     ...{ image: await addPicture(cms), content: writing('Read this.') },
     ...data,
     _status: 'published',
@@ -45,6 +46,7 @@ const refused = async (list: string, id: string, place: string) => {
 
 beforeAll(async () => {
   cms = await startCms()
+  author = await addAuthor(cms)
   ;({ boss, ed } = await addStaff(cms))
   category = await add('categories', { title: 'Tax', position: 1 })
 })
@@ -177,13 +179,16 @@ it('a post, service or page cannot be published with a picture from the bin', as
     expect(status).toBe(400)
     expect(body.errors[0].message).toMatch(/picture/i)
   }
-  await expect(publishedPost({ author: { name: 'Sam', picture: image } })).rejects.toThrow('Picture')
+  // REQ-082: an author's photo too.
+  const author = await ed('POST', '/authors', { name: 'Sam', photo: image })
+  expect(author.status).toBe(400)
+  expect(author.body.errors[0].message).toMatch(/photo/i)
 })
 
 it('saving a new item with several links never fails by chance', async () => {
   const picture = await addPicture(cms)
   for (let n = 0; n < 40; n++) {
-    const links = { image: picture, author: { name: 'Sam', picture }, seo: { shareImage: picture } }
+    const links = { image: picture, seo: { shareImage: picture } }
     await publishedPost({ title: `Post ${n}`, ...links })
   }
 })

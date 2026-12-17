@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, expect, it } from 'vitest'
 
-import { addPicture, addStaff, type Cms, startCms } from './helpers'
+import { addAuthor, addPicture, addStaff, type Cms, startCms } from './helpers'
 
 let cms: Cms
 let staff: Awaited<ReturnType<typeof addStaff>>
@@ -30,7 +30,8 @@ it('REQ-050: a post cannot be published with a picture that is binned at the sam
   const first = await addPicture(cms, 'First')
   const category = (await boss('POST', '/categories', { title: 'Race', position: 2 })).body.doc.id
   const writing = { root: { type: 'root', version: 1, direction: 'ltr', format: '', indent: 0, children: [{ type: 'paragraph', version: 1, direction: 'ltr', format: '', indent: 0, textFormat: 0, textStyle: '', children: [{ type: 'text', version: 1, text: 'Hi', format: 0, mode: 'normal', style: '', detail: 0 }] }] } }
-  const post = (await ed('POST', '/posts', { title: 'Race', excerpt: 'E', image: first, category, author: { name: 'A' }, content: writing, _status: 'published' })).body.doc.id
+  const author = await addAuthor(cms, 'Race writer')
+  const post = (await ed('POST', '/posts', { title: 'Race', excerpt: 'E', image: first, category, author, content: writing, _status: 'published' })).body.doc.id
   let bothWent = 0
   for (let round = 0; round < 10; round++) {
     const picture = await addPicture(cms, `Round ${round}`)
@@ -60,7 +61,7 @@ it('REQ-050: publishing a draft by sending only its status still guards the pict
   let bothWent = 0
   for (let round = 0; round < 10; round++) {
     const picture = await addPicture(cms, `Status ${round}`)
-    const post = (await ed('POST', '/posts?draft=true', { title: `Status ${round}`, excerpt: 'E', image: picture, category, author: { name: 'A' }, content: writing, _status: 'draft' })).body.doc.id
+    const post = (await ed('POST', '/posts?draft=true', { title: `Status ${round}`, excerpt: 'E', image: picture, category, author: await addAuthor(cms, `Writer ${round}`), content: writing, _status: 'draft' })).body.doc.id
     const [publish, bin] = await Promise.all([
       ed('PATCH', `/posts/${post}`, { _status: 'published' }),
       boss('PATCH', `/media/${picture}`, { deletedAt: new Date().toISOString() }),

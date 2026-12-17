@@ -74,14 +74,13 @@ export const posts: CollectionConfig = withDrafts({
     },
     { name: 'tags', label: 'Tags', type: 'text', hasMany: true, admin: { position: 'sidebar' } },
     {
+      // REQ-082 (ADR-0029 Q36): picked from the Authors list.
       name: 'author',
       label: 'Author',
-      type: 'group',
-      fields: [
-        { name: 'name', label: 'Name', type: 'text', required: true },
-        { name: 'role', label: 'Job title', type: 'text' },
-        ...pictures('picture', 'Picture', { optional: true }),
-      ],
+      type: 'relationship',
+      relationTo: 'authors',
+      required: true,
+      admin: { position: 'sidebar' },
     },
     seo({ title: ['title'], description: 'excerpt', path: '/blog/{webName}' }),
   ],
