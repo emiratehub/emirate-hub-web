@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import BlogDetail from "@/components/blog/BlogDetail";
 import StructuredData from "@/components/seo/StructuredData";
-import { buildArticleSchema, buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
 import { postDetail, relatedPosts } from "@/src/web/blog";
 import { getBlogPage, getGlobalSeo, getPost, getPosts, getSettings } from "@/src/web/content";
-import { missingMetadata, postMetadata } from "@/src/web/seo";
+import { missingMetadata, postMetadata, siteUrl as siteAddress } from "@/src/web/seo";
+import { articleSchema as articleSchema_, breadcrumbsFor } from "@/src/web/schema";
 
 interface PageProps {
   params: Promise<{
@@ -24,10 +24,9 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function BlogPostPage({ params }: PageProps) {
   const { id } = await params;
-  const [current, posts, globalSeo, page, settings] = await Promise.all([
+  const [current, posts, page, settings] = await Promise.all([
     getPost(id),
     getPosts(),
-    getGlobalSeo(),
     getBlogPage(),
     getSettings(),
   ]);
@@ -40,19 +39,22 @@ export default async function BlogPostPage({ params }: PageProps) {
   const blog = postDetail(current, words?.minRead ?? "");
   const related = relatedPosts(current, posts, words?.minRead ?? "");
 
-  const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const postSlug = blog.slug || blog.id;
-
-  const breadcrumbSchema = buildBreadcrumbSchema([
-    { name: "Home", url: `${siteUrl}/` },
-    { name: "Blog", url: `${siteUrl}/blog` },
-    { name: blog.title, url: `${siteUrl}/blog/${postSlug}` },
+  // REQ-076: breadcrumbs and the post, for search engines.
+  const siteUrl = siteAddress();
+  const path = settings.siteText?.screenReader;
+  const breadcrumbSchema = breadcrumbsFor(siteUrl, path ?? {}, [
+    { name: path?.blog ?? "", path: "/blog" },
+    { name: current.title, path: `/blog/${current.webName}` },
   ]);
-
-  const articleSchema = buildArticleSchema(
-    { ...blog, _createdAt: current.createdAt, _updatedAt: current.updatedAt },
-    globalSeo,
-  );
+  const articleSchema = articleSchema_(siteUrl, {
+    webName: current.webName,
+    title: current.title,
+    excerpt: current.excerpt,
+    image: blog.image?.url,
+    publishedOn: current.publishedOn,
+    updatedAt: current.updatedAt,
+    author: current.author?.name,
+  });
 
   return (
     <main>

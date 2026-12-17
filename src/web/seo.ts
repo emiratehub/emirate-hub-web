@@ -70,11 +70,23 @@ const pageSeoFrom = (seo: Seo | null | undefined, fallback: Fallback, ending?: s
   noFollow: Boolean(seo?.hideFromSearch),
 })
 
+/** The title a page's metadata ended with, for its structured data (REQ-076). */
+export const titleOf = (meta: Metadata) =>
+  meta.title && typeof meta.title === 'object' && 'absolute' in meta.title ? String(meta.title.absolute) : String(meta.title ?? '')
+
+/** REQ-077 (ADR-0029 Q21): the browser-tab and home-screen icon, from the Brand page. */
+export const brandIcons = ({ brand }: Pick<Settings, 'brand'>): Metadata['icons'] => {
+  const icon = brand?.icon
+  const url = pictureOf(icon)?.url
+  if (!url || typeof icon !== 'object' || !icon) return undefined
+  return { icon: [{ url, type: icon.mimeType ?? undefined }], apple: [{ url }] }
+}
+
 /**
  * REQ-075 (ADR-0029 Q18): what every page starts from: the default title, description and sharing picture,
  * the X account, and the Google and Bing ownership codes. A page's own details replace these.
  */
-export const siteMetadata = (global: GlobalSeoData): Metadata => {
+export const siteMetadata = (global: GlobalSeoData, icons?: Metadata['icons']): Metadata => {
   const site = global.siteUrl ?? siteUrl()
   const title = global.defaultSeoTitle || global.siteName || ''
   const images = global.defaultOgImage ? [{ url: global.defaultOgImage, alt: title, width: 1200, height: 630 }] : undefined
@@ -97,6 +109,7 @@ export const siteMetadata = (global: GlobalSeoData): Metadata => {
         ...(global.bingCode && { other: { 'msvalidate.01': global.bingCode } }),
       },
     }),
+    ...(icons && { icons }),
     appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: global.siteName },
     robots: {
       index: true,

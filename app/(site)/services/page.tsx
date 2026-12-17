@@ -8,9 +8,9 @@ import StructuredData from "@/components/seo/StructuredData";
 import { notFound } from "next/navigation";
 
 import { getGlobalSeo, getServices, getServicesPage, getSettings } from "@/src/web/content";
-import { headingOf, pageMetadata } from "@/src/web/seo";
+import { headingOf, pageMetadata, siteUrl as siteAddress, titleOf } from "@/src/web/seo";
 import { servicesSections } from "@/src/web/services";
-import { buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
+import { breadcrumbsFor, pageSchema } from "@/src/web/schema";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [page, globalSeo] = await Promise.all([getServicesPage(), getGlobalSeo()]);
@@ -28,25 +28,13 @@ export default async function ServicesPage() {
   if (!page) notFound();
   const sections = servicesSections(page, services, settings.company);
 
-  const siteUrl = globalSeo.siteUrl || "https://emiratehub.ae";
-  const breadcrumbSchema = buildBreadcrumbSchema([
-    { name: "Home", url: `${siteUrl}/` },
-    { name: "Services", url: `${siteUrl}/services` },
+  // REQ-076: breadcrumbs and the page, named as its title, with its list of services, for search engines.
+  const siteUrl = siteAddress();
+  const breadcrumbSchema = breadcrumbsFor(siteUrl, settings.siteText?.screenReader ?? {}, [
+    { name: settings.siteText?.screenReader.services ?? "", path: "/services" },
   ]);
-
   const collectionSchema = {
-    "@context": "https://schema.org",
-    "@type": "CollectionPage",
-    "@id": `${siteUrl}/services/#webpage`,
-    url: `${siteUrl}/services`,
-    name: "Corporate Services & Solutions | Emirate Hub Dubai",
-    description: globalSeo.defaultMetaDescription,
-    isPartOf: {
-      "@id": `${siteUrl}/#website`,
-    },
-    about: {
-      "@id": `${siteUrl}/#organization`,
-    },
+    ...pageSchema(siteUrl, { type: "CollectionPage", path: "/services", name: titleOf(await generateMetadata()), description: globalSeo.defaultMetaDescription }),
     mainEntity: {
       "@type": "ItemList",
       itemListElement: sections.list.map((srv, idx) => ({

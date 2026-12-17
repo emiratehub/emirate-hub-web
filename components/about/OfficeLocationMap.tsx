@@ -206,7 +206,7 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
                 <>
                 {/* Embedded Google Map */}
                 <iframe
-                  title="Emirate Hub Office Location - Iris Bay Tower, Business Bay, Dubai"
+                  title={[data.cards.headOffice.building, data.cards.headOffice.location].filter(Boolean).join(", ")}
                   src={mapSrc}
                   className="w-full h-full border-0 absolute inset-0"
                   loading="lazy"
