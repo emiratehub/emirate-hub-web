@@ -83,6 +83,6 @@ export const servicesPage: GlobalConfig = pageWithDrafts({
       lines('text', 'Text'),
       line('buttonText', 'Button text'),
     ]),
-    seo(),
+    seo({ title: ['hero.title', 'hero.highlight'], path: '/services' }),
   ],
 })

@@ -52,6 +52,6 @@ export const about: GlobalConfig = pageWithDrafts({
       lines('mapNote', 'Note before the map loads', { help: 'Says the map comes from Google, which may set cookies.' }),
       line('showMap', 'Show map button'),
     ]),
-    seo(),
+    seo({ title: ['hero.title', 'hero.highlight'], path: '/about' }),
   ],
 })

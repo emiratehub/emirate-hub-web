@@ -147,6 +147,6 @@ export const home: GlobalConfig = pageWithDrafts({
         fields: [line('question', 'Question'), lines('answer', 'Answer')],
       },
     ]),
-    seo(),
+    seo({ path: '/', home: true }),
   ],
 })

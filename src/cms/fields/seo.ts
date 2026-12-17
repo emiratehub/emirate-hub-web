@@ -1,9 +1,10 @@
 import type { Field, GroupField } from 'payload'
 
+import type { PreviewSource } from '../admin/SearchPreviewBox'
 import { picture } from './links-to'
 
 /** ADR-0024 Q12: what search engines and shared links show. Empty boxes use the page's own text. */
-export const seo = (condition?: NonNullable<Field['admin']>['condition']): GroupField => ({
+export const seo = (preview: PreviewSource, condition?: NonNullable<Field['admin']>['condition']): GroupField => ({
   name: 'seo',
   label: 'Search and sharing',
   type: 'group',
@@ -12,6 +13,12 @@ export const seo = (condition?: NonNullable<Field['admin']>['condition']): Group
     description: 'What people see on Google and in shared links. Empty boxes use the text on the page.',
   },
   fields: [
+    {
+      // REQ-081 (ADR-0029 Q34, Q35): a Google-style preview with counters that warn but never block a save.
+      name: 'preview',
+      type: 'ui',
+      admin: { components: { Field: { path: '/src/cms/admin/SearchPreview#SearchPreview', serverProps: { source: preview } } } },
+    },
     { name: 'title', label: 'Search title', type: 'text' },
     { name: 'description', label: 'Search description', type: 'textarea' },
     { name: 'shareTitle', label: 'Sharing title', type: 'text' },
