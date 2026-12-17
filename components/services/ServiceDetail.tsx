@@ -11,10 +11,7 @@ import {
   FiArrowLeft,
   FiArrowRight,
   FiCheck,
-  FiClock,
-  FiGlobe,
-  FiShield,
-  FiHeadphones,
+  FiCheckCircle,
   FiChevronRight,
 } from "react-icons/fi";
 import type { ServiceDetailData } from "@/types/service/serviceDetail";
@@ -170,54 +167,33 @@ export default function ServiceDetail({
           <div className="lg:col-span-4 lg:sticky lg:top-28 space-y-6">
             {/* Quick Specs Card */}
             <div className="bg-white rounded-3xl p-6 sm:p-7 border border-gray-200/90 shadow-sm">
-              <h3 className="text-base font-bold text-gray-900 tracking-tight mb-5 pb-3 border-b border-gray-100">
-                {words.overviewHeading}
-              </h3>
-
-              <div className="space-y-4 text-xs sm:text-sm">
-                <div className="flex items-center justify-between py-1">
-                  <div className="flex items-center gap-2 text-gray-500">
-                    <FiClock className="w-4 h-4 text-primary" />
-                    <span>Estimated Turnaround</span>
+              {/* REQ-078: the service's own rows. No rows, no heading and no rows. */}
+              {service.overview.length > 0 && (
+                <div data-testid="service-overview">
+                  <h3 className="text-base font-bold text-gray-900 tracking-tight mb-5 pb-3 border-b border-gray-100">
+                    {words.overviewHeading}
+                  </h3>
+                  <div className="space-y-4 text-xs sm:text-sm">
+                    {service.overview.map((row, index) => (
+                      <div key={index} data-testid="overview-row" className="flex items-center justify-between gap-3 py-1">
+                        <div className="flex items-center gap-2 text-gray-500">
+                          <FiCheckCircle className="w-4 h-4 shrink-0 text-primary" />
+                          <span>{row.label}</span>
+                        </div>
+                        {row.highlight ? (
+                          <span data-testid="overview-badge" className="font-semibold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-full text-[11px] text-right">
+                            {row.value}
+                          </span>
+                        ) : (
+                          <span className="font-semibold text-gray-900 text-right">{row.value}</span>
+                        )}
+                      </div>
+                    ))}
                   </div>
-                  <span className="font-semibold text-gray-900">
-                    {service.timeline}
-                  </span>
                 </div>
-
-                <div className="flex items-center justify-between py-1">
-                  <div className="flex items-center gap-2 text-gray-500">
-                    <FiGlobe className="w-4 h-4 text-primary" />
-                    <span>Jurisdiction</span>
-                  </div>
-                  <span className="font-semibold text-gray-900 text-right max-w-[150px] truncate">
-                    {service.jurisdiction}
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between py-1">
-                  <div className="flex items-center gap-2 text-gray-500">
-                    <FiShield className="w-4 h-4 text-primary" />
-                    <span>Compliance</span>
-                  </div>
-                  <span className="font-semibold text-green-700 bg-green-50 px-2.5 py-0.5 rounded-full text-[11px]">
-                    100% Guaranteed
-                  </span>
-                </div>
-
-                <div className="flex items-center justify-between py-1">
-                  <div className="flex items-center gap-2 text-gray-500">
-                    <FiHeadphones className="w-4 h-4 text-primary" />
-                    <span>Advisory</span>
-                  </div>
-                  <span className="font-semibold text-gray-900">
-                    Dedicated Manager
-                  </span>
-                </div>
-              </div>
-
+              )}
               {/* CTA Button */}
-              <div className="mt-7 pt-5 border-t border-gray-100">
+              <div className={service.overview.length > 0 ? "mt-7 pt-5 border-t border-gray-100" : ""}>
                 <button
                   type="button"
                   onClick={() =>

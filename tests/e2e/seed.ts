@@ -48,7 +48,9 @@ const main = async () => {
       collection: 'services',
       data: {
         ...published, title, webName, type, position, tag: 'Sample tag', description: `A made-up summary of ${title.toLowerCase()}.`, image: pics[position % 8],
-        keyFeatures: [{ text: 'First feature' }, { text: 'Second feature' }], timeline: '3 to 5 days', authority: 'Sample authority',
+        keyFeatures: [{ text: 'First feature' }, { text: 'Second feature' }],
+        // REQ-078: only the first service has overview rows, one of them highlighted.
+        overview: position === 1 ? [{ label: 'Sample time', value: '3 to 5 days' }, { label: 'Sample promise', value: 'Sample badge value', highlight: true }] : [],
         steps: [{ title: 'Talk to us', description: 'We listen first.' }, { title: 'We prepare', description: 'We do the paperwork.' }, { title: 'Done', description: 'You start trading.' }],
       },
     })

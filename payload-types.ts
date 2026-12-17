@@ -188,8 +188,17 @@ export interface Service {
         id?: string | null;
       }[]
     | null;
-  timeline?: string | null;
-  authority?: string | null;
+  /**
+   * For example "Estimated Turnaround: 3 - 5 Business Days". Leave it empty to hide the box.
+   */
+  overview?:
+    | {
+        label: string;
+        value: string;
+        highlight?: boolean | null;
+        id?: string | null;
+      }[]
+    | null;
   /**
    * They are numbered for you.
    */
@@ -683,8 +692,14 @@ export interface ServicesSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
-  timeline?: T;
-  authority?: T;
+  overview?:
+    | T
+    | {
+        label?: T;
+        value?: T;
+        highlight?: T;
+        id?: T;
+      };
   steps?:
     | T
     | {

@@ -59,10 +59,7 @@ const textsOn = (page: import('@playwright/test').Page) =>
     return found
   })
 
-const PAGES = ['/', '/about', '/services', '/blog', '/blog/a-sample-guide', '/privacy-policy', '/no-such-page']
-
-// The Service Overview rows become each service's own rows in Task 9 of Phase 4B (REQ-078).
-test.fixme('REQ-066: /services/company-setup shows no text written in the code', () => {})
+const PAGES = ['/', '/about', '/services', '/services/company-setup', '/blog', '/blog/a-sample-guide', '/privacy-policy', '/no-such-page']
 
 for (const address of PAGES) {
   test(`REQ-066: ${address} shows no text written in the code`, async ({ page }) => {
