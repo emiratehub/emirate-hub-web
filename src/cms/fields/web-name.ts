@@ -1,12 +1,10 @@
 import type { CollectionBeforeValidateHook, FieldAccess, TextField } from 'payload'
 
+import { isWebName } from '../../web/known'
 import { isAdminField } from '../access'
 
 const LONGEST = 60
 const ROOM_FOR_COPY = '-copy-99'.length
-
-/** The shape every web name has. C2: the website turns away any other address unread. */
-export const isWebName = (value: string) => value.length <= LONGEST && /^[a-z0-9]+(-[a-z0-9]+)*$/.test(value)
 
 /** Payload's rule for making a web name from a title. Letters outside a to z, such as Arabic, are dropped. */
 export const toWebName = (text: string) =>

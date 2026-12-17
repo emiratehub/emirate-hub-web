@@ -2,7 +2,7 @@ import { revalidateTag } from 'next/cache'
 import { after } from 'next/server'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Config, GlobalAfterChangeHook, Payload, PayloadRequest } from 'payload'
 
-import { writeCopy } from '../web/copy'
+import { clearCopyFailed, markCopyFailed, writeCopy } from '../web/copy'
 
 /** ADR-0026 W1: everything the website shows is cached under this one tag. */
 export const CONTENT_TAG = 'content'
@@ -34,7 +34,10 @@ let markSettled = () => {}
 /** REQ-068, P4: asks the website to clear its cache, for changes made outside it. Needs `REFRESH_SECRET`. */
 const tellWebsite = async (payload: Payload, siteUrl: string) => {
   const secret = process.env.REFRESH_SECRET
-  if (!secret) return
+  if (!secret) {
+    payload.logger.warn('The website did not refresh: REFRESH_SECRET is not set, so it keeps its old pages until the next publish in the admin.')
+    return
+  }
   try {
     const res = await fetch(`${siteUrl}/site-refresh`, { method: 'POST', headers: { 'x-refresh-secret': secret } })
     if (!res.ok) payload.logger.warn(`The website did not refresh: it answered ${res.status}.`)
@@ -43,14 +46,29 @@ const tellWebsite = async (payload: Payload, siteUrl: string) => {
   }
 }
 
+/**
+ * REQ-068: writes the saved copy. #157: a failure is marked, so the proxy stops trusting the copy's lists, and
+ * logged loudly. Returns whether it was written.
+ */
+export const saveCopy = async (payload: Payload, dir: string) => {
+  try {
+    await writeCopy(payload, dir)
+    await clearCopyFailed(dir)
+    return true
+  } catch (error) {
+    await markCopyFailed(dir)
+    payload.logger.error({
+      err: error,
+      msg: 'THE SAVED COPY WAS NOT WRITTEN. Visitors see the last good copy if Payload is down, and new pictures may not show. Check the disk, then publish again.',
+    })
+    return false
+  }
+}
+
 /** Writes the copy, then clears the website's cache: inside the website directly, otherwise by asking it. */
 const refresh = (payload: Payload, to: RefreshTo, inside: boolean) => {
   queue = queue.then(async () => {
-    try {
-      await writeCopy(payload, to.copyDir)
-    } catch (error) {
-      payload.logger.error({ err: error, msg: 'The saved copy was not written.' })
-    }
+    await saveCopy(payload, to.copyDir)
     if (!inside) return tellWebsite(payload, to.siteUrl)
     try {
       revalidateTag(CONTENT_TAG, { expire: 0 })

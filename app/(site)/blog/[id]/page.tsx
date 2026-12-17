@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { isWebName } from "@/src/cms/fields/web-name";
+import { isWebName } from "@/src/web/known";
 import BlogDetail from "@/components/blog/BlogDetail";
 import StructuredData from "@/components/seo/StructuredData";
 import { postDetail, relatedPosts } from "@/src/web/blog";

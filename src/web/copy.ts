@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import type { Payload } from 'payload'
@@ -43,6 +43,30 @@ const writeWhole = async (file: string, text: string) => {
  * REQ-068: saves the published content, as a visitor reads it, one file per part, plus `pictures.json`.
  * Everything is read before anything is written, so a failed read changes nothing.
  */
+/** Whether every file of the saved copy is there. */
+export const hasCopy = async (dir = copyDirFrom()) => {
+  const files = [...Object.keys(parts), 'pictures'].map((name) => path.join(dir, `${name}.json`))
+  return (await Promise.all(files.map((file) => stat(file).then(() => true, () => false)))).every(Boolean)
+}
+
+/**
+ * #157: a failed copy write is remembered in the server's memory (the proxy runs in the same process) and,
+ * when the disk allows, in a marker file that outlasts a restart. The next good write clears both.
+ */
+const FAILED_FILE = '.copy-failed'
+const failedDirs: Set<string> = ((globalThis as { [key: symbol]: Set<string> | undefined })[Symbol.for('emirate-hub.copy-failed')] ??= new Set())
+
+export const markCopyFailed = async (dir = copyDirFrom()) => {
+  failedDirs.add(path.resolve(dir))
+  await writeFile(path.join(dir, FAILED_FILE), new Date().toISOString()).catch(() => {})
+}
+export const clearCopyFailed = async (dir = copyDirFrom()) => {
+  failedDirs.delete(path.resolve(dir))
+  await rm(path.join(dir, FAILED_FILE), { force: true })
+}
+export const copyFailed = async (dir = copyDirFrom()) =>
+  failedDirs.has(path.resolve(dir)) || (await stat(path.join(dir, FAILED_FILE)).then(() => true, () => false))
+
 export const writeCopy = async (payload: Payload, dir = copyDirFrom()) => {
   const names = Object.keys(parts) as PartName[]
   const read = await Promise.all(names.map(async (name) => [name, await parts[name](payload, {})] as const))
