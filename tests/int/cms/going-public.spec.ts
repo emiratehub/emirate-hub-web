@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
-import { addPicture, addStaff, type Cms, paragraph, startCms, writing } from './helpers'
+import { addAuthor, addPicture, addStaff, type Cms, paragraph, startCms, writing } from './helpers'
 
 /** Nothing reaches the website without passing every check, whichever way it gets there. */
 let cms: Cms
@@ -8,6 +8,7 @@ let boss: Awaited<ReturnType<typeof addStaff>>['boss']
 let ed: typeof boss
 let image: string
 let category: string
+let author: string
 
 const now = () => new Date().toISOString()
 const words = (text: string) => ({ type: 'text', version: 1, text, format: 0, mode: 'normal', style: '', detail: 0 })
@@ -17,7 +18,7 @@ const pictureNode = (value: string) =>
   ({ type: 'upload', version: 3, format: '', id: 'a'.repeat(24), relationTo: 'media', value, fields: {} })
 const unsafe = writing('Look', link({ linkType: 'custom', url: 'javascript:alert(1)', newTab: false }))
 const post = (changes: object = {}) => ({
-  ...{ title: 'How to start', excerpt: 'First steps', author: { name: 'Sam' }, category, image },
+  ...{ title: 'How to start', excerpt: 'First steps', category, author, image },
   ...{ content: writing('Read this.'), _status: 'published', ...changes },
 })
 const add = async (list: string, data: object, query = '') => {
@@ -31,6 +32,7 @@ const restore = (id: string, data: object = {}) => ed('PATCH', `/posts/${id}?tra
 
 beforeAll(async () => {
   cms = await startCms()
+  author = await addAuthor(cms)
   ;({ boss, ed } = await addStaff(cms))
   category = await add('categories', { title: 'Tax', position: 1 })
 })

@@ -25,7 +25,7 @@ const makePost = (webName: string, extra: Record<string, unknown> = {}) =>
     keyPoints: [{ text: 'First takeaway' }],
     quote: 'Summary quote text.',
     tags: ['uae', 'tax'],
-    author: { name: 'Tariq', role: 'Senior Advisor', picture: pic('tariq.jpg') },
+    author: { id: 'tariq', name: 'Tariq', role: 'Senior Advisor', photo: pic('tariq.jpg'), bio: 'Twenty years in UAE tax.', linkedIn: 'https://www.linkedin.com/in/tariq' },
     createdAt: '2026-12-10T00:00:00.000Z',
     updatedAt: '2026-12-10T00:00:00.000Z',
     ...extra,
@@ -75,6 +75,8 @@ it('REQ-010: posts are shaped with category, date, image, key points and quote',
       name: 'Tariq',
       role: 'Senior Advisor',
       avatar: expect.objectContaining({ url: '/pictures/tariq.jpg' }),
+      bio: 'Twenty years in UAE tax.',
+      linkedIn: 'https://www.linkedin.com/in/tariq',
     },
     active: true,
   })
@@ -147,7 +149,7 @@ it('REQ-015: an empty field shows nothing, not built-in wording', () => {
     image: 'unloaded',
     category: 'unloaded',
     content: writing(''),
-    author: { name: 'Author' },
+    author: 'not-loaded',
     createdAt: '',
     updatedAt: '',
   } as never, 'min read')
@@ -158,8 +160,20 @@ it('REQ-015: an empty field shows nothing, not built-in wording', () => {
     keyTakeaways: [],
     summaryQuote: '',
     tags: [],
-    author: { name: 'Author', role: '', avatar: null },
+    author: null,
   })
+})
+
+it('REQ-082: a post shows its author\'s name, photo, role, bio and LinkedIn', () => {
+  const post = postDetail(makePost('with-author'), 'min read')
+  expect(post.author).toEqual({
+    name: 'Tariq',
+    role: 'Senior Advisor',
+    avatar: expect.objectContaining({ url: '/pictures/tariq.jpg' }),
+    bio: 'Twenty years in UAE tax.',
+    linkedIn: 'https://www.linkedin.com/in/tariq',
+  })
+  expect(postDetail(makePost('no-author', { author: null }), 'min read').author).toBeNull()
 })
 
 it('REQ-015: no file in components/blog, app/(site)/blog or app/(site)/[legal] imports from @/data/', () => {
@@ -291,7 +305,6 @@ describe('with database', () => {
         image: imageId,
         content: writing('Hello UAE.'),
         category: categoryId,
-        author: { name: 'Advisor' },
         _status: 'draft',
       } as never,
       draft: true,

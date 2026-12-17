@@ -70,6 +70,7 @@ export interface Config {
     services: Service;
     posts: Post;
     categories: Category;
+    authors: Author;
     testimonials: Testimonial;
     'legal-pages': LegalPage;
     media: Media;
@@ -87,6 +88,7 @@ export interface Config {
     services: ServicesSelect<false> | ServicesSelect<true>;
     posts: PostsSelect<false> | PostsSelect<true>;
     categories: CategoriesSelect<false> | CategoriesSelect<true>;
+    authors: AuthorsSelect<false> | AuthorsSelect<true>;
     testimonials: TestimonialsSelect<false> | TestimonialsSelect<true>;
     'legal-pages': LegalPagesSelect<false> | LegalPagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
@@ -347,13 +349,7 @@ export interface Post {
    */
   publishedOn?: string | null;
   tags?: string[] | null;
-  author: {
-    name: string;
-    role?: string | null;
-    picture?: (string | null) | Media;
-    picturePhone?: (string | null) | Media;
-    pictureTablet?: (string | null) | Media;
-  };
+  author: string | Author;
   /**
    * What people see on Google and in shared links. Empty boxes use the text on the page.
    */
@@ -389,6 +385,31 @@ export interface Category {
    */
   webName: string;
   position: number;
+  updatedAt: string;
+  createdAt: string;
+  deletedAt?: string | null;
+}
+/**
+ * The people who write posts. A change shows on every post they wrote.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authors".
+ */
+export interface Author {
+  id: string;
+  name: string;
+  role?: string | null;
+  photo?: (string | null) | Media;
+  photoPhone?: (string | null) | Media;
+  photoTablet?: (string | null) | Media;
+  /**
+   * Two or three sentences, shown under the post.
+   */
+  bio?: string | null;
+  /**
+   * For example: https://www.linkedin.com/in/name.
+   */
+  linkedIn?: string | null;
   updatedAt: string;
   createdAt: string;
   deletedAt?: string | null;
@@ -626,6 +647,10 @@ export interface PayloadLockedDocument {
         value: string | Category;
       } | null)
     | ({
+        relationTo: 'authors';
+        value: string | Author;
+      } | null)
+    | ({
         relationTo: 'testimonials';
         value: string | Testimonial;
       } | null)
@@ -761,15 +786,7 @@ export interface PostsSelect<T extends boolean = true> {
   category?: T;
   publishedOn?: T;
   tags?: T;
-  author?:
-    | T
-    | {
-        name?: T;
-        role?: T;
-        picture?: T;
-        picturePhone?: T;
-        pictureTablet?: T;
-      };
+  author?: T;
   seo?:
     | T
     | {
@@ -795,6 +812,22 @@ export interface CategoriesSelect<T extends boolean = true> {
   title?: T;
   webName?: T;
   position?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  deletedAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "authors_select".
+ */
+export interface AuthorsSelect<T extends boolean = true> {
+  name?: T;
+  role?: T;
+  photo?: T;
+  photoPhone?: T;
+  photoTablet?: T;
+  bio?: T;
+  linkedIn?: T;
   updatedAt?: T;
   createdAt?: T;
   deletedAt?: T;

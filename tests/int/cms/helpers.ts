@@ -101,3 +101,6 @@ export const paragraph = (...children: object[]) => ({
   textFormat: 0,
   children,
 })
+
+/** REQ-082: saves an author for posts to link to, and returns its ID. */
+export const addAuthor = async (cms: Cms, name = 'Sam') => (await cms.payload.create({ collection: 'authors', data: { name } })).id
