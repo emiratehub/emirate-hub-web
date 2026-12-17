@@ -1,3 +1,5 @@
+import type { Picture } from "@/src/web/site";
+
 export interface HomeServiceItem {
   id: number | string;
   slug: string;
@@ -5,7 +7,7 @@ export interface HomeServiceItem {
   tag: string;
   tagColor?: string;
   cardTagColor?: string;
-  image: string;
+  image: Picture | null;
   title: string;
   titleColor?: string;
   cardTitleColor?: string;

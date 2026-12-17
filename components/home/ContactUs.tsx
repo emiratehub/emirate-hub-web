@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import SitePicture from "@/components/common/SitePicture";
 import { motion, Variants } from "framer-motion";
 import { LuSparkles, LuClock, LuShieldCheck } from "react-icons/lu";
 import ContactForm from "@/components/common/ContactForm";
@@ -122,9 +122,7 @@ export default function ContactUs({ data, serviceOptions }: ContactUsProps) {
 
           {/* Photo Column (Second on mobile, Left side on desktop) */}
           <div className="order-2 lg:order-1 lg:col-span-5 relative min-h-95 sm:min-h-115 md:min-h-130 lg:min-h-full rounded-3xl overflow-hidden shadow-[0_12px_35px_rgba(0,0,0,0.08)] group">
-            {advisorImage && <Image
-              src={advisorImage}
-              alt={data.advisorImageAlt ?? ""}
+            {advisorImage && <SitePicture picture={advisorImage}
               fill
               className="object-cover object-top transition-transform duration-700 group-hover:scale-105"
               priority

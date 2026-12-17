@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import SitePicture from "@/components/common/SitePicture";
 import CookieSettingsLink from "@/components/consent/CookieSettingsLink";
 import Link from "next/link";
 import {
@@ -74,11 +74,7 @@ export default function Footer({ data }: FooterProps) {
               {/* Logo */}
               <Link href="/" className="inline-block mb-3 sm:mb-4">
                 {data.footerLogo && (
-                  <Image
-                    src={data.footerLogo.url}
-                    alt={data.footerLogo.alt}
-                    width={180}
-                    height={60}
+                  <SitePicture picture={data.footerLogo}
                     className="h-auto w-32 sm:w-36 md:w-44"
                   />
                 )}

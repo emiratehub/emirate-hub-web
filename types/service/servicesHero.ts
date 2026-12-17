@@ -1,3 +1,5 @@
+import type { Picture } from "@/src/web/site";
+
 export interface ServicesHeroData {
   active?: boolean;
   backgroundColor?: string;
@@ -13,7 +15,7 @@ export interface ServicesHeroData {
   description?: string;
   buttonText?: string;
   buttonHref?: string;
-  backgroundImage?: string;
+  backgroundImage?: Picture | null;
   breadcrumb?: {
     parentLabel?: string;
     parentHref?: string;

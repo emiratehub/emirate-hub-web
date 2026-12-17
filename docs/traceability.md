@@ -55,7 +55,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-069 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-069 | Accepted |
 | REQ-070 | 0029 | – | – | – | – | Accepted |
 | REQ-071 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-071 | Accepted |
-| REQ-072 | 0029 | – | – | – | – | Accepted |
+| REQ-072 | 0029 | #128 | #129 | – | `cms/picture-sizes.spec.ts` › REQ-072, `web/picture-sources.spec.ts` › REQ-072, `pictures.spec.ts` › REQ-072 | Accepted |
 | REQ-073 | 0029 | – | – | – | – | Accepted |
 | REQ-074 | 0029 | – | – | – | – | Accepted |
 | REQ-075 | 0029 | – | – | – | – | Accepted |

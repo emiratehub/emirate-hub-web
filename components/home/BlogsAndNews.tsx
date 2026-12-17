@@ -1,5 +1,7 @@
 "use client";
 
+import SitePicture from "@/components/common/SitePicture";
+
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -78,9 +80,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                 flex flex-col h-full min-h-95 md:min-h-105 group cursor-pointer hover:shadow-md transition-all duration-300"
               >
                 <div className="h-48 md:h-56 overflow-hidden relative shrink-0">
-                  <img
-                    src={blog1.image}
-                    alt={blog1.title}
+                  <SitePicture picture={blog1.image}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
@@ -117,9 +117,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                 className="hidden lg:flex relative overflow-hidden rounded-2xl md:rounded-3xl h-full min-h-95 md:min-h-105 flex-col 
                 justify-end p-6 md:p-8 group cursor-pointer shadow-sm"
               >
-                <img
-                  src={blog1.image}
-                  alt={blog1.title}
+                <SitePicture picture={blog1.image}
                   className="absolute inset-0 w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                 />
                 {/* Dark Gradient Overlay */}
@@ -151,9 +149,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                 flex flex-col h-full min-h-95 md:min-h-105 group cursor-pointer hover:shadow-md transition-all duration-300 "
               >
                 <div className="h-48 md:h-56 overflow-hidden relative shrink-0">
-                  <img
-                    src={blog2.image}
-                    alt={blog2.title}
+                  <SitePicture picture={blog2.image}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
@@ -197,9 +193,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                 duration-300 "
               >
                 <div className="h-48 md:h-56 lg:h-full lg:col-span-5 relative overflow-hidden shrink-0">
-                  <img
-                    src={blog3.image}
-                    alt={blog3.title}
+                  <SitePicture picture={blog3.image}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>
@@ -242,9 +236,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                 h-full min-h-95 md:min-h-105 group cursor-pointer hover:shadow-md transition-all duration-300 "
               >
                 <div className="h-48 md:h-56 overflow-hidden relative shrink-0">
-                  <img
-                    src={blog4.image}
-                    alt={blog4.title}
+                  <SitePicture picture={blog4.image}
                     className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
                   />
                 </div>

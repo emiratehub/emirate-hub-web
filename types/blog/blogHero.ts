@@ -1,3 +1,5 @@
+import type { Picture } from "@/src/web/site";
+
 export interface BlogHeroBreadcrumb {
   parentLabel: string;
   parentHref: string;
@@ -14,7 +16,7 @@ export interface BlogHeroSpotlight {
   title: string;
   readTime: string;
   targetId: string;
-  image: string;
+  image: Picture | null;
 }
 
 export interface BlogHeroStat {

@@ -1,8 +1,10 @@
+import type { Picture } from "@/src/web/site";
+
 export interface HomeBlogCard {
   id: string;
   title: string;
   excerpt: string;
-  image: string;
+  image: Picture | null;
   active?: boolean;
   cardTitleColor?: string;
   cardTextColor?: string;

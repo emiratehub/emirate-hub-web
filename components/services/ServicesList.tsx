@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useMemo, useRef } from "react";
-import Image from "next/image";
+import SitePicture from "@/components/common/SitePicture";
 import Link from "next/link";
 import { FiArrowRight, FiCheck } from "react-icons/fi";
 import { ServiceItem } from "@/types/service/servicesList";
@@ -165,7 +165,7 @@ export default function ServicesList({ services }: ServicesListProps) {
             const serviceId = service.slug || service.id;
             const isTargeted = activeHash === serviceId;
             const features = service.keyFeatures || service.features || [];
-            const serviceImage = service.image.trim();
+            const serviceImage = service.image;
 
             return (
               <div
@@ -189,9 +189,7 @@ export default function ServicesList({ services }: ServicesListProps) {
                       className="block relative w-full max-w-lg mx-auto lg:max-w-none aspect-[4/3] sm:aspect-[16/10] md:aspect-[16/10] lg:aspect-[4/3] rounded-3xl overflow-hidden shadow-[0_12px_35px_rgba(0,0,0,0.08)] group bg-gray-200 cursor-pointer"
                     >
                       {serviceImage && (
-                        <Image
-                          src={serviceImage}
-                          alt={service.title}
+                        <SitePicture picture={serviceImage}
                           fill
                           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                           sizes="(max-width: 1024px) 100vw, 50vw"

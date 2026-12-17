@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import SitePicture from "@/components/common/SitePicture";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -15,7 +15,7 @@ export default function ServicesHero({ data }: ServicesHeroProps) {
   const router = useRouter();
   const [isClicked, setIsClicked] = useState(false);
 
-  const bgImage = data.backgroundImage?.trim();
+  const bgImage = data.backgroundImage;
   const parentLabel = data.breadcrumb?.parentLabel;
   const parentHref = data.breadcrumb?.parentHref ?? "/";
   const currentLabel = data.breadcrumb?.label;
@@ -45,9 +45,7 @@ export default function ServicesHero({ data }: ServicesHeroProps) {
     >
       {/* Background Hero Image */}
       {bgImage && (
-        <Image
-          src={bgImage}
-          alt="Emirate Hub Services"
+        <SitePicture picture={bgImage}
           fill
           priority
           sizes="100vw"

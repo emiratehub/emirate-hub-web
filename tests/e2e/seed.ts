@@ -30,11 +30,14 @@ const main = async () => {
   const admin = await payload.create({ collection: 'users', data: { email: 'seed-admin@example.com', password: `seed-${Date.now()}-only-for-tests`, name: 'Seed Admin', role: 'admin' } })
   const user = { ...admin, collection: 'users' as const }
 
-  const picture = async (alt: string, hue: number) => {
+  const picture = async (alt: string, hue: number, name = `sample-${hue}`) => {
     const data = await sharp({ create: { width: 1200, height: 800, channels: 3, background: { r: 40 + hue, g: 80, b: 140 - hue / 2 } } }).jpeg().toBuffer()
-    return (await payload.create({ user, collection: 'media', data: { alt }, file: { data, mimetype: 'image/jpeg', name: `sample-${hue}.jpg`, size: data.length } })).id
+    return (await payload.create({ user, collection: 'media', data: { alt }, file: { data, mimetype: 'image/jpeg', name: `${name}.jpg`, size: data.length } })).id
   }
   const pics = await Promise.all(Array.from({ length: 8 }, (_, i) => picture(`Sample picture ${i + 1}`, i * 20)))
+  // REQ-072: the first hero picture has its own phone and tablet pictures.
+  const heroPhone = await picture('Sample phone picture', 200, 'hero-phone')
+  const heroTablet = await picture('Sample tablet picture', 220, 'hero-tablet')
 
   const service = (title: string, webName: string, type: 'main' | 'additional' | 'offer', position: number) =>
     payload.create({
@@ -82,7 +85,7 @@ const main = async () => {
     slug: 'home',
     data: {
       ...published,
-      hero: { before: 'Your business.', highlight: 'Made', subheading: 'A sample subheading.', text: 'Sample banner text.', images: [pics[1], pics[2]], buttonText: 'Get a quote', service: setup.id },
+      hero: { before: 'Your business.', highlight: 'Made', subheading: 'A sample subheading.', text: 'Sample banner text.', images: [pics[1], pics[2]], imagesPhone: [heroPhone], imagesTablet: [heroTablet], buttonText: 'Get a quote', service: setup.id },
       pricing: {
         badge: 'Prices', title: 'Sample', highlight: 'prices', text: 'Made-up prices.', featuresHeading: 'Includes', buttonText: 'Choose',
         cards: [{ title: 'Starter', service: offer.id, tagline: 'For new firms', icon: 'briefcase', priceLabel: 'From', price: 1000, features: [{ text: 'A licence' }], popular: true }],

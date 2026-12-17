@@ -1,3 +1,5 @@
+import type { Picture } from "@/src/web/site";
+
 export interface HomeFaqItem {
   id?: string | number;
   _key?: string;
@@ -14,6 +16,6 @@ export interface HomeFaqData {
   subtitleColor?: string;
   questionColor?: string;
   answerColor?: string;
-  image?: string;
+  image?: Picture | null;
   faqs?: HomeFaqItem[];
 }

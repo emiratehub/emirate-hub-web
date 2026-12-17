@@ -2,7 +2,8 @@ import type { BlogPage, Category, Post } from '../../payload-types'
 import type { BlogCategory, BlogItem, BlogsPageData } from '../../types/blog/blog'
 import type { BlogHeroData } from '../../types/blog/blogHero'
 import { readingMinutes } from '../cms/reading-time'
-import { loaded, shown, text, url } from './shape'
+import { loaded, shown, text } from './shape'
+import { screensOf } from './site'
 
 const categoriesOf = (posts: Post[]): BlogCategory[] => {
   const seen = new Map<string, Category>()
@@ -30,9 +31,9 @@ export const postDetail = (post: Post): BlogItem => ({
   author: {
     name: post.author?.name ?? '',
     role: text(post.author?.role),
-    avatar: url(post.author?.picture),
+    avatar: screensOf(post.author, 'picture'),
   },
-  image: url(post.image),
+  image: screensOf(post, 'image'),
   active: true,
   tags: post.tags ?? [],
   keyTakeaways: (post.keyPoints ?? []).map((point) => point.text),
@@ -66,7 +67,7 @@ export const blogSections = (
                   title: spotlightItem.title,
                   readTime: spotlightItem.readTime ?? '',
                   targetId: spotlightItem.id,
-                  image: spotlightItem.image ?? '',
+                  image: spotlightItem.image ?? null,
                 },
               }
             : {}),

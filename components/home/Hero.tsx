@@ -106,9 +106,6 @@ const Hero = ({ data }: HeroProps) => {
     }, 400);
   };
 
-  // Safe background images resolution
-  const heroBackgroundImage = data.backgroundImage;
-  const heroBackgroundImages = data.backgroundImages;
 
   const buttonBg = data.buttonBackgroundColor || "var(--brand-primary)";
   const buttonText = data.buttonTextColor || "var(--brand-white)";
@@ -119,10 +116,7 @@ const Hero = ({ data }: HeroProps) => {
       style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
     >
       {/* Interactive Loop Panorama Background (Supports horizontal drag/swipe, scroll-driven parallax, and ambient drift) */}
-      <HeroPanoramaBackground
-        imageSrc={heroBackgroundImage}
-        images={heroBackgroundImages}
-      />
+      <HeroPanoramaBackground images={data.backgroundImages} />
 
       {/*
         ── STATIC SEAMLESS OVERLAY ──────────────────────────────────────────────

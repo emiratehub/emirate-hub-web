@@ -65,14 +65,14 @@ it('REQ-010: posts are shaped with category, date, image, key points and quote',
     excerpt: 'Excerpt vat-guide',
     category: 'Tax & VAT',
     date: '2026-12-12T00:00:00.000Z',
-    image: '/pictures/vat-guide.jpg',
+    image: expect.objectContaining({ url: '/pictures/vat-guide.jpg' }),
     keyTakeaways: ['First takeaway'],
     summaryQuote: 'Summary quote text.',
     tags: ['uae', 'tax'],
     author: {
       name: 'Tariq',
       role: 'Senior Advisor',
-      avatar: '/pictures/tariq.jpg',
+      avatar: expect.objectContaining({ url: '/pictures/tariq.jpg' }),
     },
     active: true,
   })
@@ -152,11 +152,11 @@ it('REQ-015: an empty field shows nothing, not built-in wording', () => {
   expect(barePost).toMatchObject({
     category: '',
     date: '',
-    image: '',
+    image: null,
     keyTakeaways: [],
     summaryQuote: '',
     tags: [],
-    author: { name: 'Author', role: '', avatar: '' },
+    author: { name: 'Author', role: '', avatar: null },
   })
 })
 

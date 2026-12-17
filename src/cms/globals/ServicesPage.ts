@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { isStaff, publicPageOrStaff } from '../access'
-import { picture } from '../fields/links-to'
+import { pictures } from '../fields/links-to'
 import { section } from '../fields/section'
 import { seo } from '../fields/seo'
 import { line, lines } from '../fields/text'
@@ -22,7 +22,7 @@ export const servicesPage: GlobalConfig = pageWithDrafts({
       line('subheading', 'Line under the heading'),
       lines('text', 'Text'),
       line('buttonText', 'Button text'),
-      picture('picture', 'Background picture'),
+      ...pictures('picture', 'Background picture'),
     ]),
     {
       name: 'words',

@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import SitePicture from "@/components/common/SitePicture";
 import Link from "next/link";
 import { FiChevronRight, FiUsers } from "react-icons/fi";
 import { AboutHeroData } from "@/types/about/aboutHero";
@@ -15,14 +15,10 @@ export default function AboutHero({ data }: AboutHeroProps) {
   const centerCard = data.centerCard;
   const images = data.images;
 
-  const topLeftSrc = images?.topLeft?.src;
-  const topLeftAlt = images?.topLeft?.alt;
-  const bottomLeftSrc = images?.bottomLeft?.src;
-  const bottomLeftAlt = images?.bottomLeft?.alt;
-  const topRightSrc = images?.topRight?.src;
-  const topRightAlt = images?.topRight?.alt;
-  const bottomRightSrc = images?.bottomRight?.src;
-  const bottomRightAlt = images?.bottomRight?.alt;
+  const topLeftSrc = images?.topLeft;
+  const bottomLeftSrc = images?.bottomLeft;
+  const topRightSrc = images?.topRight;
+  const bottomRightSrc = images?.bottomRight;
 
   return (
     <section
@@ -70,9 +66,7 @@ export default function AboutHero({ data }: AboutHeroProps) {
             {/* Top Left Image */}
             <div className="relative w-full aspect-4/3 rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-500 group bg-gray-100 border border-gray-200/80">
               {topLeftSrc && (
-                <Image
-                  src={topLeftSrc}
-                  alt={topLeftAlt}
+                <SitePicture picture={topLeftSrc}
                   fill
                   priority
                   sizes="(max-width: 768px) 100vw, 33vw"
@@ -84,9 +78,7 @@ export default function AboutHero({ data }: AboutHeroProps) {
             {/* Bottom Left Image */}
             <div className="relative w-full aspect-4/3 rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-500 group bg-gray-100 border border-gray-200/80">
               {bottomLeftSrc && (
-                <Image
-                  src={bottomLeftSrc}
-                  alt={bottomLeftAlt}
+                <SitePicture picture={bottomLeftSrc}
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
@@ -151,9 +143,7 @@ export default function AboutHero({ data }: AboutHeroProps) {
             {/* Top Right Image */}
             <div className="relative w-full aspect-4/3 rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-500 group bg-gray-100 border border-gray-200/80">
               {topRightSrc && (
-                <Image
-                  src={topRightSrc}
-                  alt={topRightAlt}
+                <SitePicture picture={topRightSrc}
                   fill
                   priority
                   sizes="(max-width: 768px) 100vw, 33vw"
@@ -165,9 +155,7 @@ export default function AboutHero({ data }: AboutHeroProps) {
             {/* Bottom Right Image */}
             <div className="relative w-full aspect-4/3 rounded-2xl sm:rounded-3xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-500 group bg-gray-100 border border-gray-200/80">
               {bottomRightSrc && (
-                <Image
-                  src={bottomRightSrc}
-                  alt={bottomRightAlt}
+                <SitePicture picture={bottomRightSrc}
                   fill
                   sizes="(max-width: 768px) 100vw, 33vw"
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"

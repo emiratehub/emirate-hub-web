@@ -10,10 +10,9 @@ export interface AboutHeroCard {
   description: string;
 }
 
-export interface AboutHeroImageItem {
-  src: string;
-  alt: string;
-}
+import type { Picture } from "@/src/web/site";
+
+export type AboutHeroImageItem = Picture | null;
 
 export interface AboutHeroImages {
   topLeft: AboutHeroImageItem;

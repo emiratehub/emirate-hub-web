@@ -1,6 +1,6 @@
 "use client";
 
-import Image from "next/image";
+import SitePicture from "@/components/common/SitePicture";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -86,9 +86,7 @@ export default function ServiceDetail({
             {/* Featured Image */}
             <div className="relative w-full aspect-[16/10] rounded-3xl overflow-hidden shadow-lg border border-gray-200/80 bg-gray-100 group">
               {service.image && (
-                <Image
-                  src={service.image}
-                  alt={service.title}
+                <SitePicture picture={service.image}
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 66vw"
@@ -284,9 +282,7 @@ export default function ServiceDetail({
                   <div>
                     <div className="relative w-full aspect-[16/10] rounded-2xl overflow-hidden mb-4 bg-gray-100">
                       {item.image && (
-                        <Image
-                          src={item.image}
-                          alt={item.title}
+                        <SitePicture picture={item.image}
                           fill
                           sizes="(max-width: 768px) 100vw, 33vw"
                           className="object-cover transition-transform duration-500 group-hover:scale-105"

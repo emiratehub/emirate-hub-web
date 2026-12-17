@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useRef, useCallback } from "react";
-import Image from "next/image";
+import SitePicture from "@/components/common/SitePicture";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { FiArrowRight } from "react-icons/fi";
@@ -135,9 +135,7 @@ export default function Service({ data: propData }: ServiceProps) {
                       className="relative w-full aspect-4/3 rounded-3xl overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.06)] group bg-gray-100 cursor-pointer"
                     >
                       {serviceImage && (
-                        <Image
-                          src={serviceImage}
-                          alt={service.title}
+                        <SitePicture picture={serviceImage}
                           fill
                           className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                           sizes="50vw"
@@ -234,9 +232,7 @@ export default function Service({ data: propData }: ServiceProps) {
                     className="relative w-full aspect-4/3 sm:aspect-16/10 rounded-3xl overflow-hidden shadow-[0_8px_30px_rgba(0,0,0,0.06)] group bg-gray-100 cursor-pointer mb-5"
                   >
                     {serviceImage && (
-                      <Image
-                        src={serviceImage}
-                        alt={service.title}
+                      <SitePicture picture={serviceImage}
                         fill
                         className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
                         sizes="(max-width: 1024px) 85vw, 50vw"

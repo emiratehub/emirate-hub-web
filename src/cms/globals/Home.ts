@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { isStaff, publicPageOrStaff } from '../access'
-import { enquiryService, picture, pickPosts, pickServices } from '../fields/links-to'
+import { enquiryService, picture, pictures, pickPosts, pickServices } from '../fields/links-to'
 import { section } from '../fields/section'
 import { seo } from '../fields/seo'
 import { line, lines } from '../fields/text'
@@ -37,6 +37,15 @@ export const home: GlobalConfig = pageWithDrafts({
       line('subheading', 'Line under the heading'),
       lines('text', 'Text'),
       { ...picture('images', 'Pictures'), hasMany: true, minRows: 1, maxRows: 6 },
+      {
+        type: 'collapsible',
+        label: 'Pictures: other screens',
+        admin: { initCollapsed: true, description: 'Optional, in the same order as the pictures above. Without them, phones and tablets get those.' },
+        fields: [
+          { ...picture('imagesPhone', 'Phone pictures (up to 767 pixels wide)', { optional: true }), hasMany: true, maxRows: 6 },
+          { ...picture('imagesTablet', 'Tablet pictures (768 to 1023 pixels wide)', { optional: true }), hasMany: true, maxRows: 6 },
+        ],
+      },
       line('buttonText', 'Button text'),
       enquiryService(),
     ]),
@@ -98,7 +107,7 @@ export const home: GlobalConfig = pageWithDrafts({
       lines('text', 'Text'),
       line('formTitle', 'Form heading'),
       lines('formText', 'Form text'),
-      picture('picture', 'Picture'),
+      ...pictures('picture', 'Picture'),
       line('statusText', 'Line about advisors being online'),
       line('calloutText', 'Line about free advice'),
       line('privacyText', 'Line about privacy'),
@@ -122,7 +131,7 @@ export const home: GlobalConfig = pageWithDrafts({
     section('faq', 'Questions', [
       line('title', 'Heading'),
       line('subtitle', 'Line under the heading'),
-      picture('picture', 'Picture'),
+      ...pictures('picture', 'Picture'),
       {
         name: 'questions',
         label: 'Questions',

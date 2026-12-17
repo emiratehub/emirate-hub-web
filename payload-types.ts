@@ -178,6 +178,8 @@ export interface Service {
    * A main service needs one.
    */
   image?: (string | null) | Media;
+  imagePhone?: (string | null) | Media;
+  imageTablet?: (string | null) | Media;
   keyFeatures?:
     | {
         text: string;
@@ -246,6 +248,38 @@ export interface Media {
       filesize?: number | null;
       filename?: string | null;
     };
+    w480?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w768?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w1280?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
+    w1920?: {
+      url?: string | null;
+      width?: number | null;
+      height?: number | null;
+      mimeType?: string | null;
+      filesize?: number | null;
+      filename?: string | null;
+    };
   };
 }
 /**
@@ -260,6 +294,8 @@ export interface Post {
    */
   excerpt: string;
   image: string | Media;
+  imagePhone?: (string | null) | Media;
+  imageTablet?: (string | null) | Media;
   /**
    * The reading time is worked out for you.
    */
@@ -299,6 +335,8 @@ export interface Post {
     name: string;
     role?: string | null;
     picture?: (string | null) | Media;
+    picturePhone?: (string | null) | Media;
+    pictureTablet?: (string | null) | Media;
   };
   /**
    * What people see on Google and in shared links. Empty boxes use the text on the page.
@@ -345,6 +383,8 @@ export interface Testimonial {
   company?: string | null;
   quote: string;
   picture?: (string | null) | Media;
+  picturePhone?: (string | null) | Media;
+  pictureTablet?: (string | null) | Media;
   rating: '1' | '2' | '3' | '4' | '5';
   /**
    * Where the picture sits in the section, in percent.
@@ -633,6 +673,8 @@ export interface ServicesSelect<T extends boolean = true> {
   tag?: T;
   description?: T;
   image?: T;
+  imagePhone?: T;
+  imageTablet?: T;
   keyFeatures?:
     | T
     | {
@@ -671,6 +713,8 @@ export interface PostsSelect<T extends boolean = true> {
   title?: T;
   excerpt?: T;
   image?: T;
+  imagePhone?: T;
+  imageTablet?: T;
   content?: T;
   keyPoints?:
     | T
@@ -689,6 +733,8 @@ export interface PostsSelect<T extends boolean = true> {
         name?: T;
         role?: T;
         picture?: T;
+        picturePhone?: T;
+        pictureTablet?: T;
       };
   seo?:
     | T
@@ -727,6 +773,8 @@ export interface TestimonialsSelect<T extends boolean = true> {
   company?: T;
   quote?: T;
   picture?: T;
+  picturePhone?: T;
+  pictureTablet?: T;
   rating?: T;
   place?:
     | T
@@ -785,6 +833,46 @@ export interface MediaSelect<T extends boolean = true> {
     | T
     | {
         thumbnail?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        w480?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        w768?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        w1280?:
+          | T
+          | {
+              url?: T;
+              width?: T;
+              height?: T;
+              mimeType?: T;
+              filesize?: T;
+              filename?: T;
+            };
+        w1920?:
           | T
           | {
               url?: T;
@@ -934,6 +1022,8 @@ export interface Home {
     subheading?: string | null;
     text?: string | null;
     images?: (string | Media)[] | null;
+    imagesPhone?: (string | Media)[] | null;
+    imagesTablet?: (string | Media)[] | null;
     buttonText?: string | null;
     /**
      * The CRM shows this name on enquiries from this button.
@@ -1017,6 +1107,8 @@ export interface Home {
     formTitle?: string | null;
     formText?: string | null;
     picture?: (string | null) | Media;
+    picturePhone?: (string | null) | Media;
+    pictureTablet?: (string | null) | Media;
     statusText?: string | null;
     calloutText?: string | null;
     privacyText?: string | null;
@@ -1052,6 +1144,8 @@ export interface Home {
     title?: string | null;
     subtitle?: string | null;
     picture?: (string | null) | Media;
+    picturePhone?: (string | null) | Media;
+    pictureTablet?: (string | null) | Media;
     questions?:
       | {
           question: string;
@@ -1092,9 +1186,17 @@ export interface About {
     cardTitle?: string | null;
     cardText?: string | null;
     topLeft?: (string | null) | Media;
+    topLeftPhone?: (string | null) | Media;
+    topLeftTablet?: (string | null) | Media;
     bottomLeft?: (string | null) | Media;
+    bottomLeftPhone?: (string | null) | Media;
+    bottomLeftTablet?: (string | null) | Media;
     topRight?: (string | null) | Media;
+    topRightPhone?: (string | null) | Media;
+    topRightTablet?: (string | null) | Media;
     bottomRight?: (string | null) | Media;
+    bottomRightPhone?: (string | null) | Media;
+    bottomRightTablet?: (string | null) | Media;
   };
   vision?: {
     /**
@@ -1108,9 +1210,17 @@ export interface About {
     missionTitle?: string | null;
     missionText?: string | null;
     first?: (string | null) | Media;
+    firstPhone?: (string | null) | Media;
+    firstTablet?: (string | null) | Media;
     second?: (string | null) | Media;
+    secondPhone?: (string | null) | Media;
+    secondTablet?: (string | null) | Media;
     third?: (string | null) | Media;
+    thirdPhone?: (string | null) | Media;
+    thirdTablet?: (string | null) | Media;
     fourth?: (string | null) | Media;
+    fourthPhone?: (string | null) | Media;
+    fourthTablet?: (string | null) | Media;
   };
   location?: {
     /**
@@ -1165,6 +1275,8 @@ export interface ServicesPage {
     text?: string | null;
     buttonText?: string | null;
     picture?: (string | null) | Media;
+    picturePhone?: (string | null) | Media;
+    pictureTablet?: (string | null) | Media;
   };
   words: {
     mainFeaturesHeading: string;
@@ -1353,7 +1465,11 @@ export interface CompanyDetail {
 export interface HeaderFooter {
   id: string;
   logo: string | Media;
+  logoPhone?: (string | null) | Media;
+  logoTablet?: (string | null) | Media;
   footerLogo: string | Media;
+  footerLogoPhone?: (string | null) | Media;
+  footerLogoTablet?: (string | null) | Media;
   menu: {
     label: string;
     /**
@@ -1458,6 +1574,8 @@ export interface HomeSelect<T extends boolean = true> {
         subheading?: T;
         text?: T;
         images?: T;
+        imagesPhone?: T;
+        imagesTablet?: T;
         buttonText?: T;
         service?: T;
       };
@@ -1515,6 +1633,8 @@ export interface HomeSelect<T extends boolean = true> {
         formTitle?: T;
         formText?: T;
         picture?: T;
+        picturePhone?: T;
+        pictureTablet?: T;
         statusText?: T;
         calloutText?: T;
         privacyText?: T;
@@ -1544,6 +1664,8 @@ export interface HomeSelect<T extends boolean = true> {
         title?: T;
         subtitle?: T;
         picture?: T;
+        picturePhone?: T;
+        pictureTablet?: T;
         questions?:
           | T
           | {
@@ -1582,9 +1704,17 @@ export interface AboutSelect<T extends boolean = true> {
         cardTitle?: T;
         cardText?: T;
         topLeft?: T;
+        topLeftPhone?: T;
+        topLeftTablet?: T;
         bottomLeft?: T;
+        bottomLeftPhone?: T;
+        bottomLeftTablet?: T;
         topRight?: T;
+        topRightPhone?: T;
+        topRightTablet?: T;
         bottomRight?: T;
+        bottomRightPhone?: T;
+        bottomRightTablet?: T;
       };
   vision?:
     | T
@@ -1597,9 +1727,17 @@ export interface AboutSelect<T extends boolean = true> {
         missionTitle?: T;
         missionText?: T;
         first?: T;
+        firstPhone?: T;
+        firstTablet?: T;
         second?: T;
+        secondPhone?: T;
+        secondTablet?: T;
         third?: T;
+        thirdPhone?: T;
+        thirdTablet?: T;
         fourth?: T;
+        fourthPhone?: T;
+        fourthTablet?: T;
       };
   location?:
     | T
@@ -1646,6 +1784,8 @@ export interface ServicesPageSelect<T extends boolean = true> {
         text?: T;
         buttonText?: T;
         picture?: T;
+        picturePhone?: T;
+        pictureTablet?: T;
       };
   words?:
     | T
@@ -1795,7 +1935,11 @@ export interface CompanyDetailsSelect<T extends boolean = true> {
  */
 export interface HeaderFooterSelect<T extends boolean = true> {
   logo?: T;
+  logoPhone?: T;
+  logoTablet?: T;
   footerLogo?: T;
+  footerLogoPhone?: T;
+  footerLogoTablet?: T;
   menu?:
     | T
     | {

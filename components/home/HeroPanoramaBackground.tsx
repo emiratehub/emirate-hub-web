@@ -1,33 +1,39 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, useCallback, useMemo } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, useCallback, type Ref } from "react";
+
+import { pictureSources } from "@/src/web/picture-sources";
+import type { Picture } from "@/src/web/site";
 
 interface HeroPanoramaBackgroundProps {
-  imageSrc?: string;
-  images?: string[];
+  images: Picture[];
 }
 
-export default function HeroPanoramaBackground({
-  imageSrc = "",
-  images,
-}: HeroPanoramaBackgroundProps) {
+/** REQ-072: one hero picture, with its phone and tablet pictures and its smaller copies. The pictures are decoration, so they have no alt text. */
+function HeroPicture({ picture, sizes, className, imgRef, onLoad }: { picture: Picture; sizes: string; className: string; imgRef?: Ref<HTMLImageElement>; onLoad?: () => void }) {
+  const { sources, srcSet, src, objectPosition } = pictureSources(picture);
+  return (
+    <picture className="contents">
+      {sources.map((source) => (
+        <source key={source.media} media={source.media} srcSet={source.srcSet} sizes={sizes} />
+      ))}
+      <img ref={imgRef} src={src} srcSet={srcSet} sizes={sizes} alt="" onLoad={onLoad} draggable={false} className={className} style={{ objectPosition }} />
+    </picture>
+  );
+}
+
+export default function HeroPanoramaBackground({ images: imageList }: HeroPanoramaBackgroundProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const tracksRef = useRef<(HTMLDivElement | null)[]>([]);
   const firstImgRef = useRef<HTMLImageElement>(null);
 
-  // Normalize images list
-  const imageList = useMemo(() => {
-    if (images && images.length > 0) {
-      return images;
-    }
-    return [imageSrc];
-  }, [images, imageSrc]);
-
-  // Preload all images so transitions are instant and seamless
+  // Preload the picture each slide shows on this screen, so transitions are instant and seamless
   useEffect(() => {
-    imageList.forEach((src) => {
+    imageList.forEach((picture) => {
+      const { sources, srcSet } = pictureSources(picture);
       const img = new Image();
-      img.src = src;
+      img.sizes = "100vw";
+      img.srcset = sources.find((source) => window.matchMedia(source.media).matches)?.srcSet ?? srcSet;
     });
   }, [imageList]);
 
@@ -347,12 +353,12 @@ export default function HeroPanoramaBackground({
     >
       {/* 1. Large screens (>= 1024px): completely stationary, NOT moving, with 5s timer and smooth 1.8s crossfade */}
       <div className="hidden lg:block absolute inset-0">
-        {imageList.map((src, imgIdx) => {
+        {imageList.map((picture, imgIdx) => {
           const isActive = imgIdx === currentIndex;
           const isPrev  = imgIdx === prevIndex;
           return (
             <div
-              key={src}
+              key={picture.url}
               className={`absolute inset-0 transition-opacity duration-1800 ease-in-out ${
                 isActive
                   ? "opacity-100 z-10"
@@ -361,11 +367,10 @@ export default function HeroPanoramaBackground({
                   : "opacity-0 z-0 pointer-events-none"
               }`}
             >
-              <img
-                src={src}
-                alt=""
-                draggable={false}
-                className="w-full h-full object-cover object-center select-none pointer-events-none"
+              <HeroPicture
+                picture={picture}
+                sizes="100vw"
+                className="w-full h-full object-cover select-none pointer-events-none"
               />
             </div>
           );
@@ -374,12 +379,12 @@ export default function HeroPanoramaBackground({
 
       {/* 2. Mobile & Tablet screens (< 1024px): single-image clamped pan with slow auto-swipe, NO seams, transitions only on timer */}
       <div className="block lg:hidden absolute inset-0">
-        {imageList.map((src, imgIdx) => {
+        {imageList.map((picture, imgIdx) => {
           const isActive = imgIdx === currentIndex;
           const isPrev  = imgIdx === prevIndex;
           return (
             <div
-              key={src}
+              key={picture.url}
               className={`absolute inset-0 transition-opacity duration-1000 ease-in-out ${
                 isActive
                   ? "opacity-100 z-10"
@@ -398,12 +403,12 @@ export default function HeroPanoramaBackground({
                   transform: "translate3d(0.00px, 0, 0)",
                 }}
               >
-                <img
-                  ref={imgIdx === 0 ? firstImgRef : undefined}
-                  src={src}
-                  alt=""
+                {/* The panorama is wider than the screen, so it may use a wider copy. */}
+                <HeroPicture
+                  picture={picture}
+                  sizes="150vw"
+                  imgRef={imgIdx === 0 ? firstImgRef : undefined}
                   onLoad={imgIdx === 0 ? measureImage : undefined}
-                  draggable={false}
                   className="h-full w-auto max-w-none select-none pointer-events-none object-cover"
                 />
               </div>
