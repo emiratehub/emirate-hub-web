@@ -45,6 +45,7 @@ The owner chose the first option in each row when approving the Phase 1 plan.
 - Good: a stranger can't claim the first account, and nobody can quietly remove an image for good
 - Cost: people without their password must wait for an admin until Phase 6
 - Follow-up: GitHub keeps showing two MongoDB alerts until Payload updates its driver
+- Update, 17 December 2026 (#161): Payload 3.97.0 uses MongoDB driver 7.9, so both alerts are fixed. `mongodb+srv://` addresses are still refused; lifting that would be a new decision for the owner.
 
 ## Revisit when
 
