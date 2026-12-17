@@ -1,7 +1,7 @@
 import type { ArrayField } from 'payload'
 
 import { sitePage } from '../fields/checked-text'
-import { picture, pickServices } from '../fields/links-to'
+import { pictures, pickServices } from '../fields/links-to'
 import { line, lines } from '../fields/text'
 import { adminSettings, everyone } from './admin-settings'
 
@@ -21,8 +21,8 @@ export const headerFooter = adminSettings({
   description: 'Phone, email, address and social links come from Company details.',
   read: everyone,
   fields: [
-    picture('logo', 'Logo in the header'),
-    picture('footerLogo', 'Logo in the footer'),
+    ...pictures('logo', 'Logo in the header'),
+    ...pictures('footerLogo', 'Logo in the footer'),
     links('menu', 'Menu'),
     line('buttonText', 'Button text in the header'),
     lines('footerText', 'Text in the footer'),

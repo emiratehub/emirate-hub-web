@@ -1,7 +1,8 @@
-import type { CollectionConfig, Condition, UploadFieldSingleValidation } from 'payload'
+import type { CollectionConfig, Condition, Field, UploadFieldSingleValidation } from 'payload'
 import { upload } from 'payload/shared'
 
 import { isAdmin, isAdminField, isStaff, notInBin, publicOrStaff } from '../access'
+import { pictures } from '../fields/links-to'
 import { seo } from '../fields/seo'
 import { keepWhenRestoring, webName } from '../fields/web-name'
 import { withDrafts } from '../publishing'
@@ -70,6 +71,10 @@ export const services: CollectionConfig = withDrafts(
         validate: neededForMain,
         filterOptions: notInBin,
       },
+      // REQ-072: the phone and tablet pictures that `pictures()` adds elsewhere.
+      ...pictures('image', 'Picture')
+        .slice(1)
+        .map((field) => ({ ...field, admin: { ...field.admin, condition: hasPage } }) as Field),
       {
         name: 'keyFeatures',
         label: "What's included",

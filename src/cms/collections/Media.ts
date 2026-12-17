@@ -34,7 +34,17 @@ export const media = ({ mediaDir }: { mediaDir: string }): CollectionConfig => (
     staticDir: mediaDir, // Moves to S3 in Phase 6 (ADR-0015).
     mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/avif'],
     pasteURL: false, // So nobody can make the server fetch other addresses.
-    imageSizes: [{ name: 'thumbnail', width: 300 }],
+    // REQ-072 (Q24, Q25): smaller WebP copies for each screen, and nothing wider than 2560 pixels.
+    imageSizes: [
+      { name: 'thumbnail', width: 300 },
+      ...[480, 768, 1280, 1920].map((width) => ({
+        name: `w${width}`,
+        width, // Left out for a smaller picture, which is never enlarged.
+        formatOptions: { format: 'webp' as const, options: { quality: 80 } },
+      })),
+    ],
+    resizeOptions: { width: 2560, withoutEnlargement: true },
+    focalPoint: true, // Q26: one focus point, kept in view on every screen.
     adminThumbnail: 'thumbnail',
   },
   hooks: {

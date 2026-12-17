@@ -1,7 +1,7 @@
 import type { GlobalConfig } from 'payload'
 
 import { isStaff, publicPageOrStaff } from '../access'
-import { picture } from '../fields/links-to'
+import { pictures } from '../fields/links-to'
 import { section } from '../fields/section'
 import { seo } from '../fields/seo'
 import { line, lines } from '../fields/text'
@@ -19,10 +19,10 @@ export const about: GlobalConfig = pageWithDrafts({
       lines('text', 'Text'),
       line('cardTitle', 'Card heading'),
       lines('cardText', 'Card text'),
-      picture('topLeft', 'Picture (top left)'),
-      picture('bottomLeft', 'Picture (bottom left)'),
-      picture('topRight', 'Picture (top right)'),
-      picture('bottomRight', 'Picture (bottom right)'),
+      ...pictures('topLeft', 'Picture (top left)'),
+      ...pictures('bottomLeft', 'Picture (bottom left)'),
+      ...pictures('topRight', 'Picture (top right)'),
+      ...pictures('bottomRight', 'Picture (bottom right)'),
     ]),
     section('vision', 'Vision and mission', [
       line('title', 'Heading'),
@@ -31,10 +31,10 @@ export const about: GlobalConfig = pageWithDrafts({
       lines('visionText', 'Vision text'),
       line('missionTitle', 'Mission heading'),
       lines('missionText', 'Mission text'),
-      picture('first', 'Picture 1'),
-      picture('second', 'Picture 2'),
-      picture('third', 'Picture 3'),
-      picture('fourth', 'Picture 4'),
+      ...pictures('first', 'Picture 1'),
+      ...pictures('second', 'Picture 2'),
+      ...pictures('third', 'Picture 3'),
+      ...pictures('fourth', 'Picture 4'),
     ]),
     section('location', 'Office location', [
       line('badge', 'Small label', {

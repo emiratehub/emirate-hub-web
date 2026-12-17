@@ -1,4 +1,4 @@
-import type { CollectionSlug, RelationshipField, UploadField, Where } from 'payload'
+import type { CollectionSlug, Field, RelationshipField, UploadField, Where } from 'payload'
 
 import { notInBin } from '../access'
 
@@ -59,3 +59,20 @@ export const picture = (name: string, label: string, { help, optional }: Options
   filterOptions: notInBin, // An earlier version can still point to a picture that was binned since.
   admin: { description: help },
 })
+
+/**
+ * REQ-072 (Q22): a picture place with optional phone and tablet pictures beside it, `<name>Phone` and
+ * `<name>Tablet`. Empty ones use the main picture, around its focus point.
+ */
+export const pictures = (name: string, label: string, options: Options = {}): Field[] => [
+  picture(name, label, options),
+  {
+    type: 'collapsible',
+    label: `${label}: other screens`,
+    admin: { initCollapsed: true, description: 'Optional. Without them, phones and tablets get the picture above.' },
+    fields: [
+      picture(`${name}Phone`, 'Phone picture (up to 767 pixels wide)', { optional: true }),
+      picture(`${name}Tablet`, 'Tablet picture (768 to 1023 pixels wide)', { optional: true }),
+    ],
+  },
+]
