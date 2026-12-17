@@ -67,4 +67,4 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-081 | 0029 | #144 | #145 | – | `cms/search-preview.spec.ts` › REQ-081 | Accepted |
 | REQ-082 | 0029 | #146 | #147 | – | `cms/authors.spec.ts` › REQ-082, `web/blog.spec.ts` › REQ-082, `site-text.spec.ts` › REQ-082 | Accepted |
 | REQ-083 | 0029 | #152 | #153 | – | `cms/legal-drafts.spec.ts` › REQ-083 | Accepted |
-| REQ-084 | 0029 | – | – | – | – | Accepted |
+| REQ-084 | 0029 | #77 | #154 | – | `import/leftovers.spec.ts` › REQ-084, `cms/in-use.spec.ts` › REQ-084 | Accepted |

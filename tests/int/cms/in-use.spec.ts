@@ -105,6 +105,30 @@ it('ADR-0025 R9: a service used only in a page draft can be unpublished', async 
   expect(res.status, JSON.stringify(res.body)).toBe(200)
 })
 
+it('REQ-084: #77-1 a never-published draft that links to a service does not stop unpublishing it (Q42)', async () => {
+  const id = await offer('Linked offer')
+  // A post that was never published, linking to the service in its text.
+  await draftPost({ content: writing('See', { type: 'link', version: 3, fields: { linkType: 'internal', doc: { relationTo: 'services', value: id } }, children: [{ type: 'text', version: 1, text: 'this' }] }) })
+  const res = await boss('PATCH', `/services/${id}`, { _status: 'draft' })
+  expect(res.status, JSON.stringify(res.body)).toBe(200)
+})
+
+it('REQ-084: #77-10 a post the published home page uses cannot be unpublished (Q47)', async () => {
+  const post = await publishedPost({ title: 'Picked post' })
+  const { db } = cms.payload
+  const home = async (posts: string[]) => {
+    const save = (await db.findGlobal({ slug: 'home' })) ? db.updateGlobal : db.createGlobal
+    await save.call(db, { slug: 'home', data: { _status: 'published', blog: { shown: true, posts } } })
+  }
+  await home([post])
+  const res = await ed('PATCH', `/posts/${post}`, { _status: 'draft' })
+  expect(res.status).toBe(409)
+  expect(res.body.errors[0].message).toBe('This is still used in: Home page. Remove it there first.')
+  await home([])
+  const after = await ed('PATCH', `/posts/${post}`, { _status: 'draft' })
+  expect(after.status, JSON.stringify(after.body)).toBe(200)
+})
+
 it('a category with posts cannot be binned', async () => {
   await publishedPost()
   await refused('categories', category, 'Posts: How to start')

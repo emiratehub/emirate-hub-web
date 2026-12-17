@@ -5,7 +5,8 @@ import { isAdminField } from '../access'
 const LONGEST = 60
 const ROOM_FOR_COPY = '-copy-99'.length
 
-const toWebName = (text: string) =>
+/** Payload's rule for making a web name from a title. Letters outside a to z, such as Arabic, are dropped. */
+export const toWebName = (text: string) =>
   text
     .normalize('NFKD')
     .replace(/[̀-ͯ]/g, '') // The accents, now separate from their letters.
