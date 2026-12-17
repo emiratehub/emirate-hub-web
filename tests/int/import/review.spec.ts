@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto'
 import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
@@ -44,8 +45,11 @@ it('REQ-021: a service Sanity switched off is taken off the website on the next 
 
 const picture = async (colour: string, alt = 'A red square'): Promise<Item> => {
   const file = path.join(dir, `${colour.slice(1)}.png`)
-  await writeFile(file, await sharp({ create: { width: 8, height: 8, channels: 3, background: colour } }).png().toBuffer())
-  return { source: 'picture:p', collection: 'media', data: { alt }, file: { path: file, name: 'square.png', sha256: colour } }
+  const data = await sharp({ create: { width: 8, height: 8, channels: 3, background: colour } }).png().toBuffer()
+  await writeFile(file, data)
+  // REQ-084 (#77-6): the real checksum, which the import checks.
+  const sha256 = createHash('sha256').update(data).digest('hex')
+  return { source: 'picture:p', collection: 'media', data: { alt }, file: { path: file, name: 'square.png', sha256 } }
 }
 const media = async () => (await cms.payload.find({ collection: 'media' })).docs
 

@@ -1,3 +1,4 @@
+import { toWebName } from '../cms/fields/web-name'
 import { ADDITIONAL_PICTURE, additionalDetails, HERO_OFFER_TITLE } from './code-texts'
 import { type Copy, ofType, page, pictureId, positionOf, webNameOf } from './copy'
 import { pictureRef, stockRef } from './pictures'
@@ -24,11 +25,8 @@ const overview = (timeline: string, authority: string) => [
 ]
 
 /** A web name made from a title, such as `freezone-lifetime-visa`. */
-export const webNameFrom = (title: string) =>
-  title
-    .toLowerCase()
-    .replace(/[^a-z0-9]+/g, '-')
-    .replace(/^-|-$/g, '')
+/** REQ-084 (#77-3): Payload's own rule. A title it can't use, such as one in Arabic, falls back to the card's key. */
+export const webNameFrom = (title: string, key: string) => toWebName(title) || toWebName(`offer-${key}`)
 
 type MainService = {
   title: string
@@ -117,7 +115,7 @@ const offers = (copy: Copy): Item[] => {
   })
   return [
     ...(hero?.serviceSlug ? [offer(HERO_OFFER, HERO_OFFER_TITLE, hero.serviceSlug.trim(), 1)] : []),
-    ...cards.map((card, n) => offer(priceCardOffer(card._key), card.title.trim(), webNameFrom(card.title), n + 2)),
+    ...cards.map((card, n) => offer(priceCardOffer(card._key), card.title.trim(), webNameFrom(card.title, card._key), n + 2)),
   ]
 }
 export const priceCardOffer = (key: string) => `offer:emirateHomePricing:${key}`

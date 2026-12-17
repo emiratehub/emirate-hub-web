@@ -21,6 +21,8 @@ const describe = (report: Report) => {
     ...list('Created', report.created),
     ...list('Updated', report.updated),
     ...report.clashes.map(({ source, reason }) => `Left alone, ${source}: ${reason}`),
+    ...report.notes.map((note) => `Note, ${note}`),
+    ...list('No longer in Sanity (nothing was deleted)', report.removed),
     ...(report.failed
       ? [`Stopped at ${report.failed.source}: ${report.failed.error}`, 'Fix it and run again. What was saved stays.']
       : []),

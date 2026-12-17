@@ -24,13 +24,16 @@ const text = (label: unknown, otherwise: string) => (typeof label === 'string' ?
 export const whereUsed = async (req: PayloadRequest, collection: string, id: string, publishedOnly = false) => {
   const { config, db } = req.payload
   const uses = (doc: unknown) => JSON.stringify(doc ?? null).includes(`"${id}"`)
+  // REQ-084 (Q42): with `publishedOnly`, something never published doesn't count.
+  const counts = (doc: unknown) => !publishedOnly || (doc as { _status?: string } | null)?._status !== 'draft'
   const places: string[] = []
 
   for (const { slug, label, versions } of config.globals) {
     const newest = versions?.drafts
       ? (await db.findGlobalVersions({ global: slug, limit: 1, pagination: false, sort: '-updatedAt', req })).docs
       : []
-    if (uses(await db.findGlobal({ slug, req })) || (!publishedOnly && uses(newest))) places.push(text(label, slug))
+    const saved = await db.findGlobal({ slug, req })
+    if ((counts(saved) && uses(saved)) || (!publishedOnly && uses(newest))) places.push(text(label, slug))
   }
 
   for (const { admin, auth, labels, slug, trash, versions } of config.collections) {
@@ -44,7 +47,7 @@ export const whereUsed = async (req: PayloadRequest, collection: string, id: str
     for (const doc of saved) {
       const draft = newest.get(String(doc.id))
       const isItself = slug === collection && String(doc.id) === id
-      if (isItself || !(uses(doc) || uses(draft))) continue
+      if (isItself || !((counts(doc) && uses(doc)) || uses(draft))) continue
       const title = (draft ?? doc)[admin.useAsTitle ?? 'id'] ?? doc.id
       places.push(`${text(labels.plural, slug)}: ${title}`)
     }
@@ -67,9 +70,12 @@ const beforeBin: CollectionBeforeChangeHook = async ({ collection, data, operati
   return data
 }
 
-/** ADR-0025 R9: a service that a published page uses stays on the website. */
+/**
+ * ADR-0025 R9: a service that a published page uses stays on the website. REQ-084 (Q47): so does a post,
+ * such as one picked for the home page.
+ */
 const beforeUnpublish: CollectionBeforeChangeHook = async ({ collection, data, operation, originalDoc, req }) => {
-  if (collection.slug !== 'services' || operation !== 'update' || req.context.savesDraft) return data
+  if (!['services', 'posts'].includes(collection.slug) || operation !== 'update' || req.context.savesDraft) return data
   const after = { ...originalDoc, ...data }
   if (after._status !== 'draft' || after.deletedAt) return data
   const where = { id: { equals: originalDoc.id } }
