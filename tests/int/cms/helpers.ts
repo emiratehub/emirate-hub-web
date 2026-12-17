@@ -19,7 +19,7 @@ export const startCms = async (extend?: (config: Config) => Config) => {
   const databaseUrl = `${SERVER}/${name}?replicaSet=rs0&directConnection=true`
   const mediaDir = await mkdtemp(path.join(tmpdir(), 'cms-media-'))
   const copyDir = await mkdtemp(path.join(tmpdir(), 'cms-copy-'))
-  const config = cmsConfig({ databaseUrl, secret: randomUUID(), siteUrl: SITE }, { mediaDir, copyDir, extend })
+  const config = cmsConfig({ databaseUrl, secret: randomUUID(), siteUrl: SITE }, { mediaDir, copyDir, extend, runSchedules: false })
   // Without a `key`, this is the same Payload that answers `request` below.
   const payload = await getPayload({ config })
 

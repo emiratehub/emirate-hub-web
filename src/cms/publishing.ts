@@ -80,7 +80,8 @@ export const withDrafts = (
   return {
     ...collection,
     trash: true,
-    versions: { drafts: true, maxPerDoc: VERSIONS_KEPT },
+    // REQ-079 (ADR-0029 Q30): publishing and unpublishing can be scheduled.
+    versions: { drafts: { schedulePublish: true }, maxPerDoc: VERSIONS_KEPT },
     access: { readVersions: isStaff, ...collection.access },
     endpoints: [
       restoreAsDraft(
@@ -144,7 +145,8 @@ export const pageWithDrafts = (global: GlobalConfig): GlobalConfig => {
   const slug = global.slug as GlobalSlug
   return {
     ...global,
-    versions: { drafts: true, max: VERSIONS_KEPT },
+    // REQ-079 (ADR-0029 Q30): publishing can be scheduled. Unpublishing stays refused, as by hand.
+    versions: { drafts: { schedulePublish: true }, max: VERSIONS_KEPT },
     access: { readVersions: isStaff, ...global.access },
     endpoints: [
       restoreAsDraft(
