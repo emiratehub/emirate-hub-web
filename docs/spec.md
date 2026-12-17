@@ -184,7 +184,7 @@ All were **Accepted** by the owner on 14 December 2026. "Test" means an automate
 | REQ-012 | Changing a brand colour updates the whole website, and a warning appears if text would be hard to read | Test |
 | REQ-013 | Images need alt text | Test |
 | REQ-014 | Privacy Policy and Terms are real, editable pages, linked from the footer | Test |
-| REQ-015 | No page content is kept as a backup in code. If Payload is down, visitors see the last good page | Test |
+| REQ-015 | No page content is kept in the code. If Payload is down, visitors see the saved copy of the last published content | Test |
 
 ### Moving the content
 | ID | Requirement | Proof |
@@ -231,6 +231,25 @@ All were **Accepted** by the owner on 14 December 2026. "Test" means an automate
 | REQ-063 | A named person is alerted when the website, CRM or API is down, or errors rise | Check |
 | REQ-064 | Pages meet the agreed speed and accessibility targets | Test |
 | REQ-065 | There is an editor guide, plus runbooks for releasing, rolling back, restoring and launching | Check |
+| REQ-066 | Every word, picture and link a visitor sees or hears comes from Payload, including buttons, form messages, the 404 and "try again" pages, the cookie banner and screen-reader labels | Test |
+| REQ-067 | The website reads content through one data layer. `CONTENT_SOURCE` picks `auto`, `cms`, `copy` or `none`; `none` also skips every cache; the live site refuses `none` | Test |
+| REQ-068 | Every publish saves a copy of all published content as files. In `auto`, the copy is used when Payload doesn't answer within 3 seconds, and that is logged. If neither can be read, the "try again" page shows | Test |
+| REQ-069 | Published pictures load when the database is down. Pictures used only in drafts stay private | Test |
+| REQ-070 | Pages are ready-made and rebuilt when anything is published. After a release, every sitemap page is opened once automatically | Test |
+| REQ-071 | Browsers keep pictures for a year, and a replaced picture gets a new address | Test |
+| REQ-072 | Each picture place has optional phone and tablet pictures. Uploads become WebP copies at 480, 768, 1280 and 1920 px, uploads wider than 2560 px are scaled down, the focus point stays in view, and phone and tablet pictures use the main alt text unless they have their own | Test |
+| REQ-073 | robots.txt lets search engines in on the live site only. Its safety rules are fixed, and admins can add addresses to keep out | Test |
+| REQ-074 | Every page and item has "Show in sitemap". Hidden ones are left out, and the sitemap updates on publish | Test |
+| REQ-075 | Site-wide search settings (default sharing picture, title ending, default description, X account, Google and Bing ownership codes) are editable, and every page has a canonical address with an optional override | Test |
+| REQ-076 | Business type, areas served and map position are editable, and the business details for search engines use them, with hours and address from Company details and automatic breadcrumbs | Test |
+| REQ-077 | The logo and the browser-tab icon are uploaded on the Brand page | Test |
+| REQ-078 | Each service has its own Service Overview rows (label, value, optional highlight). "100% Guaranteed" is not carried over | Test |
+| REQ-079 | Publishing and unpublishing can be scheduled for posts, services, pages and legal pages, shown in Dubai time | Test |
+| REQ-080 | Admins manage a list of redirects, and changing a service's or post's web name adds a redirect automatically | Test |
+| REQ-081 | Search boxes show a Google-style preview, with counters that warn above 60 and 160 characters without blocking a save | Test |
+| REQ-082 | Posts pick an author from an Authors list (name, photo, role, short bio, LinkedIn), shown on the post; existing names are moved over | Test |
+| REQ-083 | Starter Privacy Policy and Terms exist as unpublished drafts in the practice CMS, marked as needing a qualified check | Check |
+| REQ-084 | The ten import problems listed in #77 are fixed | Test |
 
 ## 7. Errors and failures
 

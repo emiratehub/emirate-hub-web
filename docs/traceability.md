@@ -22,7 +22,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-012 | 0011, 0026 | #81, #89 | #91 | – | `web/brand.spec.ts` › REQ-012 | Done |
 | REQ-013 | 0015 | #30, #39, #42 | #38, #40, #43 | – | `cms/media.spec.ts` › REQ-013 | Done |
 | REQ-014 | 0005, 0026 | #81, #84, #89 | #91, #97 | – | `web/site.spec.ts` › REQ-014, `web/blog.spec.ts` › REQ-014 | Done |
-| REQ-015 | 0005, 0026 | #82, #83, #84, #88, #89, #109 | #93, #94, #97, #103, #108 | – | `web/home.spec.ts` › REQ-015, `web/services.spec.ts` › REQ-015, `web/blog.spec.ts` › REQ-015, `web/no-sanity.spec.ts` › REQ-015 | Done |
+| REQ-015 | 0005, 0026, 0029 | #82, #83, #84, #88, #89, #109, #114 | #93, #94, #97, #103, #108 | – | `web/home.spec.ts` › REQ-015, `web/services.spec.ts` › REQ-015, `web/blog.spec.ts` › REQ-015, `web/no-sanity.spec.ts` › REQ-015 | Accepted |
 | REQ-020 | 0005, 0025 | #65, #66, #67, #69, #76, #70 | #71, #72, #73, #75, #78, #79 | – | `import/snapshot.spec.ts` › REQ-020, `import/fields.spec.ts` › REQ-020, `import/compare.spec.ts` › REQ-020 | Done |
 | REQ-021 | 0005, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-021, `import/review.spec.ts` › REQ-021 | Done |
 | REQ-022 | 0014, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-022, `import/review.spec.ts` › REQ-022 | Done |
@@ -49,3 +49,22 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-063 | 0018, 0021 | – | – | – | – | Accepted |
 | REQ-064 | 0018, 0021, 0026 | #88, #89, #104 | #105 | – | `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
 | REQ-065 | 0018 | – | – | – | – | Accepted |
+| REQ-066 | 0029 | – | – | – | – | Accepted |
+| REQ-067 | 0029 | – | – | – | – | Accepted |
+| REQ-068 | 0029 | – | – | – | – | Accepted |
+| REQ-069 | 0029 | – | – | – | – | Accepted |
+| REQ-070 | 0029 | – | – | – | – | Accepted |
+| REQ-071 | 0029 | – | – | – | – | Accepted |
+| REQ-072 | 0029 | – | – | – | – | Accepted |
+| REQ-073 | 0029 | – | – | – | – | Accepted |
+| REQ-074 | 0029 | – | – | – | – | Accepted |
+| REQ-075 | 0029 | – | – | – | – | Accepted |
+| REQ-076 | 0029 | – | – | – | – | Accepted |
+| REQ-077 | 0029 | – | – | – | – | Accepted |
+| REQ-078 | 0029 | – | – | – | – | Accepted |
+| REQ-079 | 0029 | – | – | – | – | Accepted |
+| REQ-080 | 0029 | – | – | – | – | Accepted |
+| REQ-081 | 0029 | – | – | – | – | Accepted |
+| REQ-082 | 0029 | – | – | – | – | Accepted |
+| REQ-083 | 0029 | – | – | – | – | Accepted |
+| REQ-084 | 0029 | – | – | – | – | Accepted |
