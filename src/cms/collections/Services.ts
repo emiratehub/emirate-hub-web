@@ -111,7 +111,7 @@ export const services: CollectionConfig = withDrafts(
           { name: 'description', label: 'Description', type: 'textarea', required: true },
         ],
       },
-      seo(hasPage),
+      seo({ title: ['title'], description: 'description', path: '/services/{webName}' }, hasPage),
     ],
   },
   { onlyAdminsUnpublish: true },

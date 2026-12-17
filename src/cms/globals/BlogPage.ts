@@ -64,6 +64,6 @@ export const blogPage: GlobalConfig = pageWithDrafts({
       optional: true,
       help: 'Leave it empty to show the newest first.',
     }),
-    seo(),
+    seo({ title: ['hero.title', 'hero.highlight'], path: '/blog' }),
   ],
 })

@@ -83,6 +83,6 @@ export const posts: CollectionConfig = withDrafts({
         ...pictures('picture', 'Picture', { optional: true }),
       ],
     },
-    seo(),
+    seo({ title: ['title'], description: 'excerpt', path: '/blog/{webName}' }),
   ],
 })

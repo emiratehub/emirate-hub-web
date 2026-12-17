@@ -134,11 +134,11 @@ export const pageMetadata = (seo: Seo | null | undefined, fallback: Fallback, gl
   return { ...meta, title: { absolute: String(meta.title) }, twitter: { ...meta.twitter, ...(global.xAccount && { site: global.xAccount }) } }
 }
 
-/** A service page. Without its own search details it keeps today's titles: the name, and "Emirate Hub Corporate Services" when shared. */
+/** A service page. Without its own search details it keeps today's titles: the name, and the full company name (Company details) when shared. */
 export const serviceMetadata = (service: Service, global: GlobalSeoData): Metadata => {
   const meta = pageMetadata(
     service.seo,
-    { path: `/services/${service.webName}`, title: service.title, description: service.description, image: service.image, shareTitle: `${service.title} | Emirate Hub Corporate Services` },
+    { path: `/services/${service.webName}`, title: service.title, description: service.description, image: service.image, shareTitle: global.organizationName ? `${service.title} | ${global.organizationName}` : service.title },
     global,
   )
   return service.seo?.shareTitle ? meta : { ...meta, twitter: { ...meta.twitter, title: pageTitle(service.title, { ending: global.titleEnding }) } }

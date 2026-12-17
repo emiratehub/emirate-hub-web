@@ -22,7 +22,7 @@ export const legalPages: CollectionConfig = withDrafts(
       { name: 'title', label: 'Title', type: 'text', required: true },
       { name: 'content', label: 'Text', type: 'richText', required: true },
       webName({ from: 'title' }),
-      seo(),
+      seo({ title: ['title'], path: '/{webName}' }),
     ],
   },
   { onlyAdminsUnpublish: true },
