@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { blogSections, postDetail, relatedPosts } from '../../../src/web/blog'
 import { readGlobal, readList } from '../../../src/web/read'
 import { siteData } from '../../../src/web/site'
-import { addPicture, type Cms, startCms, writing } from '../cms/helpers'
+import { addAuthor, addPicture, type Cms, startCms, writing } from '../cms/helpers'
 import { BLOG_WORDS } from '../../../src/import/start-text'
 
 const pic = (name: string) => ({ url: `http://localhost:3000/api/media/file/${name}`, filename: name, alt: name, width: 100, height: 100 })
@@ -305,6 +305,7 @@ describe('with database', () => {
         image: imageId,
         content: writing('Hello UAE.'),
         category: categoryId,
+        author: await addAuthor(cms),
         _status: 'draft',
       } as never,
       draft: true,
