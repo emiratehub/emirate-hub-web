@@ -4,8 +4,8 @@ import path from 'node:path'
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 
 import type { Home } from '../../../payload-types'
-import { refreshed } from '../../../src/cms/refresh'
-import { readCopy, writeCopy } from '../../../src/web/copy'
+import { refreshed, saveCopy } from '../../../src/cms/refresh'
+import { copyFailed, readCopy, writeCopy } from '../../../src/web/copy'
 import { homeSections } from '../../../src/web/home'
 import { NoContentError, NoCopyError, readFrom } from '../../../src/web/source'
 import { addPicture, type Cms, startCms } from '../cms/helpers'
@@ -119,4 +119,16 @@ describe('outside the website', () => {
     await refreshed()
     expect(sent).toEqual([{ url: 'http://localhost:3000/site-refresh', secret: 'a-test-secret-for-refreshing-the-site' }])
   })
+})
+
+it('REQ-068: a failed copy write is marked, loudly, and the next good write clears the mark', async () => {
+  const errors: unknown[] = []
+  const broken = new Proxy(cms.payload, {
+    get: (target, key) => (key === 'find' || key === 'findGlobal' ? () => Promise.reject(new Error('disk full')) : key === 'logger' ? { ...target.logger, error: (e: unknown) => errors.push(e) } : Reflect.get(target, key)),
+  })
+  expect(await saveCopy(broken, cms.copyDir)).toBe(false)
+  expect(await copyFailed(cms.copyDir)).toBe(true)
+  expect(errors).toHaveLength(1)
+  expect(await saveCopy(cms.payload, cms.copyDir)).toBe(true)
+  expect(await copyFailed(cms.copyDir)).toBe(false)
 })

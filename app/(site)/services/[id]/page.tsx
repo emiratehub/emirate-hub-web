@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { isWebName } from "@/src/cms/fields/web-name";
+import { isWebName } from "@/src/web/known";
 import { getGlobalSeo, getService, getServices, getServicesPage, getSettings } from "@/src/web/content";
 import { missingMetadata, serviceMetadata, siteUrl as siteAddress } from "@/src/web/seo";
 import { relatedServices, serviceDetail, servicePageFor } from "@/src/web/services";

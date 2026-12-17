@@ -51,9 +51,9 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-065 | 0018 | – | – | – | – | Accepted |
 | REQ-066 | 0029 | #132, #134, #136, #138, #155 | #133, #135, #137, #139, #156 | – | `site-text.spec.ts` › REQ-066, `no-fixed-text.spec.ts` › REQ-066, `web/rich-text.spec.ts` › REQ-066 | Accepted |
 | REQ-067 | 0029 | #122, #155 | #123, #156 | – | `web/source.spec.ts` › REQ-067 | Accepted |
-| REQ-068 | 0029 | #124 | #125 | – | `web/copy.spec.ts` › REQ-068, `web/site-refresh.spec.ts` › REQ-068, `import/run.spec.ts` › REQ-068 | Accepted |
+| REQ-068 | 0029 | #124, #157 | #125, #158 | – | `web/copy.spec.ts` › REQ-068, `web/site-refresh.spec.ts` › REQ-068, `import/run.spec.ts` › REQ-068, `web/server-start.spec.ts` › REQ-068 | Accepted |
 | REQ-069 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-069 | Accepted |
-| REQ-070 | 0029 | #130, #155 | #131, #156 | – | `web/warm.spec.ts` › REQ-070, `ready-made.spec.ts` › REQ-070, `web/known.spec.ts` › REQ-070 | Accepted |
+| REQ-070 | 0029 | #130, #155, #157 | #131, #156, #158 | – | `web/warm.spec.ts` › REQ-070, `ready-made.spec.ts` › REQ-070, `web/known.spec.ts` › REQ-070 | Accepted |
 | REQ-071 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-071 | Accepted |
 | REQ-072 | 0029 | #128 | #129 | – | `cms/picture-sizes.spec.ts` › REQ-072, `web/picture-sources.spec.ts` › REQ-072, `pictures.spec.ts` › REQ-072 | Accepted |
 | REQ-073 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-073, `search.spec.ts` › REQ-073 | Accepted |
@@ -62,7 +62,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-076 | 0029 | #142 | #143 | – | `web/schema.spec.ts` › REQ-076, `search.spec.ts` › REQ-076 | Accepted |
 | REQ-077 | 0029 | #142 | #143 | – | `web/schema.spec.ts` › REQ-077, `search.spec.ts` › REQ-077 | Accepted |
 | REQ-078 | 0029 | #138 | #139 | – | `service-overview.spec.ts` › REQ-078, `import/lists.spec.ts` › REQ-078 | Accepted |
-| REQ-079 | 0029 | #148 | #149 | – | `cms/schedule.spec.ts` › REQ-079 | Accepted |
+| REQ-079 | 0029 | #148, #157 | #149, #158 | – | `cms/schedule.spec.ts` › REQ-079, `web/server-start.spec.ts` › REQ-079 | Accepted |
 | REQ-080 | 0029 | #150 | #151 | – | `web/redirects.spec.ts` › REQ-080, `search.spec.ts` › REQ-080 | Accepted |
 | REQ-081 | 0029 | #144 | #145 | – | `cms/search-preview.spec.ts` › REQ-081 | Accepted |
 | REQ-082 | 0029 | #146 | #147 | – | `cms/authors.spec.ts` › REQ-082, `web/blog.spec.ts` › REQ-082, `site-text.spec.ts` › REQ-082 | Accepted |

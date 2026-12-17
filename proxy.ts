@@ -2,6 +2,7 @@ import { type NextRequest, NextResponse } from 'next/server'
 
 import { isUnknownItem } from './src/web/known'
 import { redirectFor } from './src/web/redirects'
+import { isSignedIn } from './src/web/signed-in'
 
 /** Next's draft-mode cookie. Payload's sign-in cookie is `payload-token`. */
 const PREVIEW = '__prerender_bypass'
@@ -32,8 +33,9 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(to, redirect.permanent ? 308 : 307)
   }
   // C2: a made-up service or post address never reaches its page, so it can't add a kept page of its own.
-  // A preview may show an unpublished item, so it always reaches the page.
-  if (!request.cookies.has(PREVIEW) && (await isUnknownItem(request.nextUrl.pathname))) {
+  // A preview may show an unpublished item, so a real signed-in preview always reaches the page (#157).
+  const preview = request.cookies.has(PREVIEW) && isSignedIn(request.cookies.get('payload-token')?.value)
+  if (!preview && (await isUnknownItem(request.nextUrl.pathname))) {
     return NextResponse.rewrite(new URL(NOT_FOUND_ADDRESS, request.nextUrl.origin))
   }
   return dropOldPreview(request)
