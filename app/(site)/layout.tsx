@@ -1,19 +1,17 @@
 import type { Metadata, Viewport } from "next";
-import { connection } from "next/server";
-import { cookies } from "next/headers";
 import { Geist, Geist_Mono, Inter } from "next/font/google";
 import "./globals.css";
 import Navbar from "@/components/common/Navbar";
 import Footer from "@/components/common/Footer";
 import PageLoader from "@/components/common/PageLoader";
-import { AnalyticsHead, AnalyticsBody } from "@/components/analytics/Analytics";
+import Analytics from "@/components/analytics/Analytics";
 import ConsentBanner from "@/components/consent/ConsentBanner";
 import StructuredData from "@/components/seo/StructuredData";
 import PreviewBar from "@/components/common/PreviewBar";
 import { getGlobalSeo, getLegalPages, getPosts, getSettings, isPreviewing } from "@/src/web/content";
 import { globalSeoFrom, siteUrl } from "@/src/web/seo";
 import { brandStyle } from "@/src/web/brand";
-import { CONSENT_COOKIE, readConsent, trackingFor, trackingIds } from "@/src/web/consent";
+import { trackingIds } from "@/src/web/consent";
 import { siteData } from "@/src/web/site";
 import { buildOrganizationSchema, buildWebSiteSchema } from "@/lib/seo/schemaOrg";
 
@@ -33,9 +31,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// ADR-0026 W1: pages are put together on each visit from the content cache. The build has no
-// database, so nothing here can be made in advance.
-export const dynamic = "force-dynamic";
+// REQ-070 (ADR-0029 Q12, Q40): pages are made in advance and kept until something is published. Nothing
+// here depends on the visitor: the cookie answer is read in the browser.
 
 export const viewport: Viewport = {
   themeColor: "#000000",
@@ -82,8 +79,6 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  // Built on each visit, also for addresses that match nothing (see `dynamic` above).
-  await connection();
   const [settings, legalPages, posts, previewing] = await Promise.all([
     getSettings(),
     getLegalPages(),
@@ -91,8 +86,7 @@ export default async function RootLayout({
     isPreviewing(),
   ]);
   const site = siteData(settings, { legalPages, hasPosts: posts.length > 0 });
-  const consent = readConsent((await cookies()).get(CONSENT_COOKIE)?.value);
-  const tracking = trackingFor(consent, trackingIds(settings.searchTracking));
+  const tracking = trackingIds(settings.searchTracking);
 
   const globalSeo = globalSeoFrom(settings);
   const organizationSchema = buildOrganizationSchema(globalSeo);
@@ -105,20 +99,19 @@ export default async function RootLayout({
       style={brandStyle(settings.brand) as React.CSSProperties}
     >
       <head>
-        <AnalyticsHead ids={tracking} />
         <meta name="theme-color" content="#000000" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 
       </head>
       <body className="min-h-full flex flex-col bg-white">
-        <AnalyticsBody ids={tracking} />
+        <Analytics ids={tracking} />
         <StructuredData data={[organizationSchema, webSiteSchema]} />
         <PageLoader />
         {site && <Navbar data={site} />}
         <main>{children}</main>
         {site && <Footer data={site} />}
-        <ConsentBanner answered={consent !== null} />
+        <ConsentBanner />
         {previewing && <PreviewBar serverURL={process.env.SITE_URL ?? ""} />}
       </body>
     </html>

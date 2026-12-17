@@ -9,7 +9,7 @@ import { NoCopyError } from './source'
 
 /** P1: where the saved copy lives, outside git. */
 export const copyDirFrom = (env: Record<string, string | undefined> = process.env) =>
-  path.resolve(env.CONTENT_COPY_DIR || 'content-copy')
+  path.resolve(/* turbopackIgnore: true */ process.cwd(), env.CONTENT_COPY_DIR || 'content-copy')
 
 /** The picture files that the given content uses, with their sizes. Only these are served without Payload (REQ-069). */
 const picturesIn = (value: unknown, found = new Set<string>()): Set<string> => {

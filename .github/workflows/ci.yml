@@ -34,10 +34,15 @@ jobs:
           PAYLOAD_SECRET: only-for-this-check-and-not-a-real-secret
       - run: npm run db:up
       - run: npm test
-      - run: npm run build # Must work with no database and no settings.
       # ADR-0026 W9: the built site, on a small made-up website, checked in a browser (accessibility, REQ-064).
       - run: npx playwright install --with-deps chromium
       - run: npm run e2e:seed
+        env:
+          DATABASE_URL: mongodb://127.0.0.1:27018/emirate-hub-e2e?replicaSet=rs0&directConnection=true
+          PAYLOAD_SECRET: only-for-the-browser-tests-and-not-a-real-secret
+          SITE_URL: http://localhost:3020
+      # REQ-070 (ADR-0029 Q40): the build makes the pages in advance, so it reads the made-up website.
+      - run: npm run build
         env:
           DATABASE_URL: mongodb://127.0.0.1:27018/emirate-hub-e2e?replicaSet=rs0&directConnection=true
           PAYLOAD_SECRET: only-for-the-browser-tests-and-not-a-real-secret
