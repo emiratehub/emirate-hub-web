@@ -14,28 +14,35 @@ type Seo = {
   shareDescription?: string | null
   shareImage?: string | Media | null
   hideFromSearch?: boolean | null
+  inSitemap?: boolean | null
+  canonical?: string | null
 }
-
-export const BRAND = 'Emirate Hub'
 
 /** Where the website runs, from SITE_URL. Canonical addresses, the sitemap and structured data use it. */
 export const siteUrl = () => process.env.SITE_URL?.trim().replace(/\/+$/, '') || 'https://emiratehub.ae'
 
+const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
 /**
- * ADR-0026 W8: the title is written once and " | Emirate Hub" is added once. A brand ending someone already
- * typed (" | Emirate Hub Dubai") is replaced, not repeated. The home page keeps its full title.
+ * ADR-0026 W8, REQ-075: the title is written once and " | <title ending>" is added once. An ending someone
+ * already typed (" | Emirate Hub Dubai") is replaced, not repeated. The home page keeps its full title.
  */
-export const pageTitle = (title: string, home = false) => {
+export const pageTitle = (title: string, { home = false, ending = '' }: { home?: boolean; ending?: string } = {}) => {
   const written = title.trim()
-  if (home) return written
-  const base = written.replace(/\s*\|\s*Emirate Hub[^|]*$/i, '').trim()
-  return base && base !== BRAND ? `${base} | ${BRAND}` : BRAND
+  if (home || !ending) return written
+  const base = written.replace(new RegExp(`\\s*\\|\\s*${escape(ending)}[^|]*$`, 'i'), '').trim()
+  return base && base !== ending ? `${base} | ${ending}` : ending
 }
 
 /** Company details and Search and tracking, in the shape the structured data and metadata builders use. */
 export const globalSeoFrom = ({ company, searchTracking }: Pick<Settings, 'company' | 'searchTracking'>, site = siteUrl()): GlobalSeoData => ({
   siteUrl: site,
-  siteName: searchTracking?.siteName ?? BRAND,
+  siteName: searchTracking?.siteName ?? undefined,
+  titleEnding: searchTracking?.titleEnding ?? undefined,
+  xAccount: searchTracking?.xAccount ?? undefined,
+  googleCode: searchTracking?.googleCode ?? undefined,
+  bingCode: searchTracking?.bingCode ?? undefined,
+  keepOut: (searchTracking?.keepOut ?? []).map((row) => row.address),
   locale: 'en_AE',
   defaultSeoTitle: searchTracking?.defaultTitle,
   defaultMetaDescription: searchTracking?.defaultDescription,
@@ -52,8 +59,9 @@ export const globalSeoFrom = ({ company, searchTracking }: Pick<Settings, 'compa
 
 type Fallback = { path: string; title: string; description?: string | null; image?: string | Media | null; shareTitle?: string; home?: boolean }
 
-const pageSeoFrom = (seo: Seo | null | undefined, fallback: Fallback): PageSeoData => ({
-  seoTitle: pageTitle(seo?.title || fallback.title, fallback.home),
+const pageSeoFrom = (seo: Seo | null | undefined, fallback: Fallback, ending?: string): PageSeoData => ({
+  seoTitle: pageTitle(seo?.title || fallback.title, { home: fallback.home, ending }),
+  canonicalUrl: seo?.canonical || undefined,
   metaDescription: seo?.description || fallback.description || undefined,
   ogTitle: seo?.shareTitle || fallback.shareTitle || undefined,
   ogDescription: seo?.shareDescription || undefined,
@@ -62,10 +70,55 @@ const pageSeoFrom = (seo: Seo | null | undefined, fallback: Fallback): PageSeoDa
   noFollow: Boolean(seo?.hideFromSearch),
 })
 
+/**
+ * REQ-075 (ADR-0029 Q18): what every page starts from: the default title, description and sharing picture,
+ * the X account, and the Google and Bing ownership codes. A page's own details replace these.
+ */
+export const siteMetadata = (global: GlobalSeoData): Metadata => {
+  const site = global.siteUrl ?? siteUrl()
+  const title = global.defaultSeoTitle || global.siteName || ''
+  const images = global.defaultOgImage ? [{ url: global.defaultOgImage, alt: title, width: 1200, height: 630 }] : undefined
+  return {
+    metadataBase: new URL(site),
+    title: { absolute: title },
+    description: global.defaultMetaDescription,
+    alternates: { canonical: site },
+    openGraph: { title, description: global.defaultMetaDescription, url: site, siteName: global.siteName, locale: global.locale, type: 'website', images },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description: global.defaultMetaDescription,
+      images: global.defaultOgImage ? [global.defaultOgImage] : undefined,
+      ...(global.xAccount && { site: global.xAccount }),
+    },
+    ...((global.googleCode || global.bingCode) && {
+      verification: {
+        ...(global.googleCode && { google: global.googleCode }),
+        ...(global.bingCode && { other: { 'msvalidate.01': global.bingCode } }),
+      },
+    }),
+    appleWebApp: { capable: true, statusBarStyle: 'black-translucent', title: global.siteName },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: { index: true, follow: true, 'max-video-preview': -1, 'max-image-preview': 'large', 'max-snippet': -1 },
+    },
+  }
+}
+
+/** REQ-066: a page with no search title of its own falls back to its banner heading. */
+export const headingOf = (hero: { title?: string | null; highlight?: string | null } | null | undefined) =>
+  [hero?.title, hero?.highlight].filter(Boolean).join(' ')
+
+/** REQ-066: the title of a missing page, from Site text's "Page not found" heading and the title ending. */
+export const missingMetadata = (notFound: { titleStart?: string | null; titleEnd?: string | null } | null | undefined, global: GlobalSeoData): Metadata => ({
+  title: { absolute: pageTitle([notFound?.titleStart, notFound?.titleEnd].filter(Boolean).join(' '), { ending: global.titleEnding }) },
+})
+
 /** REQ-032: a page's title, description, share details and search-engine rules, from its search details in Payload. */
 export const pageMetadata = (seo: Seo | null | undefined, fallback: Fallback, global: GlobalSeoData): Metadata => {
-  const meta = generatePageMetadata(pageSeoFrom(seo, fallback), global, fallback.path)
-  return { ...meta, title: { absolute: String(meta.title) } }
+  const meta = generatePageMetadata(pageSeoFrom(seo, fallback, global.titleEnding), global, fallback.path)
+  return { ...meta, title: { absolute: String(meta.title) }, twitter: { ...meta.twitter, ...(global.xAccount && { site: global.xAccount }) } }
 }
 
 /** A service page. Without its own search details it keeps today's titles: the name, and "Emirate Hub Corporate Services" when shared. */
@@ -75,7 +128,7 @@ export const serviceMetadata = (service: Service, global: GlobalSeoData): Metada
     { path: `/services/${service.webName}`, title: service.title, description: service.description, image: service.image, shareTitle: `${service.title} | Emirate Hub Corporate Services` },
     global,
   )
-  return service.seo?.shareTitle ? meta : { ...meta, twitter: { ...meta.twitter, title: pageTitle(service.title) } }
+  return service.seo?.shareTitle ? meta : { ...meta, twitter: { ...meta.twitter, title: pageTitle(service.title, { ending: global.titleEnding }) } }
 }
 
 /** A blog post: shared as an article, with its date. */
@@ -87,13 +140,25 @@ export const postMetadata = (post: Post, global: GlobalSeoData): Metadata => {
   }
 }
 
-/** REQ-030, ADR-0024 Q15: search engines stay out of the admin, the API and previews, but may see pictures. */
-export const robotsFor = (site: string): MetadataRoute.Robots => ({
-  rules: { userAgent: '*', allow: ['/', '/pictures/'], disallow: ['/admin', '/api/', '/preview'] },
-  sitemap: `${site}/sitemap.xml`,
-})
+/**
+ * REQ-030, REQ-073 (ADR-0029 Q16): on the live site, search engines stay out of the admin, the API, previews,
+ * the refresh address and the admins' extra list, but may see pictures. Every other server keeps them out.
+ */
+export const robotsFor = (site: string, { live, keepOut }: { live: boolean; keepOut: string[] }): MetadataRoute.Robots =>
+  live
+    ? {
+        rules: {
+          userAgent: '*',
+          allow: ['/', '/pictures/'],
+          disallow: ['/admin', '/api/', '/preview', '/site-refresh', ...keepOut.map((address) => address.trim()).filter(Boolean)],
+        },
+        sitemap: `${site}/sitemap.xml`,
+      }
+    : { rules: { userAgent: '*', disallow: '/' } }
 
-const visible = (item: { seo?: Seo | null }) => !item.seo?.hideFromSearch
+/** REQ-074: hidden from search, or "Show in sitemap" unticked, leaves the sitemap. */
+const visible = (item: { seo?: Seo | null } | null | undefined) => !item?.seo?.hideFromSearch && item?.seo?.inSitemap !== false
+type MainPages = Partial<Record<'home' | 'about' | 'services' | 'blog', { seo?: Seo | null } | null>>
 const entry = (url: string, updatedAt: string | undefined, changeFrequency: 'daily' | 'weekly' | 'monthly', priority: number) => ({
   url,
   lastModified: updatedAt ? new Date(updatedAt) : new Date(),
@@ -102,11 +167,14 @@ const entry = (url: string, updatedAt: string | undefined, changeFrequency: 'dai
 })
 
 /** REQ-030, W7: the main pages, all service pages (not offers), and published posts and legal pages, without hidden ones. */
-export const sitemapFor = (site: string, { services, posts, legalPages }: { services: Service[]; posts: Post[]; legalPages: LegalPage[] }): MetadataRoute.Sitemap => [
-  entry(`${site}/`, undefined, 'daily', 1),
-  entry(`${site}/services`, undefined, 'weekly', 0.9),
-  entry(`${site}/about`, undefined, 'monthly', 0.8),
-  ...(posts.length > 0 ? [entry(`${site}/blog`, undefined, 'daily', 0.8)] : []),
+export const sitemapFor = (
+  site: string,
+  { services, posts, legalPages, pages = {} }: { services: Service[]; posts: Post[]; legalPages: LegalPage[]; pages?: MainPages },
+): MetadataRoute.Sitemap => [
+  ...(visible(pages.home ?? {}) ? [entry(`${site}/`, undefined, 'daily', 1)] : []),
+  ...(visible(pages.services ?? {}) ? [entry(`${site}/services`, undefined, 'weekly', 0.9)] : []),
+  ...(visible(pages.about ?? {}) ? [entry(`${site}/about`, undefined, 'monthly', 0.8)] : []),
+  ...(posts.length > 0 && visible(pages.blog ?? {}) ? [entry(`${site}/blog`, undefined, 'daily', 0.8)] : []),
   ...services.filter((s) => s.type !== 'offer' && visible(s)).map((s) => entry(`${site}/services/${s.webName}`, s.updatedAt, 'weekly', 0.8)),
   ...posts.filter(visible).map((p) => entry(`${site}/blog/${p.webName}`, p.updatedAt, 'weekly', 0.7)),
   ...legalPages.filter(visible).map((l) => entry(`${site}/${l.webName}`, l.updatedAt, 'monthly', 0.3)),

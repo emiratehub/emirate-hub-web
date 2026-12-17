@@ -374,6 +374,13 @@ const brand = (): Item => ({ source: 'settings:brand', global: 'brand', data: {}
 /** REQ-066 (ADR-0029 Q41): today's shared wording, published, so the site reads the same. */
 const siteText = (): Item => ({ source: 'page:site-text', global: 'site-text', status: 'published', data: SITE_TEXT })
 
+const FIXED_RULES = ['/admin', '/api/', '/api', '/preview', '/site-refresh']
+const keepOut = (paths: unknown) =>
+  ((paths as string[] | undefined) ?? [])
+    .map((path) => `/${String(path).trim().replace(/^\/+/, '')}`)
+    .filter((path) => path !== '/' && !FIXED_RULES.includes(path))
+    .map((address) => ({ address }))
+
 const searchTracking = (copy: Copy): Item => {
   const seo = one(copy, 'emirateGlobalSeo')
   return {
@@ -383,6 +390,9 @@ const searchTracking = (copy: Copy): Item => {
       siteName: seo.siteName,
       defaultTitle: seo.defaultSeoTitle,
       defaultDescription: seo.defaultMetaDescription,
+      // REQ-075 (Q41): today's title ending. REQ-073: the old extra robots.txt addresses, minus the fixed ones.
+      titleEnding: 'Emirate Hub',
+      keepOut: keepOut(seo.disallowedPaths),
       tagManager: { on: Boolean(seo.gtmEnabled), code: seo.gtmContainerId },
       analytics: { on: Boolean(seo.gaEnabled), code: seo.gaMeasurementId },
       pixel: { on: false },

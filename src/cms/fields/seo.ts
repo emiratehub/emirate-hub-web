@@ -18,5 +18,17 @@ export const seo = (condition?: NonNullable<Field['admin']>['condition']): Group
     { name: 'shareDescription', label: 'Sharing text', type: 'textarea' },
     picture('shareImage', 'Sharing picture', { optional: true }),
     { name: 'hideFromSearch', label: 'Hide from search engines', type: 'checkbox', defaultValue: false },
+    // REQ-074 (ADR-0029 Q17): unticked, the page stays reachable but leaves the sitemap.
+    { name: 'inSitemap', label: 'Show in sitemap', type: 'checkbox', defaultValue: true },
+    {
+      // REQ-075 (ADR-0029 Q19): empty means the page's own address.
+      name: 'canonical',
+      label: 'Canonical address',
+      type: 'text',
+      admin: { description: 'Optional. Only when another address holds the main copy of this page, for example /services or https://….' },
+      hooks: { beforeValidate: [({ value }) => (typeof value === 'string' ? value.trim() : value)] },
+      validate: (value: unknown) =>
+        !value || (typeof value === 'string' && /^(\/[^\s]*|https:\/\/[^\s]+)$/.test(value)) || 'Use an address starting with "/" or "https://".',
+    },
   ],
 })

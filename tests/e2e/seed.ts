@@ -78,6 +78,8 @@ const main = async () => {
     },
   })
   await payload.updateGlobal({ user, slug: 'search-tracking', data: { siteName: 'Sample Company', defaultTitle: 'Sample Company | Test site', defaultDescription: 'A made-up website for the browser tests.',
+    // REQ-073, REQ-075: made-up search settings.
+    titleEnding: 'Sample Company', xAccount: '@samplecompany', googleCode: 'sample-google-code-123', bingCode: 'SAMPLEBING123', keepOut: [{ address: '/sample-hidden' }],
     // REQ-053: made-up tracking IDs, so the browser tests can check nothing loads before Accept.
     tagManager: { on: true, code: 'GTM-TEST1234' }, analytics: { on: true, code: 'G-TEST123456' }, pixel: { on: true, code: '1234567890' } } })
   await payload.updateGlobal({ user,

@@ -7,12 +7,12 @@ import { notFound } from "next/navigation";
 
 import { aboutSections } from "@/src/web/about";
 import { getAbout, getGlobalSeo, getSettings } from "@/src/web/content";
-import { pageMetadata } from "@/src/web/seo";
+import { headingOf, pageMetadata } from "@/src/web/seo";
 import { buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [about, globalSeo] = await Promise.all([getAbout(), getGlobalSeo()]);
-  return pageMetadata(about?.seo, { path: "/about", title: "About Us" }, globalSeo);
+  return pageMetadata(about?.seo, { path: "/about", title: headingOf(about?.hero) }, globalSeo);
 }
 
 export default async function AboutPage() {

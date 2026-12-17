@@ -219,6 +219,11 @@ export interface Service {
     shareDescription?: string | null;
     shareImage?: (string | null) | Media;
     hideFromSearch?: boolean | null;
+    inSitemap?: boolean | null;
+    /**
+     * Optional. Only when another address holds the main copy of this page, for example /services or https://….
+     */
+    canonical?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -359,6 +364,11 @@ export interface Post {
     shareDescription?: string | null;
     shareImage?: (string | null) | Media;
     hideFromSearch?: boolean | null;
+    inSitemap?: boolean | null;
+    /**
+     * Optional. Only when another address holds the main copy of this page, for example /services or https://….
+     */
+    canonical?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -447,6 +457,11 @@ export interface LegalPage {
     shareDescription?: string | null;
     shareImage?: (string | null) | Media;
     hideFromSearch?: boolean | null;
+    inSitemap?: boolean | null;
+    /**
+     * Optional. Only when another address holds the main copy of this page, for example /services or https://….
+     */
+    canonical?: string | null;
   };
   updatedAt: string;
   createdAt: string;
@@ -716,6 +731,8 @@ export interface ServicesSelect<T extends boolean = true> {
         shareDescription?: T;
         shareImage?: T;
         hideFromSearch?: T;
+        inSitemap?: T;
+        canonical?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -762,6 +779,8 @@ export interface PostsSelect<T extends boolean = true> {
         shareDescription?: T;
         shareImage?: T;
         hideFromSearch?: T;
+        inSitemap?: T;
+        canonical?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -821,6 +840,8 @@ export interface LegalPagesSelect<T extends boolean = true> {
         shareDescription?: T;
         shareImage?: T;
         hideFromSearch?: T;
+        inSitemap?: T;
+        canonical?: T;
       };
   updatedAt?: T;
   createdAt?: T;
@@ -1201,6 +1222,11 @@ export interface Home {
     shareDescription?: string | null;
     shareImage?: (string | null) | Media;
     hideFromSearch?: boolean | null;
+    inSitemap?: boolean | null;
+    /**
+     * Optional. Only when another address holds the main copy of this page, for example /services or https://….
+     */
+    canonical?: string | null;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -1293,6 +1319,11 @@ export interface About {
     shareDescription?: string | null;
     shareImage?: (string | null) | Media;
     hideFromSearch?: boolean | null;
+    inSitemap?: boolean | null;
+    /**
+     * Optional. Only when another address holds the main copy of this page, for example /services or https://….
+     */
+    canonical?: string | null;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -1394,6 +1425,11 @@ export interface ServicesPage {
     shareDescription?: string | null;
     shareImage?: (string | null) | Media;
     hideFromSearch?: boolean | null;
+    inSitemap?: boolean | null;
+    /**
+     * Optional. Only when another address holds the main copy of this page, for example /services or https://….
+     */
+    canonical?: string | null;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -1468,6 +1504,11 @@ export interface BlogPage {
     shareDescription?: string | null;
     shareImage?: (string | null) | Media;
     hideFromSearch?: boolean | null;
+    inSitemap?: boolean | null;
+    /**
+     * Optional. Only when another address holds the main copy of this page, for example /services or https://….
+     */
+    canonical?: string | null;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -1738,6 +1779,31 @@ export interface SearchTracking {
   defaultTitle: string;
   defaultDescription: string;
   defaultShareImage?: (string | null) | Media;
+  /**
+   * Added once to every page title after " | ", for example: Emirate Hub.
+   */
+  titleEnding: string;
+  /**
+   * Optional. For example: @emiratehub.
+   */
+  xAccount?: string | null;
+  /**
+   * Optional. For example: the code from the Google Search Console tag.
+   */
+  googleCode?: string | null;
+  /**
+   * Optional. For example: the code from the Bing Webmaster Tools tag.
+   */
+  bingCode?: string | null;
+  /**
+   * Only on the live site. For example: /thank-you. The admin, the API and previews are always kept out.
+   */
+  keepOut?:
+    | {
+        address: string;
+        id?: string | null;
+      }[]
+    | null;
   tagManager?: {
     on?: boolean | null;
     /**
@@ -1891,6 +1957,8 @@ export interface HomeSelect<T extends boolean = true> {
         shareDescription?: T;
         shareImage?: T;
         hideFromSearch?: T;
+        inSitemap?: T;
+        canonical?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -1973,6 +2041,8 @@ export interface AboutSelect<T extends boolean = true> {
         shareDescription?: T;
         shareImage?: T;
         hideFromSearch?: T;
+        inSitemap?: T;
+        canonical?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -2069,6 +2139,8 @@ export interface ServicesPageSelect<T extends boolean = true> {
         shareDescription?: T;
         shareImage?: T;
         hideFromSearch?: T;
+        inSitemap?: T;
+        canonical?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -2135,6 +2207,8 @@ export interface BlogPageSelect<T extends boolean = true> {
         shareDescription?: T;
         shareImage?: T;
         hideFromSearch?: T;
+        inSitemap?: T;
+        canonical?: T;
       };
   _status?: T;
   updatedAt?: T;
@@ -2328,6 +2402,16 @@ export interface SearchTrackingSelect<T extends boolean = true> {
   defaultTitle?: T;
   defaultDescription?: T;
   defaultShareImage?: T;
+  titleEnding?: T;
+  xAccount?: T;
+  googleCode?: T;
+  bingCode?: T;
+  keepOut?:
+    | T
+    | {
+        address?: T;
+        id?: T;
+      };
   tagManager?:
     | T
     | {

@@ -4,11 +4,11 @@ import StructuredData from "@/components/seo/StructuredData";
 import { buildBreadcrumbSchema } from "@/lib/seo/schemaOrg";
 import { blogSections } from "@/src/web/blog";
 import { getBlogPage, getGlobalSeo, getPosts, getSettings } from "@/src/web/content";
-import { pageMetadata } from "@/src/web/seo";
+import { headingOf, pageMetadata } from "@/src/web/seo";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [page, globalSeo] = await Promise.all([getBlogPage(), getGlobalSeo()]);
-  return pageMetadata(page?.seo, { path: "/blog", title: "Blog" }, globalSeo);
+  return pageMetadata(page?.seo, { path: "/blog", title: headingOf(page?.hero) }, globalSeo);
 }
 
 export default async function BlogPage() {

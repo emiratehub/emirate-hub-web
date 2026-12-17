@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     getHome(),
     getGlobalSeo(),
   ]);
-  return pageMetadata(home?.seo, { path: "/", title: globalSeo.defaultSeoTitle ?? "Emirate Hub", home: true }, globalSeo);
+  return pageMetadata(home?.seo, { path: "/", title: globalSeo.defaultSeoTitle ?? "", home: true }, globalSeo);
 }
 
 export default async function Home() {
