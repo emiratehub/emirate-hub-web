@@ -49,6 +49,8 @@ export const about: GlobalConfig = pageWithDrafts({
       line('accessLabel', 'Label above getting there'),
       line('accessTitle', 'Getting there (heading)'),
       lines('accessText', 'Getting there (text)'),
+      lines('mapNote', 'Note before the map loads', { help: 'Says the map comes from Google, which may set cookies.' }),
+      line('showMap', 'Show map button'),
     ]),
     seo(),
   ],

@@ -338,7 +338,7 @@ function TestimonialsContent({
             <button
               type="button"
               onClick={handlePrev}
-              aria-label="Previous Testimonial"
+              aria-label={data.previousLabel}
               className="w-10 h-10 sm:w-12 sm:h-12 md:w-13 md:h-13 rounded-full border border-gray-200 bg-white text-gray-700 hover:text-white hover:bg-primary hover:border-primary shadow-xs hover:shadow-md flex items-center justify-center shrink-0 transition-all duration-300 ease-in-out cursor-pointer active:scale-90"
             >
               <LuChevronLeft className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -391,7 +391,7 @@ function TestimonialsContent({
             <button
               type="button"
               onClick={handleNext}
-              aria-label="Next Testimonial"
+              aria-label={data.nextLabel}
               className="w-10 h-10 sm:w-12 sm:h-12 md:w-13 md:h-13 rounded-full border border-gray-200 bg-white text-gray-700 hover:text-white hover:bg-primary hover:border-primary shadow-xs hover:shadow-md flex items-center justify-center shrink-0 transition-all duration-300 ease-in-out cursor-pointer active:scale-90"
             >
               <LuChevronRight className="w-5 h-5 sm:w-6 sm:h-6" />

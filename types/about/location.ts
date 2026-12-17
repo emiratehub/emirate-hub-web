@@ -49,5 +49,8 @@ export interface LocationData {
   minZoom: number;
   maxZoom: number;
   buttonText: string;
+  /** REQ-066 (ADR-0026 W15): the note and button shown before the map loads. */
+  mapNote: string;
+  showMap: string;
   cards: LocationCards;
 }

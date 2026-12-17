@@ -32,6 +32,8 @@ export interface HomeServiceData {
   description: string;
   viewAllButtonText: string;
   viewAllButtonHref: string;
+  /** REQ-066: read out for each dot; the service number follows it. */
+  dotLabel: string;
   services: HomeServiceItem[];
 }
 

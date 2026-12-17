@@ -6,6 +6,8 @@ import { pictureSources } from "@/src/web/picture-sources";
 import type { Picture } from "@/src/web/site";
 
 interface HeroPanoramaBackgroundProps {
+  /** REQ-066: the hint on phones to swipe the picture. */
+  swipeHint: string;
   images: Picture[];
 }
 
@@ -22,7 +24,7 @@ function HeroPicture({ picture, sizes, className, imgRef, onLoad }: { picture: P
   );
 }
 
-export default function HeroPanoramaBackground({ images: imageList }: HeroPanoramaBackgroundProps) {
+export default function HeroPanoramaBackground({ images: imageList, swipeHint }: HeroPanoramaBackgroundProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const tracksRef = useRef<(HTMLDivElement | null)[]>([]);
   const firstImgRef = useRef<HTMLImageElement>(null);
@@ -429,7 +431,7 @@ export default function HeroPanoramaBackground({ images: imageList }: HeroPanora
           <span>▶</span>
         </span>
         <span className="text-xs font-medium tracking-wide">
-          Swipe to explore UAE
+          {swipeHint}
         </span>
       </div>
     </div>

@@ -1031,6 +1031,10 @@ export interface Home {
      * The CRM shows this name on enquiries from this button.
      */
     service?: (string | null) | Service;
+    /**
+     * Tells visitors on a phone they can swipe the picture.
+     */
+    swipeHint?: string | null;
   };
   pricing?: {
     /**
@@ -1079,6 +1083,10 @@ export interface Home {
       | null;
     featuresHeading?: string | null;
     buttonText?: string | null;
+    /**
+     * Shown with every price, for example AED.
+     */
+    currency?: string | null;
   };
   services?: {
     /**
@@ -1096,6 +1104,10 @@ export interface Home {
     services?: (string | Service)[] | null;
     cardButtonText?: string | null;
     buttonText?: string | null;
+    /**
+     * Read out by screen readers. The service number follows it.
+     */
+    dotLabel?: string | null;
   };
   contact?: {
     /**
@@ -1124,6 +1136,14 @@ export interface Home {
     title?: string | null;
     text?: string | null;
     buttonText?: string | null;
+    /**
+     * Read out by screen readers.
+     */
+    previous?: string | null;
+    /**
+     * Read out by screen readers.
+     */
+    next?: string | null;
   };
   blog?: {
     /**
@@ -1242,6 +1262,11 @@ export interface About {
     accessLabel?: string | null;
     accessTitle?: string | null;
     accessText?: string | null;
+    /**
+     * Says the map comes from Google, which may set cookies.
+     */
+    mapNote?: string | null;
+    showMap?: string | null;
   };
   /**
    * What people see on Google and in shared links. Empty boxes use the text on the page.
@@ -1697,6 +1722,7 @@ export interface HomeSelect<T extends boolean = true> {
         imagesTablet?: T;
         buttonText?: T;
         service?: T;
+        swipeHint?: T;
       };
   pricing?:
     | T
@@ -1727,6 +1753,7 @@ export interface HomeSelect<T extends boolean = true> {
             };
         featuresHeading?: T;
         buttonText?: T;
+        currency?: T;
       };
   services?:
     | T
@@ -1740,6 +1767,7 @@ export interface HomeSelect<T extends boolean = true> {
         services?: T;
         cardButtonText?: T;
         buttonText?: T;
+        dotLabel?: T;
       };
   contact?:
     | T
@@ -1766,6 +1794,8 @@ export interface HomeSelect<T extends boolean = true> {
         title?: T;
         text?: T;
         buttonText?: T;
+        previous?: T;
+        next?: T;
       };
   blog?:
     | T
@@ -1872,6 +1902,8 @@ export interface AboutSelect<T extends boolean = true> {
         accessLabel?: T;
         accessTitle?: T;
         accessText?: T;
+        mapNote?: T;
+        showMap?: T;
       };
   seo?:
     | T

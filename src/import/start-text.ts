@@ -62,3 +62,18 @@ export const SITE_TEXT = {
     helpLink: 'Contact our setup advisors',
   },
 }
+
+/** REQ-066 (Q41): today's wording on the Home page that the code held. */
+export const HOME_TEXT = {
+  swipeHint: 'Swipe to explore UAE',
+  currency: 'AED',
+  dotLabel: 'Go to service',
+  previous: 'Previous Testimonial',
+  next: 'Next Testimonial',
+}
+
+/** REQ-066 (Q41): today's wording on the About page that the code held. */
+export const ABOUT_TEXT = {
+  mapNote: 'The map comes from Google, which may set its own cookies when it loads.',
+  showMap: 'Show map',
+}

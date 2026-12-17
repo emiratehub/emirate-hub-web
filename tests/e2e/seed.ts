@@ -90,14 +90,14 @@ const main = async () => {
     slug: 'home',
     data: {
       ...published,
-      hero: { before: 'Your business.', highlight: 'Made', subheading: 'A sample subheading.', text: 'Sample banner text.', images: [pics[1], pics[2]], imagesPhone: [heroPhone], imagesTablet: [heroTablet], buttonText: 'Get a quote', service: setup.id },
+      hero: { swipeHint: 'Sample swipe hint', before: 'Your business.', highlight: 'Made', subheading: 'A sample subheading.', text: 'Sample banner text.', images: [pics[1], pics[2]], imagesPhone: [heroPhone], imagesTablet: [heroTablet], buttonText: 'Get a quote', service: setup.id },
       pricing: {
-        badge: 'Prices', title: 'Sample', highlight: 'prices', text: 'Made-up prices.', featuresHeading: 'Includes', buttonText: 'Choose',
+        currency: 'SAMPLE-AED', badge: 'Prices', title: 'Sample', highlight: 'prices', text: 'Made-up prices.', featuresHeading: 'Includes', buttonText: 'Choose',
         cards: [{ title: 'Starter', service: offer.id, tagline: 'For new firms', icon: 'briefcase', priceLabel: 'From', price: 1000, features: [{ text: 'A licence' }], popular: true }],
       },
-      services: { badge: 'Services', before: 'What we', highlight: 'do', text: 'Sample services.', services: [setup.id, visas.id], cardButtonText: 'Read more', buttonText: 'All services' },
+      services: { dotLabel: 'Sample service dot', badge: 'Services', before: 'What we', highlight: 'do', text: 'Sample services.', services: [setup.id, visas.id], cardButtonText: 'Read more', buttonText: 'All services' },
       contact: { badge: 'Contact', title: 'Talk to', highlight: 'us', text: 'Sample text.', formTitle: 'Send a message', formText: 'We answer soon.', picture: pics[3], statusText: 'Online', calloutText: 'Call us', privacyText: 'We keep your details private.', responseText: 'Answer within a day' },
-      testimonials: { title: 'Kind words', text: 'Made-up reviews.', buttonText: 'Contact us' },
+      testimonials: { previous: 'Sample previous', next: 'Sample next', title: 'Kind words', text: 'Made-up reviews.', buttonText: 'Contact us' },
       blog: { title: 'Latest posts', subtitle: 'Sample posts.', posts: [post.id], buttonText: 'All posts' },
       faq: { title: 'Questions', subtitle: 'Sample answers.', picture: pics[4], questions: [{ question: 'Is this real?', answer: 'No, it is made up.' }] },
     },
@@ -108,7 +108,7 @@ const main = async () => {
       ...published,
       hero: { title: 'About', highlight: 'Sample', text: 'Sample about text.', cardTitle: 'A card', cardText: 'Card text.', topLeft: pics[1], bottomLeft: pics[2], topRight: pics[3], bottomRight: pics[4] },
       vision: { title: 'Vision', subtitle: 'Sample.', visionTitle: 'Our vision', visionText: 'Sample vision.', missionTitle: 'Our mission', missionText: 'Sample mission.', first: pics[5], second: pics[6], third: pics[7], fourth: pics[1] },
-      location: { badge: 'Office', title: 'Find', highlight: 'us', text: 'Sample text.', buttonText: 'Open the map', addressLabel: 'Address', hoursLabel: 'Hours', accessLabel: 'Getting here', accessTitle: 'By metro', accessText: 'Sample directions.' },
+      location: { mapNote: 'A sample map note.', showMap: 'Sample show map', badge: 'Office', title: 'Find', highlight: 'us', text: 'Sample text.', buttonText: 'Open the map', addressLabel: 'Address', hoursLabel: 'Hours', accessLabel: 'Getting here', accessTitle: 'By metro', accessText: 'Sample directions.' },
     },
   })
   await payload.updateGlobal({ user,

@@ -116,7 +116,7 @@ const Hero = ({ data }: HeroProps) => {
       style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
     >
       {/* Interactive Loop Panorama Background (Supports horizontal drag/swipe, scroll-driven parallax, and ambient drift) */}
-      <HeroPanoramaBackground images={data.backgroundImages} />
+      <HeroPanoramaBackground images={data.backgroundImages} swipeHint={data.swipeHint} />
 
       {/*
         ── STATIC SEAMLESS OVERLAY ──────────────────────────────────────────────

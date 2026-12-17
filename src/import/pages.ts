@@ -1,5 +1,5 @@
 import { PAGE_SEO, REDIRECTED } from './code-texts'
-import { SITE_TEXT } from './start-text'
+import { ABOUT_TEXT, HOME_TEXT, SITE_TEXT } from './start-text'
 import { type Copy, ofType, page, pictureId, positionOf, webNameOf } from './copy'
 import { HERO_OFFER, priceCardOffer } from './lists'
 import { pictureRef } from './pictures'
@@ -65,6 +65,7 @@ const home = (copy: Copy): Item => {
     status: 'published',
     data: {
       hero: {
+        swipeHint: HOME_TEXT.swipeHint,
         shown: shown(hero),
         before: hero.heading?.prefix,
         highlight: hero.heading?.highlightedText,
@@ -76,6 +77,7 @@ const home = (copy: Copy): Item => {
         service: ref(HERO_OFFER),
       },
       pricing: {
+        currency: HOME_TEXT.currency,
         shown: shown(pricing),
         badge: pricing.badge,
         title: pricing.title,
@@ -96,6 +98,7 @@ const home = (copy: Copy): Item => {
         buttonText: cards[0]?.buttonText,
       },
       services: {
+        dotLabel: HOME_TEXT.dotLabel,
         shown: shown(services),
         badge: services.badge,
         before: services.titlePrefix,
@@ -121,6 +124,8 @@ const home = (copy: Copy): Item => {
         responseText: contact.responseTimeText,
       },
       testimonials: {
+        previous: HOME_TEXT.previous,
+        next: HOME_TEXT.next,
         shown: shown(testimonials),
         title: testimonials.title,
         text: testimonials.description,
@@ -176,6 +181,8 @@ const about = (copy: Copy): Item => {
         fourth: picture(vision.images?.column4),
       },
       location: {
+        mapNote: ABOUT_TEXT.mapNote,
+        showMap: ABOUT_TEXT.showMap,
         shown: shown(location),
         badge: location.badge,
         title: location.header?.titlePrefix,

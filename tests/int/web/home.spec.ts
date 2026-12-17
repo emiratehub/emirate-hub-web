@@ -9,6 +9,7 @@ const post = { id: 'p1', title: 'Setting up', excerpt: 'How it works', webName: 
 const home = {
   hero: { shown: true, before: 'Your business.', highlight: 'The Emirates way.', highlightBold: 'Emirates', subheading: 'Sub', text: 'Text', images: [pic('a.jpg'), 'unloaded-id'], buttonText: 'Get a free quote', service: offer },
   pricing: {
+    currency: 'AED',
     shown: true, badge: 'PRICES', title: 'Simple', highlight: 'pricing', text: 'T', featuresHeading: "What's included:", buttonText: 'ENQUIRE NOW',
     cards: [{ title: 'Business License', service: { ...offer, title: 'Business License', webName: 'business-license' }, tagline: 'Fast', icon: 'briefcase', priceLabel: 'Starting at', price: 12500, features: [{ text: 'Licence' }], popular: true, badge: 'BEST VALUE' }],
   },
@@ -34,7 +35,7 @@ it('REQ-010: the top banner shows its heading and pictures, and its button asks 
   })
 })
 
-it('REQ-010: price cards carry their price in AED and their own offer', () => {
+it('REQ-010, REQ-066: price cards carry their price, the currency from Payload, and their own offer', () => {
   expect(sections().pricing?.cards[0]).toMatchObject({ title: 'Business License', price: '12,500', currency: 'AED', startingAt: 'Starting at', serviceSlug: 'business-license', isPopular: true, features: ['Licence'] })
 })
 

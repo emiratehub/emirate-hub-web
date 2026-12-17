@@ -299,7 +299,7 @@ export default function Service({ data: propData }: ServiceProps) {
                   key={dotIdx}
                   type="button"
                   onClick={() => scrollToCard(dotIdx)}
-                  aria-label={`Go to service ${dotIdx + 1}`}
+                  aria-label={`${data.dotLabel} ${dotIdx + 1}`}
                   className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
                     dotIdx === activeMobileIndex
                       ? "w-8 bg-primary"
