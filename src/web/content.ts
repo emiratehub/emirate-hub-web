@@ -6,8 +6,10 @@ import { getPayload, type Payload } from 'payload'
 import { CONTENT_TAG } from '../cms/refresh'
 import { previewReader } from './preview'
 import { globalSeoFrom } from './seo'
-import { type Reader, readGlobal, readList, readOne } from './read'
-import { contentSource, NoCopyError, readFrom } from './source'
+import { type Reader, readOne } from './read'
+import { readCopy } from './copy'
+import { type Part, parts } from './parts'
+import { contentSource, readFrom } from './source'
 
 /** REQ-007: in draft mode, someone signed in to Payload reads drafts. Everyone else reads as a visitor. */
 const reader = async (): Promise<Reader> => {
@@ -28,45 +30,47 @@ const cached = <A extends string[], R>(
   name: string,
   read: (payload: Payload, as: Reader, ...args: A) => Promise<R>,
   empty: R,
+  // REQ-068: most parts are one file of the saved copy, named like the part.
+  copy: (...args: A) => Promise<R> = () => readCopy<R>(name),
 ) => {
   const published = unstable_cache(
     async (...args: A) => read(await getPayload({ config }), {}, ...args),
     ['content', process.env.CONTENT_BUILD ?? 'dev', name],
     { tags: [CONTENT_TAG] },
   )
-  // The saved copy arrives in REQ-068. Until then there is none.
-  const copy = () => Promise.reject<R>(new NoCopyError(name))
   return async (...args: A): Promise<R> => {
     const source = contentSource()
     if (source === 'none') return empty
     const as = await reader()
     if (as.draft) return read(await getPayload({ config }), as, ...args)
-    return readFrom(name, { cms: () => published(...args), copy, empty }, { source })
+    return readFrom(name, { cms: () => published(...args), copy: () => copy(...args), empty }, { source })
   }
 }
 
-export const getHome = cached('home', (payload, as) => readGlobal(payload, 'home', as), null)
-export const getAbout = cached('about', (payload, as) => readGlobal(payload, 'about', as), null)
-export const getServicesPage = cached('services-page', (payload, as) => readGlobal(payload, 'services-page', as), null)
-export const getBlogPage = cached('blog-page', (payload, as) => readGlobal(payload, 'blog-page', as), null)
+export const getHome = cached('home', parts.home, null)
+export const getAbout = cached('about', parts.about, null)
+export const getServicesPage = cached('services-page', parts['services-page'], null)
+export const getBlogPage = cached('blog-page', parts['blog-page'], null)
 
 /** Company details, header and footer, brand, and search and tracking: what every page needs. */
-export const getSettings = cached('settings', async (payload, as) => {
-  const [company, headerFooter, brand, searchTracking] = await Promise.all([
-    readGlobal(payload, 'company-details', as),
-    readGlobal(payload, 'header-footer', as),
-    readGlobal(payload, 'brand', as),
-    readGlobal(payload, 'search-tracking', { ...as, server: true }),
-  ])
-  return { company, headerFooter, brand, searchTracking }
-}, { company: null, headerFooter: null, brand: null, searchTracking: null })
+export const getSettings = cached('settings', parts.settings, { company: null, headerFooter: null, brand: null, searchTracking: null })
 
-export const getServices = cached('services', (payload, as) => readList(payload, 'services', { ...as, sort: 'position' }), [])
-export const getService = cached('service', (payload, as, webName: string) => readOne(payload, 'services', webName, as), null)
-export const getPosts = cached('posts', (payload, as) => readList(payload, 'posts', { ...as, sort: '-publishedOn' }), [])
-export const getPost = cached('post', (payload, as, webName: string) => readOne(payload, 'posts', webName, as), null)
-export const getTestimonials = cached('testimonials', (payload, as) => readList(payload, 'testimonials', { ...as, sort: 'createdAt' }), [])
-export const getLegalPages = cached('legal-pages', (payload, as) => readList(payload, 'legal-pages', as), [])
+export const getServices = cached('services', parts.services, [])
+export const getService = cached(
+  'service',
+  (payload, as, webName: string) => readOne(payload, 'services', webName, as),
+  null,
+  async (webName) => (await readCopy<Part<'services'>>('services')).find((s) => s.webName === webName) ?? null,
+)
+export const getPosts = cached('posts', parts.posts, [])
+export const getPost = cached(
+  'post',
+  (payload, as, webName: string) => readOne(payload, 'posts', webName, as),
+  null,
+  async (webName) => (await readCopy<Part<'posts'>>('posts')).find((p) => p.webName === webName) ?? null,
+)
+export const getTestimonials = cached('testimonials', parts.testimonials, [])
+export const getLegalPages = cached('legal-pages', parts['legal-pages'], [])
 
 /** REQ-007: true while a signed-in editor previews drafts. */
 export const isPreviewing = async () => Boolean((await reader()).draft)

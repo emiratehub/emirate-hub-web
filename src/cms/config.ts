@@ -26,6 +26,7 @@ import { servicesPage } from './globals/ServicesPage'
 import { withInUseCheck } from './in-use'
 import { withAtOnce } from './at-once'
 import { withPreview } from './preview'
+import { copyDirFrom } from '../web/copy'
 import { withRefresh } from './refresh'
 import { writingBox } from './writing-box'
 
@@ -35,8 +36,9 @@ export const cmsConfig = (
   { databaseUrl, secret, siteUrl }: CmsEnv,
   {
     mediaDir = path.resolve(root, 'media'),
+    copyDir = copyDirFrom(),
     extend = (config) => config,
-  }: { mediaDir?: string; extend?: (config: Config) => Config } = {},
+  }: { mediaDir?: string; copyDir?: string; extend?: (config: Config) => Config } = {},
 ) => {
   const config: Config = {
     serverURL: siteUrl,
@@ -84,5 +86,5 @@ export const cmsConfig = (
     },
     typescript: { outputFile: path.resolve(root, 'payload-types.ts') },
   }
-  return buildConfig(withActionLog(withRefresh(withPreview(siteUrl)(withAtOnce(withInUseCheck(extend(config)))))))
+  return buildConfig(withActionLog(withRefresh({ copyDir, siteUrl })(withPreview(siteUrl)(withAtOnce(withInUseCheck(extend(config)))))))
 }
