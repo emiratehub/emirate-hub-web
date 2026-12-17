@@ -62,7 +62,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-076 | 0029 | #142 | #143 | – | `web/schema.spec.ts` › REQ-076, `search.spec.ts` › REQ-076 | Accepted |
 | REQ-077 | 0029 | #142 | #143 | – | `web/schema.spec.ts` › REQ-077, `search.spec.ts` › REQ-077 | Accepted |
 | REQ-078 | 0029 | #138 | #139 | – | `service-overview.spec.ts` › REQ-078, `import/lists.spec.ts` › REQ-078 | Accepted |
-| REQ-079 | 0029 | – | – | – | – | Accepted |
+| REQ-079 | 0029 | #148 | #149 | – | `cms/schedule.spec.ts` › REQ-079 | Accepted |
 | REQ-080 | 0029 | – | – | – | – | Accepted |
 | REQ-081 | 0029 | #144 | #145 | – | `cms/search-preview.spec.ts` › REQ-081 | Accepted |
 | REQ-082 | 0029 | #146 | #147 | – | `cms/authors.spec.ts` › REQ-082, `web/blog.spec.ts` › REQ-082, `site-text.spec.ts` › REQ-082 | Accepted |

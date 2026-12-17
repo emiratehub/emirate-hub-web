@@ -41,7 +41,8 @@ export const cmsConfig = (
     mediaDir = mediaDirFrom(),
     copyDir = copyDirFrom(),
     extend = (config) => config,
-  }: { mediaDir?: string; copyDir?: string; extend?: (config: Config) => Config } = {},
+    runSchedules = true,
+  }: { mediaDir?: string; copyDir?: string; extend?: (config: Config) => Config; runSchedules?: boolean } = {},
 ) => {
   const config: Config = {
     serverURL: siteUrl,
@@ -87,7 +88,12 @@ export const cmsConfig = (
       user: 'users',
       importMap: { baseDir: root },
       meta: { titleSuffix: ' | Emirate Hub admin', robots: 'noindex, nofollow' },
+      // REQ-079 (ADR-0029 Q31): schedules are set and shown in Dubai time.
+      timezones: { defaultTimezone: 'Asia/Dubai', supportedTimezones: [{ label: 'Dubai (GMT+4)', value: 'Asia/Dubai' }] },
     },
+    // REQ-079 (P3): due schedules run once a minute. One that fell due while the server was down runs
+    // at the first minute after it starts again.
+    jobs: { autoRun: [{ cron: '* * * * *', queue: 'default' }], shouldAutoRun: () => runSchedules },
     typescript: { outputFile: path.resolve(root, 'payload-types.ts') },
   }
   return buildConfig(withActionLog(withRefresh({ copyDir, siteUrl })(withPreview(siteUrl)(withAtOnce(withInUseCheck(extend(config)))))))
