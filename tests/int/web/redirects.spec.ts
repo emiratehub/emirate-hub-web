@@ -123,6 +123,20 @@ describe('the redirects list in Payload', () => {
     await boss('PATCH', `/services/${service}`, { webName: 'visa-services', _status: 'published' })
     expect(await list()).toContainEqual(['/services/visas', '/services/visa-services', true])
   })
+
+  it('REQ-080: publishing a service or post removes a redirect from its own address, so the page wins (Q54)', async () => {
+    const image = await addPicture(cms)
+    await boss('POST', '/redirects', { from: '/services/new-offer', to: '/about' })
+    await boss('POST', '/redirects', { from: '/services/other', to: '/about' })
+    const fields = { title: 'New offer', webName: 'new-offer', type: 'main', position: 2, tag: 'T', description: 'D', image, keyFeatures: [{ text: 'A' }], steps: [{ title: 'A', description: 'B' }] }
+    // A draft leaves the redirect: visitors can't see the page yet.
+    const draft = (await boss('POST', '/services?draft=true', { ...fields, _status: 'draft' })).body.doc.id
+    expect((await list()).map(([from]) => from)).toContain('/services/new-offer')
+    await boss('PATCH', `/services/${draft}`, { _status: 'published' })
+    const left = (await list()).map(([from]) => from)
+    expect(left).not.toContain('/services/new-offer')
+    expect(left).toContain('/services/other')
+  })
 })
 
 it('REQ-080: the proxy runs on every website address, and never on the admin, the API, Next\'s files or pictures', () => {

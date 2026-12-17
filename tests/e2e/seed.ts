@@ -50,7 +50,7 @@ const main = async () => {
         ...published, title, webName, type, position, tag: 'Sample tag', description: `A made-up summary of ${title.toLowerCase()}.`, image: pics[position % 8],
         keyFeatures: [{ text: 'First feature' }, { text: 'Second feature' }],
         // REQ-078: only the first service has overview rows, one of them highlighted.
-        overview: position === 1 ? [{ label: 'Sample time', value: '3 to 5 days' }, { label: 'Sample promise', value: 'Sample badge value', highlight: true }] : [],
+        overview: position === 1 ? [{ label: 'Sample time', value: '3 to 5 days' }, { label: 'Sample promise', value: 'Sample badge value', highlight: true }, { label: ARABIC_60, value: ARABIC_60 }] : [],
         steps: [{ title: 'Talk to us', description: 'We listen first.' }, { title: 'We prepare', description: 'We do the paperwork.' }, { title: 'Done', description: 'You start trading.' }],
       },
     })
@@ -59,7 +59,7 @@ const main = async () => {
   await service('Accounting Help', 'accounting-help', 'additional', 3)
   const offer = await service('Starter Licence', 'starter-licence', 'offer', 4)
 
-  const category = await payload.create({ user, collection: 'categories', data: { title: 'Guides', webName: 'guides', position: 1 } })
+  const category = await payload.create({ user, collection: 'categories', data: { title: ARABIC_60, webName: 'guides', position: 1 } })
   // REQ-082: a made-up author, with every box filled.
   const writer = await payload.create({ user, collection: 'authors', data: {
     name: 'Sample Writer', role: 'Sample Role', photo: pics[2], bio: 'A made-up short bio.', linkedIn: 'https://www.linkedin.com/in/sample-writer' } })
@@ -134,7 +134,7 @@ const main = async () => {
       banner: { badge: 'Start', title: 'Ready?', text: 'Sample banner.', buttonText: 'Begin' },
     },
   })
-  await payload.updateGlobal({ user, slug: 'blog-page', data: { ...published, words: { allTopics: 'Sample allTopics', minRead: 'Sample minRead', showAll: 'Sample showAll', featured: 'Sample featured', readArticle: 'Sample readArticle', shareArticle: 'Sample shareArticle', copyLink: 'Sample copyLink', linkCopied: 'Sample linkCopied', copiedNotice: 'Sample copiedNotice', shareThis: 'Sample shareThis', shareLinkedIn: 'Sample shareLinkedIn', shareX: 'Sample shareX', takeaways: 'Sample takeaways', aboutAuthor: 'Sample aboutAuthor', backLink: 'Sample backLink', helpBadge: 'Sample helpBadge', helpTitle: 'Sample helpTitle', helpText: 'Sample helpText', helpPoint1: 'Sample helpPoint1', helpPoint2: 'Sample helpPoint2', helpPoint3: 'Sample helpPoint3', helpButton: 'Sample helpButton', contents: 'Sample contents', allArticles: 'Sample allArticles' }, hero: { badge: 'Blog', title: 'Sample', highlight: 'insights', subtitle: 'Sample.', text: 'Made-up posts.' }, highlightedPost: post.id } })
+  await payload.updateGlobal({ user, slug: 'blog-page', data: { ...published, words: { allTopics: 'Sample allTopics', minRead: 'Sample minRead', showAll: 'Sample showAll', featured: 'Sample featured', readArticle: ARABIC_60, shareArticle: 'Sample shareArticle', copyLink: 'Sample copyLink', linkCopied: 'Sample linkCopied', copiedNotice: 'Sample copiedNotice', shareThis: 'Sample shareThis', shareLinkedIn: 'Sample shareLinkedIn', shareX: 'Sample shareX', takeaways: 'Sample takeaways', aboutAuthor: 'Sample aboutAuthor', backLink: 'Sample backLink', helpBadge: 'Sample helpBadge', helpTitle: 'Sample helpTitle', helpText: 'Sample helpText', helpPoint1: 'Sample helpPoint1', helpPoint2: 'Sample helpPoint2', helpPoint3: 'Sample helpPoint3', helpButton: 'Sample helpButton', contents: 'Sample contents', allArticles: 'Sample allArticles' }, hero: { badge: 'Blog', title: 'Sample', highlight: 'insights', subtitle: 'Sample.', text: 'Made-up posts.' }, highlightedPost: post.id } })
 
   // REQ-068: writes the saved copy, which also lists the pictures the website may serve (REQ-069).
   // REQ-066: made-up shared wording. The send button is a 60-character Arabic label (Review Focus 4).

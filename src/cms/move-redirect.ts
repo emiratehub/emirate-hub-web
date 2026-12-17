@@ -4,7 +4,8 @@ import { addMoveRedirect } from './collections/Redirects'
 
 /**
  * REQ-080 (ADR-0029 Q32): publishing a service or post under a new web name adds a redirect from the
- * address visitors knew. A renamed draft adds nothing until it is published.
+ * address visitors knew. A renamed draft adds nothing until it is published. Publishing also removes any
+ * redirect from the item's own address (Q54).
  */
 export const withMoveRedirect = (collection: CollectionConfig, base: string): CollectionConfig => {
   const slug = collection.slug as CollectionSlug
@@ -24,6 +25,11 @@ export const withMoveRedirect = (collection: CollectionConfig, base: string): Co
     if (moved) {
       delete req.context[`moved:${doc.id}`]
       await addMoveRedirect(req, moved.from, moved.to)
+    }
+    // ADR-0029 Q54: a published item's own address shows the item, not an old redirect.
+    if (doc._status === 'published' && doc.webName && !req.context.savesDraft) {
+      const own = { collection: 'redirects' as const, where: { from: { equals: `${base}/${doc.webName}` } }, overrideAccess: true, req }
+      if ((await req.payload.count(own)).totalDocs > 0) await req.payload.delete({ ...own, depth: 0 })
     }
     return doc
   }

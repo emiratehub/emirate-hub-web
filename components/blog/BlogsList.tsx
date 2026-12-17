@@ -188,13 +188,14 @@ export default function BlogsList({
                     key={cat.id}
                     type="button"
                     onClick={() => handleCategoryChange(cat.id)}
-                    className={`group inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide whitespace-nowrap transition-all duration-300 border cursor-pointer select-none ${
+                    className={`group inline-flex shrink-0 max-w-[85vw] items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold tracking-wide transition-all duration-300 border cursor-pointer select-none ${
                       isActive
                         ? "bg-gray-900 text-white border-gray-900 shadow-md shadow-gray-900/10 scale-105"
                         : "bg-white text-gray-600 border-gray-200/80 hover:border-gray-300 hover:text-gray-900 hover:bg-gray-50 shadow-xs"
                     }`}
                   >
-                    <span>{cat.label}</span>
+                    {/* Q56: a long label wraps inside the chip, and sets its own direction. */}
+                    <span dir="auto" className="min-w-0 text-start [overflow-wrap:anywhere]">{cat.label}</span>
                     <span
                       className={`text-[11px] px-2 py-0.5 rounded-full transition-colors ${
                         isActive
@@ -378,8 +379,9 @@ export default function BlogsList({
                       <FiShare2 className="w-4 h-4" />
                     </button>
 
-                    <span className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-full bg-primary/10 text-primary text-xs sm:text-sm font-bold whitespace-nowrap shrink-0 group-hover:bg-primary group-hover:text-white transition-all shadow-xs sm:shadow-none">
-                      <span>{words?.readArticle}</span>
+                    <span className="inline-flex items-center justify-center gap-2 w-full sm:w-auto px-5 py-2.5 rounded-full bg-primary/10 text-primary text-xs sm:text-sm font-bold sm:whitespace-nowrap shrink-0 group-hover:bg-primary group-hover:text-white transition-all shadow-xs sm:shadow-none">
+                      {/* Q56: wraps on a phone instead of overflowing, and sets its own direction. */}
+                      <span dir="auto" className="min-w-0 text-center [overflow-wrap:anywhere]">{words?.readArticle}</span>
                       <FiArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform shrink-0" />
                     </span>
                   </div>
