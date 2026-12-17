@@ -28,6 +28,7 @@ export interface Config {
     'legal-pages': LegalPage;
     media: Media;
     'lead-statuses': LeadStatus;
+    redirects: Redirect;
     'import-records': ImportRecord;
     users: User;
     'action-log': ActionLog;
@@ -47,6 +48,7 @@ export interface Config {
     'legal-pages': LegalPagesSelect<false> | LegalPagesSelect<true>;
     media: MediaSelect<false> | MediaSelect<true>;
     'lead-statuses': LeadStatusesSelect<false> | LeadStatusesSelect<true>;
+    redirects: RedirectsSelect<false> | RedirectsSelect<true>;
     'import-records': ImportRecordsSelect<false> | ImportRecordsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'action-log': ActionLogSelect<false> | ActionLogSelect<true>;
@@ -493,6 +495,29 @@ export interface LeadStatus {
   createdAt: string;
 }
 /**
+ * Sends visitors from an old address to a new one. Renaming a published service or post adds one by itself.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects".
+ */
+export interface Redirect {
+  id: string;
+  /**
+   * An address on this site, like /old-page.
+   */
+  from: string;
+  /**
+   * A page on this site, like /services, or a full address starting with https://.
+   */
+  to: string;
+  /**
+   * Untick for a short-term redirect, like a campaign. Search engines then keep the old address.
+   */
+  permanent?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "import-records".
  */
@@ -718,6 +743,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'lead-statuses';
         value: string | LeadStatus;
+      } | null)
+    | ({
+        relationTo: 'redirects';
+        value: string | Redirect;
       } | null)
     | ({
         relationTo: 'users';
@@ -1028,6 +1057,17 @@ export interface LeadStatusesSelect<T extends boolean = true> {
         border?: T;
         text?: T;
       };
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "redirects_select".
+ */
+export interface RedirectsSelect<T extends boolean = true> {
+  from?: T;
+  to?: T;
+  permanent?: T;
   updatedAt?: T;
   createdAt?: T;
 }

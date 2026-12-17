@@ -1,0 +1,108 @@
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+
+import { NextRequest } from 'next/server'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
+
+import { proxy } from '../../../proxy'
+import { refreshed } from '../../../src/cms/refresh'
+import { readCopy } from '../../../src/web/copy'
+import { addAuthor, addPicture, addStaff, type Cms, startCms, writing } from '../cms/helpers'
+
+const visit = (address: string) => proxy(new NextRequest(`https://example.test${address}`))
+const where = (response: Response) => [response.status, response.headers.get('location')]
+
+describe('the website follows the redirects list', () => {
+  let dir: string
+  const before = process.env.CONTENT_COPY_DIR
+  beforeAll(async () => {
+    dir = await mkdtemp(path.join(tmpdir(), 'redirects-'))
+    process.env.CONTENT_COPY_DIR = dir
+  })
+  afterAll(async () => {
+    process.env.CONTENT_COPY_DIR = before
+    await rm(dir, { recursive: true, force: true })
+  })
+  const save = (list: object[]) => writeFile(path.join(dir, 'redirects.json'), JSON.stringify(list))
+
+  it('REQ-080: a listed address redirects, permanent or temporary', async () => {
+    await save([
+      { from: '/old-offer', to: '/services/banking', permanent: true },
+      { from: '/summer', to: 'https://example.org/sale', permanent: false },
+    ])
+    expect(where(await visit('/old-offer'))).toEqual([308, 'https://example.test/services/banking'])
+    expect(where(await visit('/old-offer/'))).toEqual([308, 'https://example.test/services/banking'])
+    expect(where(await visit('/summer?from=ad'))).toEqual([307, 'https://example.org/sale'])
+    expect((await visit('/about')).headers.get('location')).toBeNull()
+
+    // A change to the list shows at once, without a restart.
+    await new Promise((resolve) => setTimeout(resolve, 20))
+    await save([{ from: '/old-offer', to: '/services/visas', permanent: true }])
+    expect(where(await visit('/old-offer'))).toEqual([308, 'https://example.test/services/visas'])
+    expect((await visit('/summer')).headers.get('location')).toBeNull()
+  })
+
+  it('REQ-080: redirects work with the database down', async () => {
+    // The proxy reads only the saved copy: no Payload is running in this test.
+    await save([{ from: '/gone', to: '/', permanent: true }])
+    expect(where(await visit('/gone'))).toEqual([308, 'https://example.test/'])
+    await rm(path.join(dir, 'redirects.json'))
+    expect((await visit('/gone')).headers.get('location')).toBeNull()
+  })
+})
+
+describe('the redirects list in Payload', () => {
+  let cms: Cms
+  let boss: Awaited<ReturnType<typeof addStaff>>['boss']
+  let ed: typeof boss
+  beforeAll(async () => {
+    cms = await startCms()
+    ;({ boss, ed } = await addStaff(cms))
+  })
+  afterAll(() => cms?.stop())
+
+  const list = async () =>
+    (await cms.payload.find({ collection: 'redirects', sort: 'from', limit: 0, pagination: false })).docs.map((r) => [r.from, r.to, r.permanent])
+
+  it('REQ-080: editors can\'t see or change redirects', async () => {
+    const made = await boss('POST', '/redirects', { from: '/promo', to: '/services', permanent: false })
+    expect(made.status).toBe(201)
+    expect((await ed('GET', '/redirects')).status).toBe(403)
+    expect((await ed('POST', '/redirects', { from: '/x', to: '/' })).status).toBe(403)
+    expect((await ed('PATCH', `/redirects/${made.body.doc.id}`, { to: '/' })).status).toBe(403)
+    expect((await cms.call('GET', '/redirects')).status).toBe(403)
+    // A wrong address is refused.
+    expect((await boss('POST', '/redirects', { from: 'promo', to: 'javascript:alert(1)' })).status).toBe(400)
+    await refreshed()
+    expect(await readCopy('redirects', cms.copyDir)).toEqual([{ from: '/promo', to: '/services', permanent: false }])
+    await boss('DELETE', `/redirects/${made.body.doc.id}`)
+  })
+
+  it('REQ-080: changing a web name adds a redirect, with no chains', async () => {
+    const image = await addPicture(cms)
+    const category = (await boss('POST', '/categories', { title: 'Tax', position: 1 })).body.doc.id
+    const author = await addAuthor(cms)
+    const post = (await ed('POST', '/posts', { title: 'Guide', webName: 'guide', excerpt: 'E', image, category, author, content: writing('Hi'), _status: 'published' })).body.doc.id
+    await boss('POST', '/redirects', { from: '/old-guide', to: '/blog/guide' })
+
+    // A renamed draft adds nothing until it is published.
+    await ed('PATCH', `/posts/${post}?draft=true`, { webName: 'tax-guide', _status: 'draft' })
+    expect(await list()).toEqual([['/old-guide', '/blog/guide', true]])
+
+    await ed('PATCH', `/posts/${post}`, { webName: 'tax-guide', _status: 'published' })
+    expect(await list()).toEqual([['/blog/guide', '/blog/tax-guide', true], ['/old-guide', '/blog/tax-guide', true]])
+
+    // Back to the first name: no loop, and nothing points at the old address.
+    await ed('PATCH', `/posts/${post}`, { webName: 'guide', _status: 'published' })
+    expect(await list()).toEqual([['/blog/tax-guide', '/blog/guide', true], ['/old-guide', '/blog/guide', true]])
+
+    // A service too.
+    const service = (await boss('POST', '/services', {
+      ...{ title: 'Visas', webName: 'visas', type: 'main', position: 1, tag: 'T', description: 'D', image },
+      ...{ keyFeatures: [{ text: 'A' }], steps: [{ title: 'A', description: 'B' }], _status: 'published' },
+    })).body.doc.id
+    await boss('PATCH', `/services/${service}`, { webName: 'visa-services', _status: 'published' })
+    expect(await list()).toContainEqual(['/services/visas', '/services/visa-services', true])
+  })
+})

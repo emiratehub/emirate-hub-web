@@ -20,6 +20,7 @@ const LISTS = {
   media:           ['EA', 'EA',  null, null,    'EA',  null,   null,     'EA', 'A'],
   'lead-statuses': ['A',  'A',   null, 'A',     'A',   null,   null,     null, ''],
   users:           ['A',  'A',   null, null,    'A',   null,   null,     null, 'A'],
+  redirects:       ['A',  'A',   null, null,    'A',   null,   null,     null, 'A'],
   'action-log':    ['',   'A',   null, null,    '',    null,   null,     null, ''],
   'import-records': ['',  'A',   null, null,    '',    null,   null,     null, ''],
 } as const
@@ -59,6 +60,7 @@ const data = (list: List): Record<string, unknown> => {
     'legal-pages': { title: name, content: writing('Text') },
     categories: { title: name, position: 1 },
     authors: { name },
+    redirects: { from: `/${randomUUID()}`, to: '/' },
     media: { alt: name },
     'lead-statuses': { title: name, position: 1, outcome: 'none' },
     users: { name, email: `${randomUUID()}@example.com`, password: 'nine quiet lanterns', role: 'editor' },
@@ -147,7 +149,7 @@ it('REQ-002: editors can work on content, and only admins can do the rest', asyn
 it('REQ-004: only admins can unpublish, bin or delete a service', () => checkList('services'), 60_000)
 
 it('REQ-003: only admins can manage accounts and lead statuses, and read the action log', async () => {
-  for (const list of ['users', 'lead-statuses', 'action-log', 'import-records'] as const) await checkList(list)
+  for (const list of ['users', 'lead-statuses', 'action-log', 'import-records', 'redirects'] as const) await checkList(list)
 }, 60_000)
 
 it('REQ-003: editors can change pages, but not settings', async () => {

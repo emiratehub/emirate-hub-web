@@ -27,3 +27,11 @@ test('REQ-076, REQ-077: the page carries the Brand icon, the business details an
   expect(data).toContain('"@type":"BreadcrumbList"')
   expect(data).not.toContain('Emirate Hub')
 })
+
+test('REQ-080: a listed address redirects', async ({ page }) => {
+  const response = await page.request.get('/sample-old-page', { maxRedirects: 0 })
+  expect(response.status()).toBe(308)
+  expect(response.headers().location).toMatch(/\/about$/)
+  await page.goto('/sample-old-page')
+  await expect(page).toHaveURL(/\/about$/)
+})

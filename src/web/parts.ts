@@ -26,6 +26,11 @@ export const parts = {
   posts: (payload: Payload, as: Reader) => readList(payload, 'posts', { ...as, sort: '-publishedOn' }),
   testimonials: (payload: Payload, as: Reader) => readList(payload, 'testimonials', { ...as, sort: 'createdAt' }),
   'legal-pages': (payload: Payload, as: Reader) => readList(payload, 'legal-pages', as),
+  /** REQ-080: admin-only in Payload, so read with its rules off. Only the addresses are kept. */
+  redirects: async (payload: Payload) =>
+    (await payload.find({ collection: 'redirects', overrideAccess: true, depth: 0, limit: 0, pagination: false })).docs.map(
+      ({ from, to, permanent }) => ({ from, to, permanent: permanent !== false }),
+    ),
 }
 
 export type PartName = keyof typeof parts

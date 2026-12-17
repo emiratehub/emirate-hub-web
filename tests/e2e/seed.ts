@@ -85,6 +85,8 @@ const main = async () => {
     titleEnding: 'Sample Company', xAccount: '@samplecompany', googleCode: 'sample-google-code-123', bingCode: 'SAMPLEBING123', keepOut: [{ address: '/sample-hidden' }],
     // REQ-053: made-up tracking IDs, so the browser tests can check nothing loads before Accept.
     tagManager: { on: true, code: 'GTM-TEST1234' }, analytics: { on: true, code: 'G-TEST123456' }, pixel: { on: true, code: '1234567890' } } })
+  // REQ-080: a made-up redirect.
+  await payload.create({ user, collection: 'redirects', data: { from: '/sample-old-page', to: '/about', permanent: true } })
   // REQ-076, REQ-077: made-up business details, logo and icon.
   await payload.updateGlobal({ user, slug: 'brand', data: { logo: pics[0], icon: pics[1] } })
   await payload.updateGlobal({ user, slug: 'search-tracking', data: { business: { type: 'AccountingService', areas: [{ name: 'Sample City' }], latitude: 25.1, longitude: 55.2 } } })
