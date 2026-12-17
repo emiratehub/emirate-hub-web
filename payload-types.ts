@@ -1743,16 +1743,6 @@ export interface HeaderFooter {
 export interface Brand {
   id: string;
   /**
-   * In the header, and for search engines.
-   */
-  logo?: (string | null) | Media;
-  logoPhone?: (string | null) | Media;
-  logoTablet?: (string | null) | Media;
-  /**
-   * A square PNG, at least 512 × 512 pixels. Also used on phone home screens.
-   */
-  icon?: (string | null) | Media;
-  /**
    * Buttons and coloured words.
    */
   primary: string;
@@ -1771,6 +1761,16 @@ export interface Brand {
   warmBackground: string;
   coolBackground: string;
   lines: string;
+  /**
+   * In the header, and for search engines.
+   */
+  logo?: (string | null) | Media;
+  logoPhone?: (string | null) | Media;
+  logoTablet?: (string | null) | Media;
+  /**
+   * A square PNG, at least 512 × 512 pixels. Also used on phone home screens.
+   */
+  icon?: (string | null) | Media;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
@@ -2406,10 +2406,6 @@ export interface HeaderFooterSelect<T extends boolean = true> {
  * via the `definition` "brand_select".
  */
 export interface BrandSelect<T extends boolean = true> {
-  logo?: T;
-  logoPhone?: T;
-  logoTablet?: T;
-  icon?: T;
   primary?: T;
   heading?: T;
   text?: T;
@@ -2420,6 +2416,10 @@ export interface BrandSelect<T extends boolean = true> {
   warmBackground?: T;
   coolBackground?: T;
   lines?: T;
+  logo?: T;
+  logoPhone?: T;
+  logoTablet?: T;
+  icon?: T;
   updatedAt?: T;
   createdAt?: T;
   globalType?: T;
