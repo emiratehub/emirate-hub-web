@@ -22,8 +22,10 @@ export class NoCopyError extends Error {
 
 /** Neither source could be read. The website shows its "try again" page (Q10). */
 export class NoContentError extends Error {
-  constructor(name: string, cause: unknown) {
-    super(`content source: neither Payload nor the saved copy could be read for ${name}`, { cause })
+  constructor(name: string, cause: unknown, tried: 'cms' | 'copy' | 'both' = 'both') {
+    // #163: names only what was tried.
+    const what = { cms: 'Payload could not', copy: 'the saved copy could not', both: 'neither Payload nor the saved copy could' }[tried]
+    super(`content source: ${what} be read for ${name}`, { cause })
     this.name = 'NoContentError'
   }
 }
@@ -69,8 +71,8 @@ const within = <R>(read: Promise<R>, ms: number) =>
 /** Reads one piece of content from the chosen source. */
 export const readFrom = async <R>(name: string, { cms, copy, empty }: Ways<R>, { source = contentSource(), timeoutMs = CMS_TIMEOUT_MS, log = console.warn }: Options = {}): Promise<R> => {
   if (source === 'none') return empty
-  if (source === 'cms') return cms().catch((error: unknown) => Promise.reject(new NoContentError(name, error)))
-  if (source === 'copy') return copy().catch((error: unknown) => Promise.reject(new NoContentError(name, error)))
+  if (source === 'cms') return cms().catch((error: unknown) => Promise.reject(new NoContentError(name, error, 'cms')))
+  if (source === 'copy') return copy().catch((error: unknown) => Promise.reject(new NoContentError(name, error, 'copy')))
   try {
     return await within(cms(), timeoutMs)
   } catch {

@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto'
-import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 
 import type { Payload } from 'payload'
@@ -43,6 +43,19 @@ const writeWhole = async (file: string, text: string) => {
  * REQ-068: saves the published content, as a visitor reads it, one file per part, plus `pictures.json`.
  * Everything is read before anything is written, so a failed read changes nothing.
  */
+/**
+ * #163: half-written files left by a crash. One younger than a minute may be another process (an import)
+ * writing right now, so it stays.
+ */
+const removeStaleTemporaries = async (dir: string) => {
+  const cutoff = Date.now() - 60_000
+  for (const name of (await readdir(dir)).filter((n) => n.endsWith('.tmp'))) {
+    const file = path.join(dir, name)
+    const { mtimeMs } = await stat(file).catch(() => ({ mtimeMs: Date.now() }))
+    if (mtimeMs < cutoff) await rm(file, { force: true })
+  }
+}
+
 /** Whether every file of the saved copy is there. */
 export const hasCopy = async (dir = copyDirFrom()) => {
   const files = [...Object.keys(parts), 'pictures'].map((name) => path.join(dir, `${name}.json`))
@@ -72,6 +85,7 @@ export const writeCopy = async (payload: Payload, dir = copyDirFrom()) => {
   const read = await Promise.all(names.map(async (name) => [name, await parts[name](payload, {})] as const))
   const pictures = [...picturesIn(read.map(([, data]) => data))].sort()
   await mkdir(dir, { recursive: true })
+  await removeStaleTemporaries(dir)
   for (const [name, data] of [...read, ['pictures', pictures] as const]) {
     await writeWhole(path.join(dir, `${name}.json`), JSON.stringify(data))
   }
