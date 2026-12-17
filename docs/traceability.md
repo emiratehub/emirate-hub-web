@@ -49,7 +49,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-063 | 0018, 0021 | – | – | – | – | Accepted |
 | REQ-064 | 0018, 0021, 0026 | #88, #89, #104 | #105 | – | `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
 | REQ-065 | 0018 | – | – | – | – | Accepted |
-| REQ-066 | 0029 | #132, #134, #136 | #133, #135, #137 | – | `site-text.spec.ts` › REQ-066 | Accepted |
+| REQ-066 | 0029 | #132, #134, #136, #138 | #133, #135, #137, #139 | – | `site-text.spec.ts` › REQ-066, `no-fixed-text.spec.ts` › REQ-066 | Accepted |
 | REQ-067 | 0029 | #122 | #123 | – | `web/source.spec.ts` › REQ-067 | Accepted |
 | REQ-068 | 0029 | #124 | #125 | – | `web/copy.spec.ts` › REQ-068, `web/site-refresh.spec.ts` › REQ-068, `import/run.spec.ts` › REQ-068 | Accepted |
 | REQ-069 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-069 | Accepted |
@@ -61,7 +61,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-075 | 0029 | – | – | – | – | Accepted |
 | REQ-076 | 0029 | – | – | – | – | Accepted |
 | REQ-077 | 0029 | – | – | – | – | Accepted |
-| REQ-078 | 0029 | – | – | – | – | Accepted |
+| REQ-078 | 0029 | #138 | #139 | – | `service-overview.spec.ts` › REQ-078, `import/lists.spec.ts` › REQ-078 | Accepted |
 | REQ-079 | 0029 | – | – | – | – | Accepted |
 | REQ-080 | 0029 | – | – | – | – | Accepted |
 | REQ-081 | 0029 | – | – | – | – | Accepted |

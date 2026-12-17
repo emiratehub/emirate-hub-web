@@ -13,6 +13,16 @@ const picture = (image: unknown) => {
 }
 const texts = (list: unknown) => ((list as string[] | undefined) ?? []).map((text) => ({ text }))
 
+/**
+ * REQ-078 (ADR-0029 Q29): today's Service Overview rows, from the timeline and authority. The fixed
+ * "Compliance: 100% Guaranteed" row is left out until the owner decides which services can promise it.
+ */
+const overview = (timeline: string, authority: string) => [
+  { label: 'Estimated Turnaround', value: timeline },
+  { label: 'Jurisdiction', value: authority },
+  { label: 'Advisory', value: 'Dedicated Manager' },
+]
+
 /** A web name made from a title, such as `freezone-lifetime-visa`. */
 export const webNameFrom = (title: string) =>
   title
@@ -51,8 +61,7 @@ const mainServices = (copy: Copy): Item[] =>
         description: service.description,
         image: picture(service.image),
         keyFeatures: texts(service.keyFeatures),
-        timeline: service.timeline,
-        authority: service.jurisdiction,
+        overview: overview(service.timeline, service.jurisdiction),
         steps: (service.steps ?? []).map(({ title, description }) => ({ title, description })),
       },
     }))
@@ -84,10 +93,15 @@ const additionalServices = (copy: Copy): Item[] =>
         description: service.description,
         image: stockRef(ADDITIONAL_PICTURE),
         keyFeatures: texts(service.features),
-        ...additionalDetails(webName),
+        ...additionalPage(webName),
       },
     }
   })
+
+const additionalPage = (webName: string) => {
+  const { timeline, authority, steps } = additionalDetails(webName)
+  return { overview: overview(timeline, authority), steps }
+}
 
 export const HERO_OFFER = 'offer:hero'
 

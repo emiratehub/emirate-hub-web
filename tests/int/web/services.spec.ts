@@ -6,7 +6,7 @@ import { relatedServices, serviceDetail, servicePageFor, servicesSections } from
 const pic = (name: string) => ({ url: `http://localhost:3000/api/media/file/${name}`, filename: name, alt: name, width: 10, height: 10 })
 const service = (webName: string, type: string, position: number, extra = {}) =>
   ({ id: webName, title: webName.toUpperCase(), webName, type, position, tag: 'TAG', description: 'D', image: pic(`${webName}.jpg`), keyFeatures: [{ text: 'One' }], ...extra }) as never
-const banking = service('banking', 'main', 2, { timeline: '3 days', authority: 'DED', steps: [{ title: 'Ask', description: 'We talk' }, { title: 'Get', description: 'Done' }] })
+const banking = service('banking', 'main', 2, { overview: [{ label: 'Turnaround', value: '3 days' }, { label: 'Compliance', value: 'Checked', highlight: true }], steps: [{ title: 'Ask', description: 'We talk' }, { title: 'Get', description: 'Done' }] })
 const services = [service('setup', 'main', 1), banking, service('golden-visa', 'main', 3), service('tax', 'main', 4), service('pro', 'additional', 1), service('licence-deal', 'offer', 1)]
 import { SERVICE_WORDS } from '../../../src/import/start-text'
 
@@ -52,16 +52,17 @@ it('REQ-010: only main and additional services have their own page; offers and m
   expect(servicePageFor(null)).toBeNull()
 })
 
-it('REQ-010: a service page shows its timeline, authority and numbered steps, and three other main services', () => {
+it('REQ-010, REQ-078: a service page shows its overview rows as entered, numbered steps, and three other main services', () => {
   expect(serviceDetail(banking, words)).toMatchObject({
-    id: 'banking', title: 'BANKING', timeline: '3 days', jurisdiction: 'DED', featuresHeading: 'Key Highlights:', buttonText: 'LEARN MORE',
+    id: 'banking', title: 'BANKING',
+    overview: [{ label: 'Turnaround', value: '3 days', highlight: false }, { label: 'Compliance', value: 'Checked', highlight: true }], featuresHeading: 'Key Highlights:', buttonText: 'LEARN MORE',
     steps: [{ step: '01', title: 'Ask', description: 'We talk' }, { step: '02', title: 'Get', description: 'Done' }],
   })
   expect(relatedServices(banking, services, words).map((s) => s.id)).toEqual(['setup', 'golden-visa', 'tax'])
 })
 
-it('REQ-015: a service with no timeline or steps shows nothing in their place, not built-in wording', () => {
-  expect(serviceDetail(services[0], words)).toMatchObject({ timeline: '', jurisdiction: '', steps: [] })
+it('REQ-015, REQ-078: a service with no overview rows or steps shows nothing in their place, not built-in wording', () => {
+  expect(serviceDetail(services[0], words)).toMatchObject({ overview: [], steps: [] })
 })
 
 const about = {

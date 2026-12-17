@@ -292,8 +292,8 @@ The import stops if Sanity has a field that isn't listed here (REQ-020, ADR-0025
 | `description` | `services.description` | |
 | `image` | `services.image` | |
 | `keyFeatures` | `services.keyFeatures[].text` | |
-| `timeline` | `services.timeline` | |
-| `jurisdiction` | `services.authority` | |
+| `timeline` | `services.overview[].value` | |
+| `jurisdiction` | `services.overview[].value` | |
 | `steps[].title` | `services.steps[].title` | |
 | `steps[].description` | `services.steps[].description` | |
 | `steps[].step` | | The order of the list is kept instead |

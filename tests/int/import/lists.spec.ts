@@ -123,8 +123,18 @@ it('services keep the web names the CRM knows, and all are main services (ADR-00
   const services = await find('services')
   const main = services.filter((s) => s.type === 'main')
   expect(main.map((s) => [s.webName, s.position])).toEqual([['business-incorporation', 1], ['visa-services', 2]])
-  expect(main[1]).toMatchObject({ description: TRICKY, authority: 'GDRFA', keyFeatures: [{ text: 'Fast' }] })
+  expect(main[1]).toMatchObject({ description: TRICKY, keyFeatures: [{ text: 'Fast' }] })
   expect(typeof main[1].image).toBe('string')
+})
+
+const rows = (service: Record<string, unknown>) =>
+  ((service.overview ?? []) as { label: string; value: string }[]).map((row) => [row.label, row.value])
+
+it('REQ-078: each service gets today\'s overview rows from its timeline and authority, and the import doesn\'t carry "100% Guaranteed"', async () => {
+  const services = await find('services')
+  const main = services.find((s) => s.webName === 'visa-services')!
+  expect(rows(main)).toEqual([['Estimated Turnaround', expect.any(String)], ['Jurisdiction', 'GDRFA'], ['Advisory', 'Dedicated Manager']])
+  expect(JSON.stringify(services.map((s) => s.overview))).not.toContain('Guaranteed')
 })
 
 it('additional services get the page details their pages show today', async () => {
@@ -133,8 +143,8 @@ it('additional services get the page details their pages show today', async () =
     ['hr-payroll-wps', 1, 'draft'],
     ['tax-readiness', 2, 'published'],
   ])
-  expect(extra[1]).toMatchObject({ timeline: '3 - 7 Business Days', authority: 'Federal Tax Authority (FTA)' })
-  expect(extra[0]).toMatchObject({ timeline: '3 - 5 Business Days', authority: 'Dubai & Federal UAE Authorities' })
+  expect(rows(extra[1])).toEqual([['Estimated Turnaround', '3 - 7 Business Days'], ['Jurisdiction', 'Federal Tax Authority (FTA)'], ['Advisory', 'Dedicated Manager']])
+  expect(rows(extra[0])).toEqual([['Estimated Turnaround', '3 - 5 Business Days'], ['Jurisdiction', 'Dubai & Federal UAE Authorities'], ['Advisory', 'Dedicated Manager']])
   expect(extra[0].image).toBeTruthy()
 })
 

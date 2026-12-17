@@ -85,8 +85,19 @@ export const services: CollectionConfig = withDrafts(
         admin: { condition: hasPage },
         fields: [{ name: 'text', label: 'Text', type: 'text', required: true }],
       },
-      { name: 'timeline', label: 'How long it takes', type: 'text', required: true, admin: { condition: hasPage } },
-      { name: 'authority', label: 'Authority or area', type: 'text', required: true, admin: { condition: hasPage } },
+      {
+        // REQ-078 (ADR-0029 Q28): the "Service Overview" box. No rows, no box.
+        name: 'overview',
+        label: 'Service Overview',
+        labels: { singular: 'Row', plural: 'Rows' },
+        type: 'array',
+        admin: { condition: hasPage, description: 'For example "Estimated Turnaround: 3 - 5 Business Days". Leave it empty to hide the box.' },
+        fields: [
+          { name: 'label', label: 'Label', type: 'text', required: true },
+          { name: 'value', label: 'Value', type: 'text', required: true },
+          { name: 'highlight', label: 'Show the value as a badge', type: 'checkbox', defaultValue: false },
+        ],
+      },
       {
         name: 'steps',
         label: 'Steps',
