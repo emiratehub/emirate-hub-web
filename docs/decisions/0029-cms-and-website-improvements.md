@@ -86,6 +86,7 @@ The owner decided every question, in seven rounds recorded in #113 to #119. Roun
 | Q55 | A scheduled publish or unpublish that failed was only in the server log | A "Schedules that failed" box on the admin dashboard, for admins, with the item and the reason, until an admin dismisses it | An email to admins; Leave it in the log |
 | Q56 | A long or Arabic label could overflow the read-article button, the category chips or the service overview rows on a phone | The text wraps and sets its own direction (`dir="auto"`), with no length limits | Length limits in the admin; Cut the text short with "…" |
 | Q57 | A price card's price, tagline, features, badge, icon and popular mark were typed on the Home page, not on its offer, so Services wasn't the single source for offers | Each offer holds its own price card. Home → Prices only picks which offers to show, in order, and only offers with a price can be picked. The import puts Sanity's card details onto the offers | Keep the card details on Home |
+| Q58 | The admin felt cluttered: long pages showed every box at once, every repeating row started open, and 2 of the 4 collapsible sections started open | Every section box sits in a collapsible that starts closed, every repeating row starts closed and shows its first words, and every collapsible starts closed. Done for the whole admin in one place (`src/cms/tidy-admin.ts`), so new fields follow. Saved content keeps its shape | Only the collapsibles and rows close (sections stay open boxes); also start the sidebar groups closed |
 
 Q41 to Q50 were asked with the plan, and the owner's answer ("go on") was taken as the recommended option for each (#121).
 
@@ -93,7 +94,7 @@ Q51 to Q53 were found while closing the phase and answered by the owner on 17 De
 
 Q54 to Q56 were review minors from #158 that needed a choice. The owner answered on 17 December 2026 (#165).
 
-Q57 came from the owner's own walk-through of the admin (#167, A8-1) and was chosen on 18 December 2026 (#168).
+Q57 and Q58 came from the owner's own walk-through of the admin (#167, A8-1 and A8-2) and were chosen on 18 December 2026 (#168, #169).
 
 **Technical calls approved with the plan (#121):**
 - P1. The saved copy lives in `content-copy/` (`CONTENT_COPY_DIR` to change it), kept out of git.

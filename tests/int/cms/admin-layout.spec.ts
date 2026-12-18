@@ -1,0 +1,69 @@
+import type { CollapsibleField, Field } from 'payload'
+import { afterAll, beforeAll, expect, it } from 'vitest'
+
+import { rowTitle } from '../../../src/cms/admin/row-title'
+import { type Cms, startCms } from './helpers'
+
+let cms: Cms
+beforeAll(async () => {
+  cms = await startCms()
+})
+afterAll(() => cms?.stop())
+
+type Found = { where: string; field: Field; parent?: Field }
+const walk = (fields: Field[], where: string, parent?: Field): Found[] =>
+  fields.flatMap((field) => {
+    // Payload's own hidden fields, such as picture sizes and sign-in sessions, never show in the admin.
+    const admin = field.admin as { hidden?: boolean; disabled?: boolean } | undefined
+    if (('hidden' in field && field.hidden) || admin?.hidden || admin?.disabled) return []
+    const name = 'name' in field && field.name ? field.name : field.type
+    const here = { where: `${where}.${name}`, field, parent }
+    const inner = 'fields' in field ? walk(field.fields, here.where, field) : []
+    return [here, ...inner]
+  })
+const everything = () =>
+  [...cms.payload.config.collections, ...cms.payload.config.globals]
+    // Payload's own lists, such as its job queue, are not part of the admin editors use.
+    .filter(({ slug }) => !slug.startsWith('payload-'))
+    .flatMap(({ slug, fields }) => walk(fields, slug))
+
+it('REQ-085: every collapsible section in the admin starts closed', () => {
+  const open = everything().filter(({ field }) => field.type === 'collapsible' && !field.admin?.initCollapsed)
+  expect(open.map(({ where }) => where)).toEqual([])
+})
+
+it('REQ-085: every section box (group) sits in its own collapsible that starts closed and carries its label', () => {
+  const groups = everything().filter(({ field }) => field.type === 'group')
+  expect(groups.length).toBeGreaterThan(20)
+  const loose = groups.filter(({ field, parent }) => parent?.type !== 'collapsible' || parent.fields.length !== 1 || !(parent as CollapsibleField).label || ('label' in field && field.label !== false))
+  expect(loose.map(({ where }) => where)).toEqual([])
+})
+
+it('REQ-085: every repeating list starts with its rows closed, each showing a title', () => {
+  const arrays = everything().filter(({ field }) => field.type === 'array')
+  expect(arrays.length).toBeGreaterThan(10)
+  const open = arrays.filter(({ field }) => field.type === 'array' && (!field.admin?.initCollapsed || !field.admin?.components?.RowLabel))
+  expect(open.map(({ where }) => where)).toEqual([])
+})
+
+it('REQ-085: the saved content keeps its shape, so the Home page still has its sections by name', () => {
+  const home = cms.payload.config.globals.find((g) => g.slug === 'home')!
+  const names = walk(home.fields, 'home').filter(({ field }) => field.type === 'group').map(({ field }) => ('name' in field ? field.name : ''))
+  expect(names).toEqual(expect.arrayContaining(['hero', 'pricing', 'services', 'contact', 'testimonials', 'blog', 'faq', 'seo']))
+})
+
+it('REQ-085: a closed row shows its first words, or its kind and number when it has none', () => {
+  expect(rowTitle({ id: 'x', question: '  How long does a licence take?  ', answer: 'About a week.' }, 'Question', 0)).toBe('How long does a licence take?')
+  expect(rowTitle({ label: 'أرسل طلبك الآن وسيتواصل معك فريق المستشارين لدينا خلال يومين وأكثر من ذلك بكثير' }, 'Row', 1)).toBe('أرسل طلبك الآن وسيتواصل معك فريق المستشارين لدينا خلال يومين…')
+  expect(rowTitle({ id: 'x', text: '' }, 'Line', 2)).toBe('Line 03')
+  expect(rowTitle(undefined, 'Card', 0)).toBe('Card 01')
+})
+
+it('REQ-085: a closed row follows its list\'s own field order, whatever order the values arrive in', () => {
+  const faq = { id: 'x', answer: 'About a week.', question: 'How long does it take?' }
+  expect(rowTitle(faq, 'Question', 0, ['question', 'answer'])).toBe('How long does it take?')
+  const home = cms.payload.config.globals.find((g) => g.slug === 'home')!
+  const questions = walk(home.fields, 'home').find(({ field }) => field.type === 'array' && field.name === 'questions')!.field
+  const label = questions.type === 'array' ? questions.admin?.components?.RowLabel : undefined
+  expect(label).toMatchObject({ clientProps: { singular: 'Question', from: ['question', 'answer'] } })
+})

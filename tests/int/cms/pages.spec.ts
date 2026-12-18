@@ -41,7 +41,10 @@ const publish = (page: string, changes: Data = {}) =>
   ed('POST', `/globals/${page}`, { ...fill(fieldsOf(page)), ...changes, _status: 'published' })
 const seen = async (page: string) => (await cms.call('GET', `/globals/${page}?depth=2`)).body
 const sectionsOf = (page: string) =>
-  fieldsOf(page).filter((f) => f.type === 'group' && f.fields.some((s) => 'name' in s && s.name === 'shown'))
+  // REQ-085: each section sits in a collapsible, so look one level in.
+  fieldsOf(page)
+    .flatMap((f) => (f.type === 'collapsible' ? f.fields : [f]))
+    .filter((f) => f.type === 'group' && f.fields.some((s) => 'name' in s && s.name === 'shown'))
 
 /** #168: an offer's own price card details. */
 const priceCard = (changes: Data = {}) => ({
