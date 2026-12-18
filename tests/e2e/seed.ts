@@ -92,7 +92,7 @@ const main = async () => {
   // REQ-076, REQ-077: made-up business details, logo and icon.
   await payload.updateGlobal({ user, slug: 'brand', data: { logo: pics[0], footerLogo: pics[0], icon: pics[1] } })
   await payload.updateGlobal({ user, slug: 'search-tracking', data: { business: { type: 'AccountingService', areas: [{ name: 'Sample City' }] } } })
-  await payload.updateGlobal({ user, slug: 'company-details', data: { latitude: 25.1, longitude: 55.2 } })
+  await payload.updateGlobal({ user, slug: 'company-details', data: { latitude: 25.1, longitude: 55.2, mapPicture: pics[6] } })
   await payload.updateGlobal({ user,
     slug: 'header-footer',
     data: {
