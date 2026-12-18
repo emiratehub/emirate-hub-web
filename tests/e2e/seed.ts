@@ -142,7 +142,7 @@ const main = async () => {
   // REQ-068: writes the saved copy, which also lists the pictures the website may serve (REQ-069).
   // REQ-066: made-up shared wording. The send button is a 60-character Arabic label (Review Focus 4).
   await payload.updateGlobal({ user, slug: 'site-text', data: { ...published,
-    header: { openMenu: 'Sample open menu', closeMenu: 'Sample close menu', quickContact: 'Sample quick contact', whatsApp: 'Sample chat', whatsAppHelp: 'Sample chat button', call: 'Sample call' },
+    header: { skipLink: 'Sample skip link', openMenu: 'Sample open menu', closeMenu: 'Sample close menu', quickContact: 'Sample quick contact', whatsApp: 'Sample chat', whatsAppHelp: 'Sample chat button', call: 'Sample call' },
     footer: { headOffice: 'Sample office', mapLink: 'Sample map link', quickLinks: 'Sample links', services: 'Sample services heading', hours: 'Sample hours', closed: 'Sample closed', legal: 'Sample legal', social: 'Sample social', instagram: 'Sample Instagram', youtube: 'Sample YouTube', linkedin: 'Sample LinkedIn', facebook: 'Sample Facebook', twitter: 'Sample X' },
     cookieBanner: { title: 'Sample cookies', text: 'A sample cookie question.', reject: 'Reject', accept: 'Accept', settings: 'Sample cookie settings' },
     enquiryForm: { intro: 'A sample form introduction.', service: 'Sample service list', chooseService: 'Sample choose a service', otherBusiness: 'Sample other', name: 'Sample name', email: 'Sample email', countryCode: 'Sample country code', countrySearch: 'Sample country search', noCountry: 'Sample no country', request: 'Sample request', notRobot: 'Sample tick box', submit: ARABIC_60, submitting: 'Sample sending', success: 'Sample sent.', failed: 'Sample failed.',

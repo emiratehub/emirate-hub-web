@@ -21,7 +21,7 @@ export default async function AboutPage() {
   // REQ-015: never published, so there is nothing to show.
   if (!about) {
     // ADR-0029 Q53: with no content source, the empty layout.
-    if (whenMissing() === "empty") return <main />;
+    if (whenMissing() === "empty") return null;
     notFound();
   }
   const sections = aboutSections(about, settings.company, settings.siteText?.footer.closed, settings.siteText?.screenReader);
@@ -34,11 +34,11 @@ export default async function AboutPage() {
   ];
 
   return (
-    <main>
+    <>
       <StructuredData data={schema} />
       {sections.hero && <AboutHero data={sections.hero} />}
       {sections.vision && <OurVision data={sections.vision} />}
       {sections.location && <OfficeLocationMap data={sections.location} />}
-    </main>
+    </>
   );
 }

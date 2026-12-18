@@ -60,9 +60,9 @@ export default async function BlogPostPage({ params }: PageProps) {
   });
 
   return (
-    <main>
+    <>
       <StructuredData data={[breadcrumbSchema, articleSchema]} />
       <BlogDetail blog={blog} content={current.content} relatedBlogs={related} words={words} path={settings.siteText?.screenReader ?? null} linkedInLabel={settings.siteText?.footer.linkedin} />
-    </main>
+    </>
   );
 }

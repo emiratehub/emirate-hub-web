@@ -51,9 +51,9 @@ export default async function ServiceDetailPage({ params }: PageProps) {
   const related = relatedServices(current, all, page.words);
 
   return (
-    <main>
+    <>
       <StructuredData data={[breadcrumbSchema, serviceSchema]} />
       <ServiceDetail service={service} relatedServices={related} words={page.words} />
-    </main>
+    </>
   );
 }

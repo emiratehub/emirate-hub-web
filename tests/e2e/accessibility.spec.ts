@@ -16,17 +16,37 @@ const showEverything = async (page: Page) => {
   await page.waitForTimeout(1500)
 }
 
-for (const path of PAGES) {
-  test(`REQ-064: ${path} has no WCAG 2.2 AA problems that axe can find`, async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: 'reduce' })
+// #200: phones too, where sliders, tap targets and sideways strips differ.
+const SIZES = [{ name: 'computer', width: 1280, height: 800 }, { name: 'phone', width: 390, height: 844 }]
+
+for (const size of SIZES) {
+  for (const path of PAGES) {
+    test(`REQ-064: ${path} has no WCAG 2.2 AA problems that axe can find, on a ${size.name}`, async ({ page }) => {
+      await page.setViewportSize({ width: size.width, height: size.height })
+      await page.emulateMedia({ reducedMotion: 'reduce' })
+      await page.goto(path)
+      await showEverything(page)
+      const { violations } = await new AxeBuilder({ page })
+        .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+        .analyze()
+      expect(violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length}) ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
+    })
+  }
+}
+
+test('REQ-064 (#200): one main area per page, headings in order, and a skip link first', async ({ page }) => {
+  for (const path of PAGES) {
     await page.goto(path)
     await showEverything(page)
-    const { violations } = await new AxeBuilder({ page })
-      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
-      .analyze()
-    expect(violations.map((v) => `${v.id}: ${v.help} (${v.nodes.length}) ${v.nodes.slice(0, 3).map((n) => n.target.join(' ')).join(' | ')}`)).toEqual([])
-  })
-}
+    const { violations } = await new AxeBuilder({ page }).withRules(['landmark-no-duplicate-main', 'landmark-main-is-top-level', 'heading-order']).analyze()
+    expect(violations.map((v) => `${path} ${v.id}`)).toEqual([])
+  }
+  await page.goto('/')
+  await page.keyboard.press('Tab')
+  await expect(page.locator(':focus')).toHaveText('Sample skip link')
+  await page.keyboard.press('Enter')
+  await expect(page.locator('main#main')).toBeFocused()
+})
 
 test('REQ-053: on a phone, the cookie banner leaves the enquiry form\'s send button free to press', async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 667 })

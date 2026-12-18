@@ -73,9 +73,13 @@ export default async function RootLayout({
         <Analytics ids={tracking} />
         <StructuredData data={[business, webSite]} />
         <SiteTextProvider text={settings.siteText}>
+          {/* #200: keyboard users can jump past the header. */}
+          <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[200] focus:rounded-full focus:bg-white focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-gray-900 focus:shadow-lg focus:outline-2 focus:outline-primary">
+            {settings.siteText?.header.skipLink}
+          </a>
           <PageLoader />
           {site && <Navbar data={site} />}
-          <main>{children}</main>
+          <main id="main" tabIndex={-1} className="outline-none">{children}</main>
           {site && <Footer data={site} />}
           <ConsentBanner />
         </SiteTextProvider>

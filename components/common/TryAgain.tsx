@@ -3,7 +3,7 @@
 // details, because those live in Payload too.
 export default function TryAgain({ onRetry }: { onRetry?: () => void }) {
   return (
-    <main
+    <div
       style={{
         minHeight: "100vh",
         display: "flex",
@@ -41,6 +41,6 @@ export default function TryAgain({ onRetry }: { onRetry?: () => void }) {
           Try again
         </button>
       )}
-    </main>
+    </div>
   );
 }

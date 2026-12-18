@@ -9,7 +9,9 @@ export default function GlobalError({ retry }: { retry: () => void }) {
     <html lang="en">
       <body style={{ margin: 0 }}>
         <title>Please try again in a minute</title>
-        <TryAgain onRetry={retry} />
+        <main>
+          <TryAgain onRetry={retry} />
+        </main>
       </body>
     </html>
   );

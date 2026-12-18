@@ -42,7 +42,7 @@ function TestimonialsContent({
 }) {
   const defaultIndex = Math.min(3, Math.max(0, Math.floor(testimonials.length / 2)));
   const [activeIndex, setActiveIndex] = useState<number>(defaultIndex);
-  const avatarRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const avatarRefs = useRef<(HTMLButtonElement | null)[]>([]);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const isInitialMount = useRef(true);
   const isProgrammaticScroll = useRef(false);
@@ -262,20 +262,23 @@ function TestimonialsContent({
               const isActive = index === safeIndex;
 
               return (
-                <div
+                // #200: a button, so the avatars (and the strip they scroll in) work from the keyboard.
+                <button
+                  type="button"
                   key={item.id || index}
                   ref={(el) => {
                     avatarRefs.current[index] = el;
                   }}
                   onClick={() => setActiveIndex(index)}
+                  aria-current={isActive ? "true" : undefined}
                   style={{
                     left: `${item.leftPercent ?? 50}%`,
                     top: `${item.topPercent ?? 53}%`,
                   }}
-                  className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center cursor-pointer z-10 select-none group"
+                  className="absolute -translate-x-1/2 -translate-y-1/2 flex flex-col items-center text-center cursor-pointer z-10 select-none group rounded-full focus:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2"
                 >
                   {/* Interactive Avatar Container with Smooth Zoom in place */}
-                  <motion.div
+                  <motion.span
                     whileHover={{ scale: isActive ? 1.15 : 1.1 }}
                     animate={{
                       scale: isActive ? 1.14 : 0.95,
@@ -285,7 +288,7 @@ function TestimonialsContent({
                       stiffness: 350,
                       damping: 25,
                     }}
-                    className={`relative rounded-full transition-all duration-300 ease-in-out p-0.5 sm:p-1 ${
+                    className={`block relative rounded-full transition-all duration-300 ease-in-out p-0.5 sm:p-1 ${
                       isActive
                         ? "ring-2 ring-primary ring-offset-2 sm:ring-offset-4 ring-offset-white shadow-xl"
                         : "ring-1 ring-gray-200 hover:ring-gray-400 hover:shadow-md opacity-80 hover:opacity-100"
@@ -296,8 +299,8 @@ function TestimonialsContent({
                       <span className="absolute inset-0 rounded-full border border-primary/40 -m-1 sm:-m-1.5 animate-pulse pointer-events-none" />
                     )}
 
-                    <div
-                      className={`relative overflow-hidden rounded-full aspect-square bg-gray-100 ${
+                    <span
+                      className={`block relative overflow-hidden rounded-full aspect-square bg-gray-100 ${
                         "w-16 h-16 sm:w-18 sm:h-18 md:w-22 md:h-22 lg:w-26 lg:h-26"
                       }`}
                     >
@@ -306,29 +309,29 @@ function TestimonialsContent({
                           isActive ? "scale-105" : "grayscale-15 group-hover:grayscale-0"
                         }`}
                       />
-                    </div>
-                  </motion.div>
+                    </span>
+                  </motion.span>
 
                   {/* Customer Name below the Avatar */}
-                  <div
-                    className={`transition-all duration-300 max-w-26.25 sm:max-w-30 md:max-w-32.5 pointer-events-none ${
+                  <span
+                    className={`block transition-all duration-300 max-w-26.25 sm:max-w-30 md:max-w-32.5 pointer-events-none ${
                       isActive ? "mt-4 sm:mt-4.5 md:mt-5" : "mt-2.5 sm:mt-3"
                     }`}
                   >
-                    <p
-                      className={`text-[11px] sm:text-xs md:text-sm font-semibold tracking-tight transition-colors duration-300 truncate ${
+                    <span
+                      className={`block text-[11px] sm:text-xs md:text-sm font-semibold tracking-tight transition-colors duration-300 truncate ${
                         isActive ? "text-primary font-bold scale-105" : "text-gray-600 group-hover:text-gray-900"
                       }`}
                     >
                       {item.name}
-                    </p>
-                    <p className="text-[9px] sm:text-[10px] text-gray-400 truncate hidden sm:block">
+                    </span>
+                    <span className="text-[9px] sm:text-[10px] text-gray-400 truncate hidden sm:block">
                       {item.role && item.company
                         ? `${item.role}, ${item.company}`
                         : item.company || item.role || ""}
-                    </p>
-                  </div>
-                </div>
+                    </span>
+                  </span>
+                </button>
               );
             })}
           </div>

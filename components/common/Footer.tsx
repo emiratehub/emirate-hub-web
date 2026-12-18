@@ -110,12 +110,12 @@ export default function Footer({ data }: FooterProps) {
                     <FiMapPin className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
                   </div>
                   <div className="flex-1 min-w-0">
-                    <h4
+                    <h2
                       style={headingStyle}
                       className="text-xs font-semibold uppercase tracking-wider mb-0.5 sm:mb-1"
                     >
                       {t?.headOffice}
-                    </h4>
+                    </h2>
                     <p
                       style={textStyle}
                       className="text-xs sm:text-sm font-medium leading-snug"
@@ -174,12 +174,12 @@ export default function Footer({ data }: FooterProps) {
           <div className="grid grid-cols-2 gap-6 sm:gap-8 lg:contents">
             {/* Column 2: Quick Links (lg:col-span-2) */}
             <div className="lg:col-span-2 flex flex-col">
-              <h3
+              <h2
                 style={columnTitleStyle}
                 className="text-xs sm:text-sm md:text-base font-semibold uppercase tracking-wider mb-3 sm:mb-5"
               >
                 {t?.quickLinks}
-              </h3>
+              </h2>
               <ul className="space-y-2 sm:space-y-3">
                 {quickLinks.map((link, idx) => (
                   <li key={idx}>
@@ -197,12 +197,12 @@ export default function Footer({ data }: FooterProps) {
 
             {/* Column 3: Core Services (lg:col-span-3) */}
             <div className="lg:col-span-3 flex flex-col">
-              <h3
+              <h2
                 style={columnTitleStyle}
                 className="text-xs sm:text-sm md:text-base font-semibold uppercase tracking-wider mb-3 sm:mb-5"
               >
                 {t?.services}
-              </h3>
+              </h2>
               <ul className="space-y-2 sm:space-y-3">
                 {coreServices.map((service, idx) => (
                   <li key={idx}>
@@ -222,12 +222,12 @@ export default function Footer({ data }: FooterProps) {
           {/* Column 4: Working Hours (hidden on mobile, visible on lg screens) */}
           <div className="hidden lg:flex lg:col-span-2 flex-col justify-between">
             <div>
-              <h3
+              <h2
                 style={columnTitleStyle}
                 className="text-sm sm:text-base font-semibold uppercase tracking-wider mb-5"
               >
                 {t?.hours}
-              </h3>
+              </h2>
               <div className="space-y-2.5 text-xs sm:text-sm font-light mb-6">
                 {hours.map((line) => (
                   <div key={line.days}>
@@ -241,12 +241,12 @@ export default function Footer({ data }: FooterProps) {
             </div>
 
             {legal.length > 0 && <div>
-              <h4
+              <h2
                 style={headingStyle}
                 className="text-xs font-semibold uppercase tracking-wider mb-2"
               >
                 {t?.legal}
-              </h4>
+              </h2>
               <div className="flex flex-col space-y-1.5 text-xs font-light">
                 {legal.map((link) => (
                   <Link key={link.href} href={link.href} style={linkStyle} className="hover:opacity-80 transition-opacity">

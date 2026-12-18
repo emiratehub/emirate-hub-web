@@ -1707,6 +1707,10 @@ export interface SiteText {
   id: string;
   header: {
     /**
+     * The first thing on every page for keyboard users; shows only when it has the keyboard.
+     */
+    skipLink: string;
+    /**
      * Read out by screen readers.
      */
     openMenu: string;
@@ -2472,6 +2476,7 @@ export interface SiteTextSelect<T extends boolean = true> {
   header?:
     | T
     | {
+        skipLink?: T;
         openMenu?: T;
         closeMenu?: T;
         quickContact?: T;

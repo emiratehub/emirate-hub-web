@@ -28,7 +28,7 @@ export default async function ServicesPage() {
   // REQ-015: never published, so there is nothing to show.
   if (!page) {
     // ADR-0029 Q53: with no content source, the empty layout.
-    if (whenMissing() === "empty") return <main />;
+    if (whenMissing() === "empty") return null;
     notFound();
   }
   const sections = servicesSections(page, services, settings.company, settings.siteText?.screenReader);
@@ -52,13 +52,13 @@ export default async function ServicesPage() {
   };
 
   return (
-    <main>
+    <>
       <StructuredData data={[breadcrumbSchema, collectionSchema]} />
       {sections.hero && <ServicesHero data={sections.hero} />}
       <ServicesList services={sections.list} enquireButton={page.words.enquireButton} detailsButton={page.words.detailsButton} />
       {sections.additional && <AdditionalServices data={sections.additional} />}
       {sections.faq && <Questions data={sections.faq} />}
       {sections.cta && <ServicesCta data={sections.cta} />}
-    </main>
+    </>
   );
 }

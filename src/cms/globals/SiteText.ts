@@ -17,6 +17,7 @@ export const siteText: GlobalConfig = pageWithDrafts({
   access: { read: publicPageOrStaff, update: isStaff },
   fields: [
     group('header', 'Header', [
+      line('skipLink', 'Skip to content link', { help: 'The first thing on every page for keyboard users; shows only when it has the keyboard.' }),
       line('openMenu', 'Open menu button', { help: 'Read out by screen readers.' }),
       line('closeMenu', 'Close menu button', { help: 'Read out by screen readers.' }),
       line('quickContact', 'Quick contact buttons, as a group', { help: 'Read out by screen readers.' }),

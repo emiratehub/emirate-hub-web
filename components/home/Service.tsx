@@ -285,19 +285,24 @@ export default function Service({ data: propData }: ServiceProps) {
 
           {/* Smooth Pagination Indicator Dots for small screens */}
           {activeServices.length > 1 && (
-            <div className="flex justify-center items-center gap-2 mt-6">
+            <div className="flex justify-center items-center mt-6">
               {activeServices.map((_, dotIdx) => (
                 <button
                   key={dotIdx}
                   type="button"
                   onClick={() => scrollToCard(dotIdx)}
                   aria-label={`${data.dotLabel} ${dotIdx + 1}`}
-                  className={`h-2 rounded-full transition-all duration-300 cursor-pointer ${
-                    dotIdx === activeMobileIndex
-                      ? "w-8 bg-primary"
-                      : "w-2 bg-gray-300 hover:bg-gray-400"
-                  }`}
-                />
+                  // #200: a 24 x 24 target (WCAG 2.2), with the same small dot inside.
+                  className="group flex h-6 min-w-6 items-center justify-center cursor-pointer"
+                >
+                  <span
+                    className={`h-2 rounded-full transition-all duration-300 ${
+                      dotIdx === activeMobileIndex
+                        ? "w-8 bg-primary"
+                        : "w-2 bg-gray-300 group-hover:bg-gray-400"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
           )}
