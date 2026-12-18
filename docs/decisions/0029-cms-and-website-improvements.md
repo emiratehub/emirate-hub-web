@@ -93,6 +93,8 @@ The owner decided every question, in seven rounds recorded in #113 to #119. Roun
 | Q62 | The header logo was on Brand and the footer logo on Header and footer | Both logos live on Brand | Leave them apart |
 | Q63 | The footer's quick links were the menu's links, typed again | A "same as the menu" tick on Header and footer, on by default; own quick links only when it's off. The import ticks it when Sanity's lists match | Keep typing them twice |
 | Q64 | Search and tracking did four jobs in one long page | One closed section per job, in this order: search results and sharing, business details for Google, pages kept out of search engines, search engine ownership, visitor tracking | Split it into several pages |
+| Q65 | Setting or cancelling a scheduled publish, and dismissing a failed one, weren't in the action log, because Payload saves schedules straight to the database | Each is recorded with the item and when it was due ("Publish on 5 Jan 2027, 09:00 (Dubai)"). Done by replacing the admin's `schedule-publish` server step with one that also writes the entry, and checks sign-in itself | Payload's `jobs.runHooks` setting, which is deprecated and slows every scheduled run |
+| Q66 | Lists with no Versions (Redirects, Accounts, Pictures) lost a change's old value, for example a redirect's old target | The log entry keeps old and new values for those lists' simple boxes, and a deleted item keeps what it was. Passwords, keys and hidden boxes are never kept; long text is cut at 300 characters. Lists with Versions keep only the box names, as before | Add Versions to Redirects |
 
 Q41 to Q50 were asked with the plan, and the owner's answer ("go on") was taken as the recommended option for each (#121).
 
@@ -100,7 +102,7 @@ Q51 to Q53 were found while closing the phase and answered by the owner on 17 De
 
 Q54 to Q56 were review minors from #158 that needed a choice. The owner answered on 17 December 2026 (#165).
 
-Q57 to Q64 came from the owner's own walk-through of the admin (#167, A8-1 to A8-8) and were chosen on 18 December 2026 (#168, #169, #174).
+Q57 to Q66 came from the owner's own walk-through of the admin (#167, A8-1 to A8-10) and were chosen on 18 December 2026 (#168, #169, #174, #176).
 
 **Technical calls approved with the plan (#121):**
 - P1. The saved copy lives in `content-copy/` (`CONTENT_COPY_DIR` to change it), kept out of git.
