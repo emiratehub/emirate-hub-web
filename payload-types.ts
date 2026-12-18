@@ -1834,24 +1834,6 @@ export interface SiteText {
      */
     loading: string;
   };
-  readOut: {
-    /**
-     * Read out, and shown when hovering.
-     */
-    zoomIn: string;
-    /**
-     * Read out, and shown when hovering.
-     */
-    zoomOut: string;
-    /**
-     * Read out, and shown when hovering.
-     */
-    resetZoom: string;
-    /**
-     * Read out by screen readers.
-     */
-    loading: string;
-  };
   notFound: {
     badge: string;
     titleStart: string;
@@ -2564,14 +2546,6 @@ export interface SiteTextSelect<T extends boolean = true> {
         services?: T;
         blog?: T;
         about?: T;
-      };
-  readOut?:
-    | T
-    | {
-        zoomIn?: T;
-        zoomOut?: T;
-        resetZoom?: T;
-        loading?: T;
       };
   readOut?:
     | T

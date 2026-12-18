@@ -91,13 +91,6 @@ export const siteText: GlobalConfig = pageWithDrafts({
       line('resetZoom', 'Map: reset zoom button', { help: 'Read out, and shown when hovering.' }),
       line('loading', 'While a page loads', { help: 'Read out by screen readers.' }),
     ]),
-    // #198 (ADR-0029 Q78): read out by screen readers, and shown when hovering the map buttons.
-    group('readOut', 'Map buttons and loading', [
-      line('zoomIn', 'Map: zoom in button', { help: 'Read out, and shown when hovering.' }),
-      line('zoomOut', 'Map: zoom out button', { help: 'Read out, and shown when hovering.' }),
-      line('resetZoom', 'Map: reset zoom button', { help: 'Read out, and shown when hovering.' }),
-      line('loading', 'While a page loads', { help: 'Read out by screen readers.' }),
-    ]),
     group('notFound', 'Page not found', [
       line('badge', 'Small heading'),
       line('titleStart', 'Heading, first part'),
