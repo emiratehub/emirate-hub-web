@@ -44,6 +44,7 @@ export const services: CollectionConfig = withMoveRedirect(withDrafts(
     admin: {
       group: 'Content',
       useAsTitle: 'title',
+      listSearchableFields: ['title', 'webName', 'description', 'tag'],
       defaultColumns: ['title', 'type', 'position', '_status'],
       description: 'The CRM only accepts enquiries for published services and offers in this list.',
     },

@@ -20,6 +20,7 @@ export const media = ({ mediaDir }: { mediaDir: string }): CollectionConfig => (
   admin: {
     group: 'Content',
     useAsTitle: 'alt',
+    listSearchableFields: ['alt', 'filename'],
     defaultColumns: ['filename', 'alt', 'updatedAt'],
     description: 'Pictures for the website: PNG, JPEG, WebP or AVIF, up to 10 MB.',
   },

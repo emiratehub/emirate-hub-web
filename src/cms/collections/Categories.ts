@@ -10,6 +10,7 @@ export const categories: CollectionConfig = {
   admin: {
     group: 'Content',
     useAsTitle: 'title',
+    listSearchableFields: ['title', 'webName'],
     defaultColumns: ['title', 'position'],
     description: 'The filters on the blog page. A new name shows on every post in the category.',
   },

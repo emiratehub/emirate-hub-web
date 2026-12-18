@@ -282,6 +282,8 @@ export interface Media {
   };
 }
 /**
+ * Blog posts. Published ones show on the Blog page, newest first, and the newest on the home page.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "posts".
  */
@@ -393,6 +395,8 @@ export interface Author {
   deletedAt?: string | null;
 }
 /**
+ * Reviews from customers. Published ones show on the home page, oldest first.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "testimonials".
  */
@@ -1239,6 +1243,8 @@ export interface PayloadMigrationsSelect<T extends boolean = true> {
   createdAt?: T;
 }
 /**
+ * The home page, top to bottom. Services, offers, reviews and posts are in their own lists.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "home".
  */
@@ -1393,6 +1399,8 @@ export interface Home {
   createdAt?: string | null;
 }
 /**
+ * The About page, top to bottom. The address, phone and map picture are in Company details.
+ *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "about".
  */
