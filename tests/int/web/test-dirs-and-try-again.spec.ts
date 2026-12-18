@@ -12,8 +12,11 @@ describe('browser tests keep to their own folders (#205)', () => {
   it('REQ-064: the seed, the build and the test server use .e2e/, unless a folder is already set', () => {
     expect(withE2eDirs({})).toMatchObject({ CONTENT_COPY_DIR: '.e2e/content-copy', MEDIA_DIR: '.e2e/media' })
     expect(withE2eDirs({ MEDIA_DIR: '/elsewhere' }).MEDIA_DIR).toBe('/elsewhere')
+    // As in a copied .env.example, where the folders are left empty.
+    expect(withE2eDirs({ CONTENT_COPY_DIR: '' }).CONTENT_COPY_DIR).toBe('.e2e/content-copy')
     const server = playwrightConfig.webServer as { env?: Record<string, string> }
     expect(server.env).toMatchObject(process.env.CONTENT_COPY_DIR ? {} : E2E_DIRS)
+    expect(server.env?.MEDIA_DIR).toBeTruthy()
     // The seed sets them before Payload starts, and CI builds with them.
     const seed = readFileSync('tests/e2e/seed.ts', 'utf8')
     expect(seed.indexOf('withE2eDirs()')).toBeGreaterThan(0)
