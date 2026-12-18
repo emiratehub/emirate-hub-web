@@ -58,7 +58,7 @@ export default function Questions({ data }: QuestionsProps) {
         {/* Section Header */}
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-10 sm:mb-12 px-4">
           {sectionHeader.badge && (
-            <span className="text-xs md:text-sm font-semibold tracking-[0.25em] text-primary uppercase mb-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20">
+            <span className="text-xs md:text-sm font-semibold tracking-[0.25em] text-primary uppercase mb-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[color-mix(in_srgb,var(--brand-primary)_10%,white)] border border-primary/20">
               <span>{sectionHeader.badge}</span>
             </span>
           )}
