@@ -231,7 +231,7 @@ All were **Accepted** by the owner on 14 December 2026. "Test" means an automate
 | REQ-063 | A named person is alerted when the website, CRM or API is down, or errors rise | Check |
 | REQ-064 | Pages meet the agreed speed and accessibility targets | Test |
 | REQ-065 | There is an editor guide, plus runbooks for releasing, rolling back, restoring and launching | Check |
-| REQ-066 | Every word, picture and link a visitor sees or hears comes from Payload, including buttons, form messages, the 404 page, the cookie banner and screen-reader labels. The one exception is the "try again" page, which shows when no content can be read (ADR-0029 Q80) | Test |
+| REQ-066 | Every word, picture and link a visitor sees or hears comes from Payload, including buttons, form messages, the 404 page, the cookie banner and screen-reader labels. The exceptions are the "try again" page, which shows when no content can be read (ADR-0029 Q80), and the form's icons and phone-code flags, kept with the code (Q86) | Test |
 | REQ-067 | The website reads content through one data layer. `CONTENT_SOURCE` picks `auto`, `cms`, `copy` or `none`; `none` also skips every cache and is for the dev server only (ADR-0029 Q52); the live site refuses `none` | Test |
 | REQ-068 | Every publish saves a copy of all published content as files. In `auto`, the copy is used when Payload doesn't answer within 3 seconds, and that is logged. If neither can be read, the "try again" page shows | Test |
 | REQ-069 | Published pictures load when the database is down. Pictures used only in drafts stay private | Test |

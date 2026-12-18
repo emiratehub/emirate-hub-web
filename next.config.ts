@@ -29,14 +29,6 @@ const nextConfig: NextConfig = {
       permanent: false,
     },
   ],
-  images: {
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "images.unsplash.com",
-      },
-    ],
-  },
 };
 
 const withCms = withPayload(nextConfig, { devBundleServerPackages: false });

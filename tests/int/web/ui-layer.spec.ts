@@ -41,7 +41,16 @@ it('REQ-066 (#199, ADR-0011): components take no colour settings; colours come f
 
 it('REQ-066 (#199, Q85): the phone-code flags come from our own site, one for every country', async () => {
   const { ALL_COUNTRIES } = await import('../../../lib/countries')
-  const missing = ALL_COUNTRIES.filter(({ code }) => !statSync(`public/flags/${code.toLowerCase()}.png`, { throwIfNoEntry: false }))
+  const missing = ALL_COUNTRIES.filter(({ code }) => !statSync(`assets/flags/${code.toLowerCase()}.png`, { throwIfNoEntry: false }))
   expect(missing).toEqual([])
   expect(files('components').filter((path) => /flagcdn/.test(readFileSync(path, 'utf8')))).toEqual([])
+})
+
+it('REQ-066 (#199, Q86): the website serves a flag, and nothing else, from /flags', async () => {
+  const { GET } = await import('../../../app/(site)/flags/[file]/route')
+  const ask = (file: string) => GET(new Request(`http://localhost/flags/${file}`), { params: Promise.resolve({ file }) })
+  const flag = await ask('ae.png')
+  expect(flag.status).toBe(200)
+  expect(flag.headers.get('content-type')).toBe('image/png')
+  for (const file of ['zz.png', '../../package.json', 'ae.svg']) expect((await ask(file)).status, file).toBe(404)
 })
