@@ -67,3 +67,4 @@ Each requirement has a permanent ID that is never reused.
 | REQ-082 | Posts pick an author from an Authors list (name, photo, role, short bio, LinkedIn), shown on the post; existing names are moved over | Owner, 17 December 2026 (#113 to #119) | 4B | Done |
 | REQ-083 | Starter Privacy Policy and Terms exist as unpublished drafts in the practice CMS, marked as needing a qualified check | Owner, 17 December 2026 (#113 to #119) | 4B | Done |
 | REQ-084 | The ten import problems listed in #77 are fixed | Owner, 17 December 2026 (#113 to #119) | 4B | Done |
+| REQ-085 | The admin is tidy: every section and every repeating row starts closed, and a closed row shows its first words | Owner, 18 December 2026 (#167) | 4B | Done |

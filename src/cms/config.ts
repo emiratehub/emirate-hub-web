@@ -32,6 +32,7 @@ import { withPreview } from './preview'
 import { copyDirFrom } from '../web/copy'
 import { mediaDirFrom } from './media-dir'
 import { withRefresh } from './refresh'
+import { withTidyAdmin } from './tidy-admin'
 import { writingBox } from './writing-box'
 
 const root = process.cwd()
@@ -100,5 +101,5 @@ export const cmsConfig = (
     jobs: { autoRun: [{ cron: '* * * * *', queue: 'default' }], shouldAutoRun: () => runSchedules },
     typescript: { outputFile: path.resolve(root, 'payload-types.ts') },
   }
-  return buildConfig(withActionLog(withRefresh({ copyDir, siteUrl })(withPreview(siteUrl)(withAtOnce(withInUseCheck(extend(config)))))))
+  return buildConfig(withTidyAdmin(withActionLog(withRefresh({ copyDir, siteUrl })(withPreview(siteUrl)(withAtOnce(withInUseCheck(extend(config))))))))
 }

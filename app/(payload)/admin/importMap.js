@@ -1,3 +1,4 @@
+import { RowTitle as RowTitle_5facd079d76eece2c8fe51acca50b49f } from '../../../src/cms/admin/RowTitle'
 import { SearchPreview as SearchPreview_a0eb96981279e40a501c6a5581c8b3ac } from '../../../src/cms/admin/SearchPreview'
 import { RscEntryLexicalCell as RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
 import { RscEntryLexicalField as RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e } from '@payloadcms/richtext-lexical/rsc'
@@ -19,6 +20,7 @@ import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } f
 
 /** @type import('payload').ImportMap */
 export const importMap = {
+  "/src/cms/admin/RowTitle#RowTitle": RowTitle_5facd079d76eece2c8fe51acca50b49f,
   "/src/cms/admin/SearchPreview#SearchPreview": SearchPreview_a0eb96981279e40a501c6a5581c8b3ac,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalCell": RscEntryLexicalCell_44fe37237e0ebf4470c9990d8cb7b07e,
   "@payloadcms/richtext-lexical/rsc#RscEntryLexicalField": RscEntryLexicalField_44fe37237e0ebf4470c9990d8cb7b07e,
