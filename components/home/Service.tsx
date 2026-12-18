@@ -170,7 +170,7 @@ export default function Service({ data: propData }: ServiceProps) {
                     </Link>
 
                     <p
-                      className="text-gray-600 text-lg leading-relaxed font-light mb-6 max-w-xl"
+                      className="text-gray-600 text-lg leading-relaxed font-light mb-6 max-w-xl line-clamp-5"
                     >
                       {service.description}
                     </p>
@@ -260,7 +260,7 @@ export default function Service({ data: propData }: ServiceProps) {
                     </Link>
 
                     <p
-                      className="text-gray-600 text-sm sm:text-base leading-relaxed font-light mb-5"
+                      className="text-gray-600 text-sm sm:text-base leading-relaxed font-light mb-5 line-clamp-5"
                     >
                       {service.description}
                     </p>
