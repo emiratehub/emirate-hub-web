@@ -2,7 +2,7 @@ import type { CollapsibleField, Field } from 'payload'
 import { afterAll, beforeAll, expect, it } from 'vitest'
 
 import { rowTitle } from '../../../src/cms/admin/row-title'
-import { type Cms, startCms } from './helpers'
+import { addStaff, type Cms, startCms } from './helpers'
 
 let cms: Cms
 beforeAll(async () => {
@@ -66,4 +66,13 @@ it('REQ-085: a closed row follows its list\'s own field order, whatever order th
   const questions = walk(home.fields, 'home').find(({ field }) => field.type === 'array' && field.name === 'questions')!.field
   const label = questions.type === 'array' ? questions.admin?.components?.RowLabel : undefined
   expect(label).toMatchObject({ clientProps: { singular: 'Question', from: ['question', 'answer'] } })
+})
+
+it('REQ-050, REQ-085 (#172): the action log still names a changed section by its label, not its inner name', async () => {
+  const { boss } = await addStaff(cms)
+  const card = { tagline: 'For new firms', icon: 'briefcase', priceLabel: 'Starting at', price: 3999, features: [{ text: 'A licence' }] }
+  const { body } = await boss('POST', '/services', { title: 'Mainland deal', type: 'offer', position: 1, card, _status: 'published' })
+  await boss('PATCH', `/services/${body.doc.id}`, { card: { ...card, price: 4999 }, _status: 'published' })
+  const { docs } = await cms.payload.find({ collection: 'action-log', where: { itemId: { equals: body.doc.id } }, sort: '-createdAt', limit: 1 })
+  expect(docs[0].fields).toEqual(['Price card'])
 })
