@@ -1614,20 +1614,18 @@ export interface BlogPage {
   id: string;
   words: {
     allTopics: string;
-    minRead: string;
     showAll: string;
     featured: string;
     readArticle: string;
-    shareArticle: string;
-    copyLink: string;
-    linkCopied: string;
-    copiedNotice: string;
-    shareThis: string;
-    shareLinkedIn: string;
-    shareX: string;
+    /**
+     * Also used on each post.
+     */
+    minRead: string;
+    contents: string;
     takeaways: string;
     aboutAuthor: string;
     backLink: string;
+    allArticles: string;
     helpBadge: string;
     helpTitle: string;
     helpText: string;
@@ -1635,8 +1633,13 @@ export interface BlogPage {
     helpPoint2: string;
     helpPoint3: string;
     helpButton: string;
-    contents: string;
-    allArticles: string;
+    shareArticle: string;
+    copyLink: string;
+    linkCopied: string;
+    copiedNotice: string;
+    shareThis: string;
+    shareLinkedIn: string;
+    shareX: string;
   };
   hero?: {
     /**
@@ -2342,20 +2345,15 @@ export interface BlogPageSelect<T extends boolean = true> {
     | T
     | {
         allTopics?: T;
-        minRead?: T;
         showAll?: T;
         featured?: T;
         readArticle?: T;
-        shareArticle?: T;
-        copyLink?: T;
-        linkCopied?: T;
-        copiedNotice?: T;
-        shareThis?: T;
-        shareLinkedIn?: T;
-        shareX?: T;
+        minRead?: T;
+        contents?: T;
         takeaways?: T;
         aboutAuthor?: T;
         backLink?: T;
+        allArticles?: T;
         helpBadge?: T;
         helpTitle?: T;
         helpText?: T;
@@ -2363,8 +2361,13 @@ export interface BlogPageSelect<T extends boolean = true> {
         helpPoint2?: T;
         helpPoint3?: T;
         helpButton?: T;
-        contents?: T;
-        allArticles?: T;
+        shareArticle?: T;
+        copyLink?: T;
+        linkCopied?: T;
+        copiedNotice?: T;
+        shareThis?: T;
+        shareLinkedIn?: T;
+        shareX?: T;
       };
   hero?:
     | T

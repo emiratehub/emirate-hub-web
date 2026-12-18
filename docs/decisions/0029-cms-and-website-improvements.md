@@ -99,6 +99,9 @@ The owner decided every question, in seven rounds recorded in #113 to #119. Roun
 | Q68 | The preview panel changed only after "Save draft", not while typing | Drafts save themselves while someone types, so the panel keeps up. The action log records only "Save draft" clicks, not these automatic saves | Keep it, with a note to click Save draft |
 | Q69 | Header and footer, Company details and Brand have no drafts, so their preview panel could only show what was already live | Those pages have no preview panel, and say that saving changes the website straight away | Give them drafts and a Publish button |
 | Q70 | The blog page's code made a "featured post" card that its banner never shows | The unused code is removed. The "Featured" label in the blog list stays | Leave it |
+| Q71 | The Services page's 19 "words used on every service" boxes sat in one block, told apart by "Services list:" and "Service page:" at the start of each label | Two closed sections, "On the services list" and "On each service page", without the prefixes. The saved content keeps its shape | Leave one block |
+| Q72 | The Blog page's 24 words boxes mixed the list, each post and sharing in one block | Three closed sections: "On the blog list", "On each post" and "Sharing". The saved content keeps its shape | Leave one block |
+| Q73 | Site text's "Page path" didn't say what it was | Renamed "Breadcrumb (the path at the top of a page)" | Keep the name |
 
 Q41 to Q50 were asked with the plan, and the owner's answer ("go on") was taken as the recommended option for each (#121).
 
@@ -106,7 +109,7 @@ Q51 to Q53 were found while closing the phase and answered by the owner on 17 De
 
 Q54 to Q56 were review minors from #158 that needed a choice. The owner answered on 17 December 2026 (#165).
 
-Q57 to Q70 came from the owner's own walk-through of the admin (#167, A8-1 to A8-14) and were chosen on 18 December 2026 (#168, #169, #174, #176, #180 and the issues after it).
+Q57 to Q73 came from the owner's own walk-through of the admin (#167, A8-1 to A8-19) and were chosen on 18 December 2026 (#168, #169, #174, #176, #180, #182, #186). The owner chose to leave question topics on the Services page as typed text (A8-17): each topic is only a label above its question, not a filter.
 
 **Technical calls approved with the plan (#121):**
 - P1. The saved copy lives in `content-copy/` (`CONTENT_COPY_DIR` to change it), kept out of git.
