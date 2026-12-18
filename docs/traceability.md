@@ -36,7 +36,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-042 | 0013, 0019, 0024 | #48 | #56 | – | `cms/lead-statuses.spec.ts` › REQ-042 | Done |
 | REQ-043 | 0018 | – | – | – | – | Accepted |
 | REQ-044 | 0005 | – | – | – | – | Accepted |
-| REQ-050 | 0018, 0021, 0023, 0024 | #31, #42, #46, #61, #62, #109 | #41, #43, #54, #63, #106, #108 | – | `cms/action-log.spec.ts` › REQ-050, `cms/publishing.spec.ts` › REQ-050, `cms/going-public.spec.ts` › REQ-050, `cms/at-once.spec.ts` › REQ-050, `cms/lead-statuses.spec.ts` › REQ-050 | Done |
+| REQ-050 | 0018, 0021, 0023, 0024 | #31, #42, #46, #61, #62, #109, #172 | #41, #43, #54, #63, #106, #108, #173 | – | `cms/action-log.spec.ts` › REQ-050, `cms/publishing.spec.ts` › REQ-050, `cms/going-public.spec.ts` › REQ-050, `cms/at-once.spec.ts` › REQ-050, `cms/lead-statuses.spec.ts` › REQ-050, `cms/admin-layout.spec.ts` › REQ-050 | Done |
 | REQ-051 | 0018, 0023 | #29, #42 | #37, #43 | – | `cms/password.spec.ts` › REQ-051, `redirects.spec.ts` › REQ-051 | Done |
 | REQ-052 | 0018 | – | – | – | – | Accepted |
 | REQ-053 | 0018, 0021, 0026 | #86, #89, #107 | #101, #105 | – | `web/consent.spec.ts` › REQ-053, `accessibility.spec.ts` › REQ-053, `office-map.spec.ts` › REQ-053 | Done |
@@ -68,4 +68,4 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-082 | 0029 | #146 | #147 | – | `cms/authors.spec.ts` › REQ-082, `web/blog.spec.ts` › REQ-082, `site-text.spec.ts` › REQ-082 | Done |
 | REQ-083 | 0029 | #152 | #153 | – | `cms/legal-drafts.spec.ts` › REQ-083 | Done |
 | REQ-084 | 0029 | #77, #163 | #154, #164 | – | `import/leftovers.spec.ts` › REQ-084, `cms/in-use.spec.ts` › REQ-084 | Done |
-| REQ-085 | 0029 | #169 | #171 | – | `cms/admin-layout.spec.ts` › REQ-085 | Done |
+| REQ-085 | 0029 | #169, #172 | #171, #173 | – | `cms/admin-layout.spec.ts` › REQ-085 | Done |

@@ -17,7 +17,8 @@ const folded = (group: GroupField): Field => {
     type: 'collapsible',
     label,
     admin: { initCollapsed: true, condition, description },
-    fields: [{ ...group, label: false, admin: rest, fields: tidy(group.fields) } as Field],
+    // The label moves to the collapsible; `custom.label` keeps it for the action log (#172).
+    fields: [{ ...group, label: false, custom: { ...group.custom, label }, admin: rest, fields: tidy(group.fields) } as Field],
   } as CollapsibleField
 }
 

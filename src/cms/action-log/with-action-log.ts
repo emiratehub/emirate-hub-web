@@ -60,7 +60,13 @@ const changedFields = (
   flattenedFields
     .filter(({ name }) => name in after && !NOT_LISTED.has(name))
     .filter(({ name }) => comparable(before[name]) !== comparable(after[name]))
-    .map((field) => ('label' in field && typeof field.label === 'string' ? field.label : field.name))
+    .map((field) => fieldLabel(field))
+
+/** A field's label. A section's own label sits in `custom.label`, since its collapsible shows it (#172). */
+const fieldLabel = (field: { name: string; label?: unknown; custom?: Record<string, unknown> }) => {
+  if ('label' in field && typeof field.label === 'string') return field.label
+  return typeof field.custom?.label === 'string' ? field.custom.label : field.name
+}
 
 /** Set by Payload, or by our own endpoint in `publishing.ts`. */
 const restoresVersion = ({ context }: PayloadRequest) =>
