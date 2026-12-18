@@ -10,7 +10,13 @@ const singularOf = (labels: Labels, label: unknown) =>
 
 /** A section box becomes a collapsible that starts closed. Its saved data keeps the same shape. */
 const folded = (group: GroupField): Field => {
-  if (group.label === false) return { ...group, fields: tidy(group.fields) } as Field
+  if (group.label === false) {
+    // #188: a box with no label that only holds sections is just where the data is saved, so it shows no
+    // spacing or lines of its own (`app/(payload)/custom.css`).
+    const container = group.fields.every((field) => field.type === 'collapsible')
+    const admin = container ? { ...group.admin, className: 'section-container' } : group.admin
+    return { ...group, admin, fields: tidy(group.fields) } as Field
+  }
   const { condition, description, ...rest } = group.admin ?? {}
   const label = group.label ?? ('name' in group ? group.name : 'Section')
   return {

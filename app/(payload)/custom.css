@@ -1,0 +1,9 @@
+/* Our own additions to the admin's look. Payload loads its styles in the "payload-default" layer, so these win. */
+
+/* #188: a box that only holds closed sections (for example the Blog page's words) shows no spacing or lines. */
+.group-field.section-container {
+  margin-left: 0;
+  margin-right: 0;
+  padding: 0;
+  border: 0;
+}
