@@ -10,7 +10,7 @@ import { pageWithDrafts } from '../publishing'
 export const home: GlobalConfig = pageWithDrafts({
   slug: 'home',
   label: 'Home page',
-  admin: { group: 'Pages' },
+  admin: { group: 'Pages', description: 'The home page, top to bottom. Services, offers, reviews and posts are in their own lists.' },
   access: { read: publicPageOrStaff, update: isStaff },
   fields: [
     section('hero', 'Top banner', [
@@ -35,7 +35,7 @@ export const home: GlobalConfig = pageWithDrafts({
       line('buttonText', 'Button text'),
       enquiryService(),
       line('swipeHint', 'Hint on phones', { help: 'Tells visitors on a phone they can swipe the picture.' }),
-    ]),
+    ], 'The big pictures and heading at the very top of the home page.'),
     section('pricing', 'Prices', [
       line('badge', 'Small label'),
       line('title', 'Heading (first part)'),
@@ -51,7 +51,7 @@ export const home: GlobalConfig = pageWithDrafts({
       line('featuresHeading', "Words above what's included"),
       line('buttonText', 'Button text'),
       line('currency', 'Currency', { help: 'Shown with every price, for example AED.' }),
-    ]),
+    ], 'The price cards. Each card\'s details are on its offer in the Services list.'),
     section('services', 'Services', [
       line('badge', 'Small label'),
       line('before', 'Heading (first part)'),
@@ -67,7 +67,7 @@ export const home: GlobalConfig = pageWithDrafts({
       line('cardButtonText', 'Button text on each card'),
       line('buttonText', 'Button text'),
       line('dotLabel', 'Dot buttons, read out', { help: 'Read out by screen readers. The service number follows it.' }),
-    ]),
+    ], 'The service slider under the prices. Each service\'s text and picture are in the Services list.'),
     section('contact', 'Enquiry form', [
       line('badge', 'Small label'),
       line('title', 'Heading (first part)'),
@@ -80,14 +80,14 @@ export const home: GlobalConfig = pageWithDrafts({
       line('calloutText', 'Line about free advice'),
       line('privacyText', 'Line about privacy'),
       line('responseText', 'Line about reply time'),
-    ]),
+    ], 'The words around the enquiry form. The form\'s own labels are in Site text.'),
     section('testimonials', 'Testimonials', [
       line('title', 'Heading'),
       lines('text', 'Text'),
       line('buttonText', 'Button text'),
       line('previous', 'Previous button, read out', { help: 'Read out by screen readers.' }),
       line('next', 'Next button, read out', { help: 'Read out by screen readers.' }),
-    ]),
+    ], 'The heading and buttons around the reviews. The reviews themselves are in the Testimonials list.'),
     section('blog', 'Blog', [
       line('title', 'Heading'),
       line('subtitle', 'Line under the heading'),
@@ -97,7 +97,7 @@ export const home: GlobalConfig = pageWithDrafts({
         help: 'Leave it empty to show the newest.',
       }),
       line('buttonText', 'Button text'),
-    ]),
+    ], 'Posts near the bottom of the page. The posts are in the Posts list.'),
     // #192 (ADR-0029 Q76): the Services page look. The small label and heading keep their saved names.
     section('faq', 'Questions', [
       line('title', 'Small label'),
@@ -111,7 +111,7 @@ export const home: GlobalConfig = pageWithDrafts({
         minRows: 1,
         fields: [line('question', 'Question'), lines('answer', 'Answer')],
       },
-    ]),
+    ], 'The questions and answers near the bottom of the page. They look like the Services page\'s questions.'),
     seo({ path: '/', home: true }),
   ],
 })

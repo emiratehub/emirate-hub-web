@@ -13,6 +13,7 @@ export const legalPages: CollectionConfig = withDrafts(
     admin: {
       group: 'Content',
       useAsTitle: 'title',
+      listSearchableFields: ['title', 'webName'],
       defaultColumns: ['title', 'updatedAt', '_status'],
       description: 'Privacy Policy and Terms.',
     },

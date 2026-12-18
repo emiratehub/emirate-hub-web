@@ -13,6 +13,7 @@ export const authors: CollectionConfig = {
   admin: {
     group: 'Content',
     useAsTitle: 'name',
+    listSearchableFields: ['name', 'role'],
     defaultColumns: ['name', 'role'],
     description: 'The people who write posts. A change shows on every post they wrote.',
   },

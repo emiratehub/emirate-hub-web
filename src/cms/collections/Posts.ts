@@ -14,6 +14,8 @@ export const posts: CollectionConfig = withMoveRedirect(withDrafts({
     group: 'Content',
     useAsTitle: 'title',
     defaultColumns: ['title', 'category', 'publishedOn', '_status'],
+    description: 'Blog posts. Published ones show on the Blog page, newest first, and the newest on the home page.',
+    listSearchableFields: ['title', 'webName', 'excerpt', 'tags'],
   },
   defaultSort: '-publishedOn',
   access: {

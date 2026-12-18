@@ -23,7 +23,7 @@ export const servicesPage: GlobalConfig = pageWithDrafts({
       lines('text', 'Text'),
       line('buttonText', 'Button text'),
       ...pictures('picture', 'Background picture'),
-    ]),
+    ], 'The heading and background picture at the top of the Services page.'),
     {
       // REQ-066: the words on the services list and each service page. #186 (ADR-0029 Q71): shown as two
       // closed sections; the saved content keeps its shape.
@@ -72,7 +72,7 @@ export const servicesPage: GlobalConfig = pageWithDrafts({
       line('title', 'Heading (first part)'),
       line('highlight', 'Heading (coloured part)'),
       lines('text', 'Text'),
-    ]),
+    ], 'The cards under the main services. Each one is an additional service in the Services list.'),
     section('faq', 'Questions', [
       line('badge', 'Small label'),
       line('title', 'Heading (first part)'),
@@ -94,13 +94,13 @@ export const servicesPage: GlobalConfig = pageWithDrafts({
       lines('helpText', 'Help box text'),
       line('helpButtonText', 'Help box button text'),
       line('helpWhatsappText', 'Help box WhatsApp button text'),
-    ]),
+    ], 'The questions and answers with a search box. The home page shows its own questions in the same look.'),
     section('banner', 'Bottom banner', [
       line('badge', 'Small label'),
       line('title', 'Heading'),
       lines('text', 'Text'),
       line('buttonText', 'Button text'),
-    ]),
+    ], 'The dark banner with a button at the bottom of the Services page.'),
     seo({ title: ['hero.title', 'hero.highlight'], path: '/services' }),
   ],
 })

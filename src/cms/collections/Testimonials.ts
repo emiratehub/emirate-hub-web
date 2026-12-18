@@ -21,6 +21,8 @@ export const testimonials: CollectionConfig = withDrafts({
     group: 'Content',
     useAsTitle: 'name',
     defaultColumns: ['name', 'company', '_status'],
+    description: 'Reviews from customers. Published ones show on the home page, oldest first.',
+    listSearchableFields: ['name', 'company', 'role', 'quote'],
   },
   access: {
     create: isStaff,

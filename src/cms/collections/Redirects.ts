@@ -36,6 +36,7 @@ export const redirects: CollectionConfig = {
   admin: {
     group: 'Admin',
     useAsTitle: 'from',
+    listSearchableFields: ['from', 'to'],
     defaultColumns: ['from', 'to', 'permanent'],
     description: 'Sends visitors from an old address to a new one. Renaming a published service or post adds one by itself.',
   },

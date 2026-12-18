@@ -58,6 +58,7 @@ export const users = ({ secureCookies }: { secureCookies: boolean }): Collection
   admin: {
     group: 'Admin',
     useAsTitle: 'name',
+    listSearchableFields: ['name', 'email'],
     defaultColumns: ['name', 'email', 'role'],
     description: 'People who can sign in here. These are separate from CRM accounts.',
   },
