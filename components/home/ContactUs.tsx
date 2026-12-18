@@ -1,24 +1,10 @@
-"use client";
-
 import SitePicture from "@/components/common/SitePicture";
-import { motion, Variants } from "framer-motion";
+import Reveal from "@/components/common/Reveal";
 import { LuClock, LuShieldCheck } from "react-icons/lu";
 import ContactForm from "@/components/common/ContactForm";
 import { HomeContactData } from "@/types/home/contact";
 import type { SelectOption } from "@/types/common/contactForm";
 import { ENQUIRY_SECTION } from "@/src/web/enquiry";
-
-const headerVariants: Variants = {
-  hidden: { opacity: 0, y: -20 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.6,
-      ease: "easeOut",
-    },
-  },
-};
 
 interface ContactUsProps {
   data: HomeContactData;
@@ -50,11 +36,8 @@ export default function ContactUs({ data, serviceOptions }: ContactUsProps) {
     >
       <div className="site-container px-4 sm:px-6 md:px-8">
         {/* Top Heading Section */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-60px" }}
-          variants={headerVariants}
+        <Reveal
+          from={-20}
           className="flex flex-col items-center text-center max-w-3xl mx-auto mb-12 md:mb-16"
         >
           {/* Subtitle Badge */}
@@ -80,7 +63,7 @@ export default function ContactUs({ data, serviceOptions }: ContactUsProps) {
           >
             {description}
           </p>
-        </motion.div>
+        </Reveal>
 
         {/* 2-Column Grid: Form first on mobile, Photo second on mobile; Side-by-side on desktop */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch max-w-6xl mx-auto">

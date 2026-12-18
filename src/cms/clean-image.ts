@@ -56,9 +56,14 @@ const cleanImage = async (data: Buffer, name: string) => {
  * Runs before Payload does anything with the file. When a picture is replaced, Payload deletes the
  * old one before its own checks, so anything wrong with the request must be found here.
  */
+/** Set in `context` by server code (never by a visitor) that re-sends a file it read from the picture folder. */
+export const STORED_FILE = 'storedFile'
+
 export const cleanUploadedImage: CollectionBeforeOperationHook = async (hook) => {
-  const { args, operation, overrideAccess, req } = hook
+  const { args, context, operation, overrideAccess, req } = hook
   if (!req.file || (operation !== 'create' && operation !== 'update')) return args
+  // #203: `npm run pictures:sizes` sends back a stored file, cleaned and named when it was uploaded.
+  if (overrideAccess && context?.[STORED_FILE]) return args
   if (!overrideAccess && !isStaff({ req })) return args // Payload refuses it next.
 
   const { alt } = (args as { data: { alt?: unknown } }).data

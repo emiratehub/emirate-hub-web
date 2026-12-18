@@ -55,7 +55,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-069 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-069 | Done |
 | REQ-070 | 0029 | #130, #155, #157 | #131, #156, #158 | – | `web/warm.spec.ts` › REQ-070, `ready-made.spec.ts` › REQ-070, `web/known.spec.ts` › REQ-070 | Done |
 | REQ-071 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-071 | Done |
-| REQ-072 | 0029 | #128 | #129 | – | `cms/picture-sizes.spec.ts` › REQ-072, `web/picture-sources.spec.ts` › REQ-072, `pictures.spec.ts` › REQ-072 | Done |
+| REQ-072 | 0029 | #128, #203 | #129 | – | `cms/picture-sizes.spec.ts` › REQ-072, `cms/missing-sizes.spec.ts` › REQ-072, `web/picture-sources.spec.ts` › REQ-072, `pictures.spec.ts` › REQ-072 | Done |
 | REQ-073 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-073, `search.spec.ts` › REQ-073 | Done |
 | REQ-074 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-074 | Done |
 | REQ-075 | 0029 | #140, #174 | #141, #175 | – | `web/seo.spec.ts` › REQ-075, `search.spec.ts` › REQ-075 | Done |
