@@ -51,7 +51,9 @@ const comparable = (value: unknown) =>
 const withoutAddresses = (sizes: unknown) =>
   Object.values((sizes ?? {}) as Record<string, Doc>).map((size) => ({ ...size, url: undefined }))
 
-const changedFields = (
+type Flattened = SanitizedCollectionConfig['flattenedFields'][number]
+
+const changedOnes = (
   { flattenedFields }: Pick<SanitizedCollectionConfig | SanitizedGlobalConfig, 'flattenedFields'>,
   before: Doc,
   after: Doc,
@@ -60,7 +62,33 @@ const changedFields = (
   flattenedFields
     .filter(({ name }) => name in after && !NOT_LISTED.has(name))
     .filter(({ name }) => comparable(before[name]) !== comparable(after[name]))
-    .map((field) => fieldLabel(field))
+
+const changedFields = (...args: Parameters<typeof changedOnes>) => changedOnes(...args).map((field) => fieldLabel(field))
+
+/** #176 (ADR-0029 Q66): boxes whose values are short enough to keep. Secrets and hidden boxes never are. */
+const KEPT_TYPES = new Set(['text', 'textarea', 'email', 'select', 'radio', 'number', 'checkbox', 'date', 'relationship', 'upload'])
+const SECRET = new Set(['password', 'hash', 'salt', 'apiKey', 'apiKeyIndex', 'enableAPIKey'])
+const keepsValue = (field: Flattened) =>
+  KEPT_TYPES.has(field.type) && !SECRET.has(field.name) && !(field.admin as { hidden?: boolean } | undefined)?.hidden
+
+const MOST = 300
+const textOf = (value: unknown): string | undefined => {
+  if (value === null || value === undefined || value === '') return undefined
+  if (Array.isArray(value)) return value.map(textOf).filter(Boolean).join(', ') || undefined
+  if (typeof value === 'object') return textOf((value as Doc).id) ?? JSON.stringify(value)
+  const text = String(value)
+  return text.length > MOST ? `${text.slice(0, MOST)}…` : text
+}
+
+/** Old and new values, kept only for lists with no Versions, which have nowhere else to keep them. */
+const valuesOf = (collection: SanitizedCollectionConfig, fields: Flattened[], before: Doc, after?: Doc) =>
+  collection.versions
+    ? []
+    : fields.filter(keepsValue).map((field) => ({
+        field: fieldLabel(field),
+        before: textOf(before[field.name]),
+        ...(after && { after: textOf(after[field.name]) }),
+      }))
 
 /** A field's label. A section's own label sits in `custom.label`, since its collapsible shows it (#172). */
 const fieldLabel = (field: { name: string; label?: unknown; custom?: Record<string, unknown> }) => {
@@ -95,6 +123,7 @@ type Noted = {
   moved?: 'binned' | 'restored'
   newPassword: boolean
   newRole: boolean
+  values: { field: string; before?: string; after?: string }[]
 }
 /** One request can change many items, so each has its own note. */
 const notes = (req: PayloadRequest) =>
@@ -114,9 +143,11 @@ const noteBeforeChange: CollectionBeforeChangeHook = async (args) => {
     after.sizes = withoutAddresses(after.sizes)
   }
   const newPicture = collection.upload && req.file ? ['Picture'] : []
+  const changed = changedOnes(collection, before, after)
   notes(req).set(`${collection.slug}:${id}`, {
     item: itemOf(collection, after),
-    fields: [...newPicture, ...changedFields(collection, before, after)],
+    fields: [...newPicture, ...changed.map((field) => fieldLabel(field))],
+    values: valuesOf(collection, changed, before, after),
     wasPublic: await isPublic(req, collection, id),
     savesAs: after._status,
     moved: moved ? (after.deletedAt ? 'binned' : 'restored') : undefined,
@@ -138,9 +169,9 @@ const recordChange: CollectionAfterChangeHook = async ({ collection, data, doc, 
     return doc
   }
 
-  const { item, fields, moved, newPassword, newRole, savesAs, wasPublic } = noted
+  const { item, fields, moved, newPassword, newRole, savesAs, values, wasPublic } = noted
   const save = (action: Action, changed?: string[]) =>
-    record(req, { action, area, ...item, fields: changed })
+    record(req, { action, area, ...item, fields: changed, ...(action === 'changed' && values.length > 0 && { values }) })
 
   if (restoresVersion(req)) {
     await save('version restored', fields)
@@ -171,7 +202,10 @@ const recordDelete: CollectionBeforeDeleteHook = async ({ collection, id, req })
     where: { id: { equals: id } },
     req,
   })
-  if (doc) await record(req, { action: 'deleted', area: areaOf(collection), ...itemOf(collection, doc) })
+  if (!doc) return
+  // #176: with no Versions, what the item was is kept in the entry, so a deleted redirect can be put back.
+  const values = valuesOf(collection, collection.flattenedFields, doc).filter((value) => value.before !== undefined)
+  await record(req, { action: 'deleted', area: areaOf(collection), ...itemOf(collection, doc), ...(values.length > 0 && { values }) })
 }
 
 /**

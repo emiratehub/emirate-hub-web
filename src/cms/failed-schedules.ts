@@ -1,4 +1,6 @@
-import { Forbidden, type CollectionSlug, type GlobalSlug, type Payload, type TypedUser, type Where } from 'payload'
+import { createLocalReq, Forbidden, type CollectionSlug, type GlobalSlug, type Payload, type TypedUser, type Where } from 'payload'
+
+import { recordDismissed } from './action-log/schedules'
 
 /** ADR-0029 Q55: a scheduled publish or unpublish that failed, as the admin dashboard lists it. */
 export type FailedSchedule = {
@@ -78,5 +80,8 @@ export const failedSchedules = async (payload: Payload): Promise<FailedSchedule[
 /** Q55: only an admin can dismiss a failed run, and only a failed one. */
 export const dismissFailedSchedule = async (payload: Payload, user: TypedUser | null, id: string) => {
   if ((user as { role?: string } | null)?.role !== 'admin') throw new Forbidden()
-  await payload.delete({ collection: 'payload-jobs', where: { and: [{ id: { equals: id } }, ...FAILED] }, overrideAccess: true })
+  // #176 (ADR-0029 Q65): the dismissal is recorded in the action log, as the admin who did it.
+  const req = await createLocalReq({ user: user ?? undefined }, payload)
+  const { docs } = await payload.delete({ collection: 'payload-jobs', where: { and: [{ id: { equals: id } }, ...FAILED] }, overrideAccess: true, req })
+  for (const job of docs as unknown as Job[]) await recordDismissed(req, job)
 }
