@@ -174,9 +174,6 @@ export interface Service {
         id?: string | null;
       }[]
     | null;
-  /**
-   * Fill this in to show the offer as a price card on the home page. Leave the price empty if it has no card.
-   */
   card?: {
     price?: number | null;
     /**
@@ -210,9 +207,6 @@ export interface Service {
     badge?: string | null;
     popular?: boolean | null;
   };
-  /**
-   * What people see on Google and in shared links. Empty boxes use the text on the page.
-   */
   seo?: {
     title?: string | null;
     description?: string | null;
@@ -349,9 +343,6 @@ export interface Post {
   publishedOn?: string | null;
   tags?: string[] | null;
   author: string | Author;
-  /**
-   * What people see on Google and in shared links. Empty boxes use the text on the page.
-   */
   seo?: {
     title?: string | null;
     description?: string | null;
@@ -427,9 +418,6 @@ export interface Testimonial {
   picturePhone?: (string | null) | Media;
   pictureTablet?: (string | null) | Media;
   rating: '1' | '2' | '3' | '4' | '5';
-  /**
-   * Where the picture sits in the section, in percent.
-   */
   place: {
     fromLeft: number;
     fromTop: number;
@@ -467,9 +455,6 @@ export interface LegalPage {
    * Used in the web address. Only admins can change it once saved. Use lowercase letters, numbers and hyphens, or leave it empty to make it from the title.
    */
   webName: string;
-  /**
-   * What people see on Google and in shared links. Empty boxes use the text on the page.
-   */
   seo?: {
     title?: string | null;
     description?: string | null;
@@ -518,9 +503,6 @@ export interface LeadStatus {
    */
   isActive?: boolean | null;
   description?: string | null;
-  /**
-   * Use colour codes like #38BDF8.
-   */
   colours: {
     main: string;
     background: string;
@@ -1389,9 +1371,6 @@ export interface Home {
         }[]
       | null;
   };
-  /**
-   * What people see on Google and in shared links. Empty boxes use the text on the page.
-   */
   seo?: {
     title?: string | null;
     description?: string | null;
@@ -1486,9 +1465,6 @@ export interface About {
     mapNote?: string | null;
     showMap?: string | null;
   };
-  /**
-   * What people see on Google and in shared links. Empty boxes use the text on the page.
-   */
   seo?: {
     title?: string | null;
     description?: string | null;
@@ -1592,9 +1568,6 @@ export interface ServicesPage {
     text?: string | null;
     buttonText?: string | null;
   };
-  /**
-   * What people see on Google and in shared links. Empty boxes use the text on the page.
-   */
   seo?: {
     title?: string | null;
     description?: string | null;
@@ -1671,9 +1644,6 @@ export interface BlogPage {
    * Leave it empty to show the newest first.
    */
   highlightedPost?: (string | null) | Post;
-  /**
-   * What people see on Google and in shared links. Empty boxes use the text on the page.
-   */
   seo?: {
     title?: string | null;
     description?: string | null;
@@ -1979,9 +1949,6 @@ export interface SearchTracking {
    * Optional. For example: the code from the Bing Webmaster Tools tag.
    */
   bingCode?: string | null;
-  /**
-   * The address, opening hours, phone and email come from Company details.
-   */
   business: {
     type: 'ProfessionalService' | 'AccountingService' | 'LegalService' | 'FinancialService' | 'LocalBusiness';
     /**
