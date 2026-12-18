@@ -36,7 +36,7 @@ export default async function Home() {
   // REQ-015: never published, so there is nothing to show (no old text in its place).
   if (!home) {
     // ADR-0029 Q53: with no content source, the empty layout.
-    if (whenMissing() === "empty") return <main />;
+    if (whenMissing() === "empty") return null;
     notFound();
   }
   const sections = homeSections(home, { posts, testimonials, blogWords: blogPage?.words ?? null });
@@ -50,7 +50,7 @@ export default async function Home() {
   ];
 
   return (
-    <main>
+    <>
       <StructuredData data={schema} />
       {sections.hero && <Hero data={sections.hero} />}
       {sections.pricing && <PriceCards data={sections.pricing} />}
@@ -59,6 +59,6 @@ export default async function Home() {
       {sections.testimonials && <Testimonials data={sections.testimonials} />}
       {sections.blog && <BlogsAndNews data={sections.blog} />}
       {sections.faq && <Questions data={sections.faq} />}
-    </main>
+    </>
   );
 }

@@ -35,9 +35,9 @@ export default async function BlogPage() {
   };
 
   return (
-    <main>
+    <>
       <StructuredData data={[breadcrumbSchema, blogListingSchema]} />
       <BlogFeed heroData={hero} blogsData={list} words={page?.words ?? null} />
-    </main>
+    </>
   );
 }

@@ -127,7 +127,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
               {data.badge}
             </span>
           )}
-          <h3
+          <h2
             className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight leading-tight mb-4"
           >
             {data.title}{" "}
@@ -138,7 +138,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                 {data.highlightedTitle}
               </span>
             )}
-          </h3>
+          </h2>
           {data.description && (
             <p
               className="text-gray-500 text-sm md:text-base leading-relaxed max-w-2xl font-light"
@@ -216,14 +216,14 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                   </div>
 
                   {/* Title (Guaranteed Single Line) */}
-                  <h4
+                  <h3
                     className={`text-lg sm:text-xl lg:text-[17px] xl:text-xl font-bold tracking-tight truncate whitespace-nowrap mb-2 ${
                       isCenterOrPopular ? "text-white" : "text-gray-900"
                     }`}
                     title={card.title}
                   >
                     {card.title}
-                  </h4>
+                  </h3>
 
                   {/* Short Tagline */}
                   <p

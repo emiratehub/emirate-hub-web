@@ -47,7 +47,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-061 | 0016 | – | – | – | – | Accepted |
 | REQ-062 | 0014, 0018 | – | – | – | – | Accepted |
 | REQ-063 | 0018, 0021 | – | – | – | – | Accepted |
-| REQ-064 | 0018, 0021, 0026 | #88, #89, #104 | #105 | – | `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
+| REQ-064 | 0018, 0021, 0026 | #88, #89, #104, #200 | #105 | – | `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
 | REQ-065 | 0018 | – | – | – | – | Accepted |
 | REQ-066 | 0029 | #132, #134, #136, #138, #155, #165, #190, #191, #192, #198, #199 | #133, #135, #137, #139, #156, #166, #194, #195, #196 | – | `site-text.spec.ts` › REQ-066, `no-fixed-text.spec.ts` › REQ-066, `web/rich-text.spec.ts` › REQ-066, `web/no-fixed-text-code.spec.ts` › REQ-066, `web/lead-problems.spec.ts` › REQ-066, `web/ui-layer.spec.ts` › REQ-066 | Done |
 | REQ-067 | 0029 | #122, #155, #163, #199 | #123, #156, #164 | – | `web/source.spec.ts` › REQ-067, `web/ui-layer.spec.ts` › REQ-067 | Done |
