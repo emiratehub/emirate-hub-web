@@ -8,7 +8,8 @@ type Options = { slug: string; label: string; description: string; read: Access;
 /** REQ-003: a settings page that only admins change. It has no drafts, so a save applies at once. */
 export const adminSettings = ({ description, read, ...page }: Options): GlobalConfig => ({
   ...page,
-  admin: { group: 'Company', description },
+  // ADR-0029 Q69: said on every settings page, which has no drafts and no preview.
+  admin: { group: 'Company', description: `${description} Saving changes the website straight away.` },
   versions: { max: VERSIONS_KEPT },
   access: { read, readVersions: isAdmin, update: isAdmin },
 })

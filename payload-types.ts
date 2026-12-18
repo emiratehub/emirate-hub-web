@@ -1801,7 +1801,7 @@ export interface SiteText {
   createdAt?: string | null;
 }
 /**
- * Used everywhere these details appear. Changes show as soon as you save.
+ * Used everywhere these details appear. Saving changes the website straight away.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "company-details".
@@ -1875,7 +1875,7 @@ export interface CompanyDetail {
   createdAt?: string | null;
 }
 /**
- * Phone, email, address and social links come from Company details; both logos from Brand.
+ * Phone, email, address and social links come from Company details; both logos from Brand. Saving changes the website straight away.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header-footer".
@@ -1911,7 +1911,7 @@ export interface HeaderFooter {
   createdAt?: string | null;
 }
 /**
- * The logos, the browser-tab icon and the colours of the whole website.
+ * The logos, the browser-tab icon and the colours of the whole website. Saving changes the website straight away.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "brand".
@@ -1957,7 +1957,7 @@ export interface Brand {
   createdAt?: string | null;
 }
 /**
- * Used when a page has no search details of its own, and for visitor numbers.
+ * Used when a page has no search details of its own, and for visitor numbers. Saving changes the website straight away.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "search-tracking".

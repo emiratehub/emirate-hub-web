@@ -70,6 +70,9 @@ const restoreAsDraft = (
   },
 })
 
+/** ADR-0029 Q68: drafts save themselves while someone types, so the preview panel keeps up. */
+const AUTOSAVE = { interval: 800, showSaveDraftButton: true }
+
 /** Drafts, earlier versions and a bin for a list. */
 export const withDrafts = (
   collection: CollectionConfig,
@@ -81,7 +84,7 @@ export const withDrafts = (
     ...collection,
     trash: true,
     // REQ-079 (ADR-0029 Q30): publishing and unpublishing can be scheduled.
-    versions: { drafts: { schedulePublish: true }, maxPerDoc: VERSIONS_KEPT },
+    versions: { drafts: { schedulePublish: true, autosave: AUTOSAVE }, maxPerDoc: VERSIONS_KEPT },
     access: { readVersions: isStaff, ...collection.access },
     endpoints: [
       restoreAsDraft(
@@ -146,7 +149,7 @@ export const pageWithDrafts = (global: GlobalConfig): GlobalConfig => {
   return {
     ...global,
     // REQ-079 (ADR-0029 Q30): publishing can be scheduled. Unpublishing stays refused, as by hand.
-    versions: { drafts: { schedulePublish: true }, max: VERSIONS_KEPT },
+    versions: { drafts: { schedulePublish: true, autosave: AUTOSAVE }, max: VERSIONS_KEPT },
     access: { readVersions: isStaff, ...global.access },
     endpoints: [
       restoreAsDraft(

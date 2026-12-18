@@ -2,7 +2,9 @@ import type { Config } from 'payload'
 
 /** ADR-0026 W2: lists and pages the website shows, so they get the Preview button and panel. */
 const COLLECTIONS = ['services', 'posts', 'legal-pages', 'testimonials', 'categories']
-const GLOBALS = ['home', 'about', 'services-page', 'blog-page', 'header-footer', 'company-details', 'brand']
+// ADR-0029 Q69: settings pages (Header and footer, Company details, Brand) have no drafts, so a preview could
+// only show what is already live. They have none.
+const GLOBALS = ['home', 'about', 'services-page', 'blog-page']
 const PAGES: Record<string, string> = { home: '/', about: '/about', 'services-page': '/services', 'blog-page': '/blog' }
 
 /** Where a page or item shows on the website. Anything without its own page previews the home page. */
