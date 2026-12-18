@@ -22,7 +22,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-012 | 0011, 0026 | #81, #89 | #91 | – | `web/brand.spec.ts` › REQ-012 | Done |
 | REQ-013 | 0015 | #30, #39, #42, #155 | #38, #40, #43, #156 | – | `cms/media.spec.ts` › REQ-013 | Done |
 | REQ-014 | 0005, 0026 | #81, #84, #89 | #91, #97 | – | `web/site.spec.ts` › REQ-014, `web/blog.spec.ts` › REQ-014 | Done |
-| REQ-015 | 0005, 0026, 0029 | #82, #83, #84, #88, #89, #109, #114, #124, #204 | #93, #94, #97, #103, #108, #125 | – | `cms/editor-help.spec.ts` › REQ-015, `web/copy.spec.ts` › REQ-015, `web/home.spec.ts` › REQ-015, `web/services.spec.ts` › REQ-015, `web/blog.spec.ts` › REQ-015, `web/no-sanity.spec.ts` › REQ-015 | Done |
+| REQ-015 | 0005, 0026, 0029 | #82, #83, #84, #88, #89, #109, #114, #124, #204, #205 | #93, #94, #97, #103, #108, #125 | – | `cms/editor-help.spec.ts` › REQ-015, `web/test-dirs-and-try-again.spec.ts` › REQ-015, `web/copy.spec.ts` › REQ-015, `web/home.spec.ts` › REQ-015, `web/services.spec.ts` › REQ-015, `web/blog.spec.ts` › REQ-015, `web/no-sanity.spec.ts` › REQ-015 | Done |
 | REQ-020 | 0005, 0025, 0029 | #65, #66, #67, #69, #76, #70, #168, #174, #178, #180 | #71, #72, #73, #75, #78, #79, #170, #175, #179, #181 | – | `import/snapshot.spec.ts` › REQ-020, `import/fields.spec.ts` › REQ-020, `import/compare.spec.ts` › REQ-020 | Done |
 | REQ-021 | 0005, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-021, `import/review.spec.ts` › REQ-021 | Done |
 | REQ-022 | 0014, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-022, `import/review.spec.ts` › REQ-022 | Done |
@@ -47,9 +47,9 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-061 | 0016 | – | – | – | – | Accepted |
 | REQ-062 | 0014, 0018 | – | – | – | – | Accepted |
 | REQ-063 | 0018, 0021 | – | – | – | – | Accepted |
-| REQ-064 | 0018, 0021, 0026 | #88, #89, #104, #200 | #105 | – | `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
+| REQ-064 | 0018, 0021, 0026 | #88, #89, #104, #200, #205 | #105 | – | `web/test-dirs-and-try-again.spec.ts` › REQ-064, `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
 | REQ-065 | 0018 | – | – | – | – | Accepted |
-| REQ-066 | 0029 | #132, #134, #136, #138, #155, #165, #190, #191, #192, #198, #199 | #133, #135, #137, #139, #156, #166, #194, #195, #196 | – | `site-text.spec.ts` › REQ-066, `no-fixed-text.spec.ts` › REQ-066, `web/rich-text.spec.ts` › REQ-066, `web/no-fixed-text-code.spec.ts` › REQ-066, `web/lead-problems.spec.ts` › REQ-066, `web/ui-layer.spec.ts` › REQ-066 | Done |
+| REQ-066 | 0029 | #132, #134, #136, #138, #155, #165, #190, #191, #192, #198, #199, #205 | #133, #135, #137, #139, #156, #166, #194, #195, #196 | – | `web/service-choice.spec.ts` › REQ-066, `web/post-filter.spec.ts` › REQ-066, `site-text.spec.ts` › REQ-066, `no-fixed-text.spec.ts` › REQ-066, `web/rich-text.spec.ts` › REQ-066, `web/no-fixed-text-code.spec.ts` › REQ-066, `web/lead-problems.spec.ts` › REQ-066, `web/ui-layer.spec.ts` › REQ-066 | Done |
 | REQ-067 | 0029 | #122, #155, #163, #199 | #123, #156, #164 | – | `web/source.spec.ts` › REQ-067, `web/ui-layer.spec.ts` › REQ-067 | Done |
 | REQ-068 | 0029 | #124, #157, #163 | #125, #158, #164 | – | `web/copy.spec.ts` › REQ-068, `web/site-refresh.spec.ts` › REQ-068, `import/run.spec.ts` › REQ-068, `web/server-start.spec.ts` › REQ-068 | Done |
 | REQ-069 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-069 | Done |

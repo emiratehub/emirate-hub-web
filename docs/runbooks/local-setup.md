@@ -21,6 +21,7 @@ The website still reads its content from Sanity. Nothing you do in this Payload 
 | Stop the database and **delete** its content | `docker compose down --volumes` |
 | Make another admin, for example if every admin is locked out | `npm run create-admin` |
 | Run the tests (the database must be running) | `npm test` |
+| Run the browser tests, on their own made-up website | With `DATABASE_URL` set to an empty database such as `…/emirate-hub-e2e`: `npm run e2e:seed`, `npm run e2e:build`, then `npm run e2e`. They keep their saved copy and pictures in `.e2e/`, so your own site's `content-copy/` and `media/` are never touched |
 | Update Payload's generated files after changing a collection | `npm run generate:types` and `npm run generate:importmap` |
 
 ## If something goes wrong

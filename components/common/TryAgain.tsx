@@ -1,7 +1,8 @@
 // REQ-015: shown when the database can't be reached and this page has never
 // been read before (for example just after a release). It holds no company
-// details, because those live in Payload too.
-export default function TryAgain({ onRetry }: { onRetry?: () => void }) {
+// details, because those live in Payload too. Its words stay in code (ADR-0029 Q80).
+// #205: in the admin, it says what is wrong, so an editor knows their work is safe.
+export default function TryAgain({ onRetry, forAdmin = false }: { onRetry?: () => void; forAdmin?: boolean }) {
   return (
     <div
       style={{
@@ -22,7 +23,9 @@ export default function TryAgain({ onRetry }: { onRetry?: () => void }) {
         Please try again in a minute
       </h1>
       <p style={{ margin: 0, color: "#4b5563" }}>
-        This page is not available right now.
+        {forAdmin
+          ? "The admin can't reach its database. Nothing you saved is lost. If this keeps happening, the database needs to be restarted."
+          : "This page is not available right now."}
       </p>
       {onRetry && (
         <button
