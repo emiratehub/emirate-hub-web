@@ -66,14 +66,14 @@ it('REQ-010: testimonials and questions keep their text exactly, including quote
   expect(sections().faq?.items?.[0].answer).toBe('It "depends" — تعتمد')
 })
 
-it('REQ-010: the form lists published main services, then additional ones, never offers', () => {
+it('REQ-010 (Q87): the form lists published main services, then additional ones, then offers', () => {
   const services = [
     { title: 'Tax', webName: 'tax-readiness', type: 'additional', position: 1 },
     banking,
     offer,
     { title: 'Visa', webName: 'visa-services', type: 'main', position: 2 },
   ]
-  expect(formChoices(services as never).map((choice) => choice.slug)).toEqual(['visa-services', 'banking', 'tax-readiness'])
+  expect(formChoices(services as never).map((choice) => choice.slug)).toEqual(['visa-services', 'banking', 'tax-readiness', 'uae-business-license'])
 })
 
 it('REQ-015: an empty field shows nothing, not built-in wording', () => {

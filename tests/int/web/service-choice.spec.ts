@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
-import { baseOptionsFrom, matchService, nextCustomOptions, serviceForLead, withoutRepeats } from '../../../components/common/contact-form/service-choice'
+import { baseOptionsFrom, matchService, serviceForLead, withoutRepeats } from '../../../components/common/contact-form/service-choice'
 
 const services = [
   { label: 'Visa Services', value: 'visa-services', slug: 'visa-services', title: 'Visa Services' },
@@ -18,20 +18,17 @@ describe('the enquiry form\'s service list (#205, moved out of ContactForm)', ()
 
   it('REQ-066: a link naming a listed service chooses it, by web name or by title', () => {
     const base = baseOptionsFrom(services, 'Other')
-    expect(matchService({ slug: 'visa-services' }, base)?.value).toBe('visa-services')
-    expect(matchService({ slug: 'visa-services' }, base)?.add).toBeUndefined()
-    expect(matchService({ title: 'Visa services' }, base)?.value).toBe('visa-services')
-    expect(matchService('banking', base)?.value).toBe('banking')
+    expect(matchService({ slug: 'visa-services' }, base)).toBe('visa-services')
+    expect(matchService({ title: 'Visa services' }, base)).toBe('visa-services')
+    expect(matchService('banking', base)).toBe('banking')
     expect(matchService({}, base)).toBeNull()
   })
 
-  it('REQ-066: a service not in the list is added first and chosen, once', () => {
+  it('REQ-066 (Q87): a service that is not in the list picks nothing, and no label is made up', () => {
     const base = baseOptionsFrom(services, 'Other')
-    const result = matchService({ slug: 'golden-visa', title: 'Golden Visa' }, base)!
-    expect(result.value).toBe('golden-visa')
-    const once = nextCustomOptions([], result)
-    const twice = nextCustomOptions(once, result)
-    expect(twice).toEqual([{ label: 'Golden Visa', value: 'golden-visa', slug: 'golden-visa', title: 'Golden Visa' }])
+    expect(matchService({ slug: 'golden-visa', title: 'Golden Visa' }, base)).toBeNull()
+    expect(matchService('golden-visa', base)).toBeNull()
+    expect(base.map((o) => o.label)).not.toContain('Golden Visa')
   })
 
   it('REQ-066: the enquiry carries the chosen service\'s name and web name', () => {

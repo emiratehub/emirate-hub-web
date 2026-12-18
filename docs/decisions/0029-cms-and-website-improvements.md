@@ -115,8 +115,15 @@ The owner decided every question, in seven rounds recorded in #113 to #119. Roun
 | Q84 | The no-fixed-text check accepted any word found anywhere in the content (#198) | A test reads every component and page, and fails on written-in text, screen-reader labels, hover titles or word stand-ins; the try-again pages are the only exception (the editors' preview bar is outside it, like the admin) | Tighten the browser check; both |
 | Q85 | The enquiry form's phone-code flags loaded from an outside site (flagcdn.com) as the page opened, before any cookie choice (#199) | The 198 flags are kept on our own site (52 KB), downloaded once from the same source | Flag emoji; no flags |
 | Q86 | The rule that every picture comes from the admin (REQ-066) and the flags kept on our own site | Flags count like the form's icons: kept with the code in `assets/flags` and served at `/flags/…`. `public/` stays empty | Upload them to Media; no flags |
+| Q87 | The enquiry form's list held main and additional services but not offers, so an offer's button added it for one visit, and an old link could make up a label from a web name (#214) | Published offers join the list, all from the CMS. A link naming something not published picks nothing | Keep offers out, as on the old site; leave it |
+| Q88 | The imported home Questions heading reads "Questions ? Look here." (#214) | The import writes it without the space before "?" | Practice site only; tidy every imported text |
+| Q89 | Company details → latitude and longitude were empty (#214) | The import fills them with the office's position from OpenStreetMap; the client can change them | Practice site only |
+| Q90 | The About map picture shows street names mostly in Arabic, as OpenStreetMap shows local names (#214) | `npm run map:picture` uses CARTO's OpenStreetMap-based tiles, which show English names, with their credit | No street names; keep Arabic names |
+| Q91 | With autosave, the action log would have listed nothing for a later "Save draft" click (#183) | Automatic draft saves join one "draft saved" entry per person and item, listing every box changed; a new one starts after 30 minutes or when someone else saves | Log only "Save draft" clicks |
+| Q92 | framer-motion is still used by the menu, questions, testimonials and page loader (#211) | It stays; they run in the browser anyway, and CSS could change how they look | Move them to CSS |
+| Q93 | Content the audit flagged, such as the About page title (74 characters) (#167) | The client changes content after launch; no change now | Shorten it now |
 
-Q78 to Q86 came from the audit (#167) and were chosen by the owner on 18 December 2026, who picked every finding of the report.
+Q78 to Q86 came from the audit (#167) and were chosen by the owner on 18 December 2026, who picked every finding of the report. Q87 to Q93 are the owner's follow-up choices the same day (#214).
 
 Q41 to Q50 were asked with the plan, and the owner's answer ("go on") was taken as the recommended option for each (#121).
 
