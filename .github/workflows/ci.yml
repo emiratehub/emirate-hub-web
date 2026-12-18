@@ -42,7 +42,8 @@ jobs:
           PAYLOAD_SECRET: only-for-the-browser-tests-and-not-a-real-secret
           SITE_URL: http://localhost:3020
       # REQ-070 (ADR-0029 Q40): the build makes the pages in advance, so it reads the made-up website.
-      - run: npm run build
+      # #205: e2e:build is the normal build with the browser tests' own folders.
+      - run: npm run e2e:build
         env:
           DATABASE_URL: mongodb://127.0.0.1:27018/emirate-hub-e2e?replicaSet=rs0&directConnection=true
           PAYLOAD_SECRET: only-for-the-browser-tests-and-not-a-real-secret

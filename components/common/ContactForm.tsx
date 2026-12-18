@@ -1,20 +1,17 @@
 "use client";
 
-import Image from "next/image";
+import { Suspense, useState } from "react";
+import { FiArrowRight, FiCheckCircle, FiAlertCircle } from "react-icons/fi";
+
 import { useSiteText } from "@/components/common/SiteText";
-import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import {
-  FiArrowRight,
-  FiCheckCircle,
-  FiAlertCircle,
-  FiChevronDown,
-  FiSearch,
-} from "react-icons/fi";
 import { SelectOption } from "@/types/common/contactForm";
 import { ALL_COUNTRIES, CountryOption } from "@/lib/countries";
 import { LeadError, submitContactLead } from "@/lib/api/leads";
-import { ENQUIRY_SECTION } from "@/src/web/enquiry";
+
+import PhoneField from "./contact-form/PhoneField";
+import { serviceForLead } from "./contact-form/service-choice";
+import ServiceFromAddress from "./contact-form/ServiceFromAddress";
+import { useServiceChoice } from "./contact-form/useServiceChoice";
 
 interface ContactFormProps {
   subtitle?: string;
@@ -22,53 +19,9 @@ interface ContactFormProps {
   serviceOptions: SelectOption[];
 }
 
-const COUNTRY_OPTIONS: CountryOption[] = ALL_COUNTRIES;
+const EMPTY = { name: "", email: "", phone: "", request: "", consentData: false };
 
-const normalizeKey = (str?: string | null): string => {
-  if (!str) return "";
-  return str
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-};
-
-const normalizeLabel = (str?: string | null): string => {
-  if (!str) return "";
-  return str
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, " ")
-    .trim();
-};
-
-function ServiceParamListener({
-  onSelectService,
-}: {
-  onSelectService: (service: string | { slug?: string; title?: string }) => void;
-}) {
-  const searchParams = useSearchParams();
-
-  useEffect(() => {
-    const slugParam = searchParams.get("slug");
-    const serviceParam = searchParams.get("service");
-    if (slugParam || serviceParam) {
-      onSelectService({
-        slug: slugParam || undefined,
-        title: serviceParam || undefined,
-      });
-      setTimeout(() => {
-        const contactSection = document.getElementById(ENQUIRY_SECTION);
-        if (contactSection) {
-          contactSection.scrollIntoView({ behavior: "smooth" });
-        }
-      }, 100);
-    }
-  }, [searchParams, onSelectService]);
-
-  return null;
-}
-
+// #205: the service list and the phone box live in ./contact-form.
 export default function ContactForm({
   subtitle,
   className = "",
@@ -76,208 +29,12 @@ export default function ContactForm({
 }: ContactFormProps) {
   const t = useSiteText()?.enquiryForm;
   const otherLabel = t?.otherBusiness ?? "";
-  const [formData, setFormData] = useState({
-    businessActivity: "",
-    name: "",
-    email: "",
-    phone: "",
-    request: "",
-    consentData: false,
-  });
-
-  const [selectedCountry, setSelectedCountry] = useState<CountryOption>(
-    COUNTRY_OPTIONS[0]
-  );
-  const [isCountryOpen, setIsCountryOpen] = useState(false);
-  const [countrySearch, setCountrySearch] = useState("");
-  const countryDropdownRef = useRef<HTMLDivElement>(null);
-
-  const [customOptions, setCustomOptions] = useState<SelectOption[]>([]);
+  const [formData, setFormData] = useState(EMPTY);
+  const { options: allOptions, chosen, setChosen, choose } = useServiceChoice(serviceOptions, otherLabel);
+  const [selectedCountry, setSelectedCountry] = useState<CountryOption>(ALL_COUNTRIES[0]);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState<string | null>(null);
   const [submitError, setSubmitError] = useState<string | null>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (
-        countryDropdownRef.current &&
-        !countryDropdownRef.current.contains(event.target as Node)
-      ) {
-        setIsCountryOpen(false);
-      }
-    };
-    document.addEventListener("mousedown", handleClickOutside);
-    return () => document.removeEventListener("mousedown", handleClickOutside);
-  }, []);
-
-  const filteredCountries = COUNTRY_OPTIONS.filter(
-    (c) =>
-      c.name.toLowerCase().includes(countrySearch.toLowerCase()) ||
-      c.dialCode.includes(countrySearch) ||
-      c.code.toLowerCase().includes(countrySearch.toLowerCase())
-  );
-
-  const baseOptions = useMemo<SelectOption[]>(() => {
-    const list: SelectOption[] = serviceOptions.map((s) => ({
-      label: s.label || s.title || "",
-      value: s.slug || s.value,
-      slug: s.slug || s.value,
-      title: s.title || s.label,
-    }));
-
-    const seenSlugs = new Set<string>();
-    const seenLabels = new Set<string>();
-    const dedupedList: SelectOption[] = [];
-
-    for (const opt of list) {
-      const slugKey = normalizeKey(opt.slug || opt.value);
-      const labelKey = normalizeLabel(opt.label || opt.title);
-      if (!slugKey && !labelKey) continue;
-      if (!seenSlugs.has(slugKey) && !seenLabels.has(labelKey)) {
-        seenSlugs.add(slugKey);
-        seenLabels.add(labelKey);
-        dedupedList.push(opt);
-      }
-    }
-
-    const hasOther = dedupedList.some(
-      (opt) =>
-        normalizeKey(opt.slug || opt.value) === "other-business" ||
-        normalizeLabel(opt.label || opt.title) === "other business"
-    );
-
-    if (!hasOther) {
-      dedupedList.push({
-        label: otherLabel,
-        value: "other-business",
-        slug: "other-business",
-        title: otherLabel,
-      });
-    }
-
-    return dedupedList;
-  }, [serviceOptions, otherLabel]);
-
-  const applyServiceSelection = useCallback(
-    (detail: string | { slug?: string; title?: string }) => {
-      let rawSlug = "";
-      let rawTitle = "";
-
-      if (typeof detail === "string") {
-        const trimmed = detail.trim();
-        if (/\s|[A-Z]/.test(trimmed)) {
-          rawTitle = trimmed;
-          rawSlug = normalizeKey(trimmed);
-        } else {
-          rawSlug = normalizeKey(trimmed);
-          rawTitle = trimmed.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-        }
-      } else if (detail && typeof detail === "object") {
-        rawSlug = (detail.slug || "").trim();
-        rawTitle = (detail.title || "").trim();
-        if (!rawSlug && rawTitle) {
-          rawSlug = normalizeKey(rawTitle);
-        }
-        if (!rawTitle && rawSlug) {
-          rawTitle = rawSlug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-        }
-      }
-
-      if (!rawSlug && !rawTitle) return;
-
-      const normSlug = normalizeKey(rawSlug);
-      const normTitle = normalizeLabel(rawTitle);
-
-      // 1. Try to find an existing match in baseOptions
-      const matched = baseOptions.find((opt: SelectOption) => {
-        const oSlug = normalizeKey(opt.slug || opt.value);
-        const oLabel = normalizeLabel(opt.label || opt.title);
-
-        return (
-          (normSlug && oSlug === normSlug) ||
-          (normTitle && oLabel === normTitle) ||
-          (normSlug && oLabel === normalizeLabel(rawSlug)) ||
-          (normTitle && oSlug === normalizeKey(rawTitle))
-        );
-      });
-
-      if (matched) {
-        // If matched in base options, select it and ensure no duplicate custom option exists
-        setCustomOptions((prev) =>
-          prev.filter((o) => {
-            const sKey = normalizeKey(o.slug || o.value);
-            const lKey = normalizeLabel(o.label || o.title);
-            return sKey !== normSlug && lKey !== normTitle;
-          })
-        );
-        setFormData((prev) => ({
-          ...prev,
-          businessActivity: matched.slug || matched.value,
-        }));
-      } else {
-        // 2. Service does not exist in base options; add it uniquely to custom options
-        const finalSlug = normSlug;
-        const finalLabel =
-          rawTitle ||
-          rawSlug.replace(/-/g, " ").replace(/\b\w/g, (c) => c.toUpperCase());
-
-        setCustomOptions((prev) => {
-          const filtered = prev.filter((o) => {
-            const sKey = normalizeKey(o.slug || o.value);
-            const lKey = normalizeLabel(o.label || o.title);
-            return sKey !== finalSlug && lKey !== normalizeLabel(finalLabel);
-          });
-          return [
-            { label: finalLabel, value: finalSlug, slug: finalSlug, title: finalLabel },
-            ...filtered,
-          ];
-        });
-
-        setFormData((prev) => ({
-          ...prev,
-          businessActivity: finalSlug,
-        }));
-      }
-    },
-    [baseOptions]
-  );
-
-  useEffect(() => {
-    const handleCustomSelect = (e: Event) => {
-      const customEvent = e as CustomEvent<string | { slug?: string; title?: string }>;
-      if (customEvent.detail) {
-        applyServiceSelection(customEvent.detail);
-      }
-    };
-
-    window.addEventListener("select-contact-service", handleCustomSelect);
-    return () => {
-      window.removeEventListener("select-contact-service", handleCustomSelect);
-    };
-  }, [applyServiceSelection]);
-
-  // Combined options guaranteed to have NO duplicate slugs and NO duplicate labels
-  const allOptions = useMemo<SelectOption[]>(() => {
-    const combined = [...customOptions, ...baseOptions];
-    const seenSlugs = new Set<string>();
-    const seenLabels = new Set<string>();
-    const result: SelectOption[] = [];
-
-    for (const opt of combined) {
-      const slugKey = normalizeKey(opt.slug || opt.value);
-      const labelKey = normalizeLabel(opt.label || opt.title);
-
-      if (!slugKey && !labelKey) continue;
-
-      if (!seenSlugs.has(slugKey) && !seenLabels.has(labelKey)) {
-        seenSlugs.add(slugKey);
-        seenLabels.add(labelKey);
-        result.push(opt);
-      }
-    }
-
-    return result;
-  }, [customOptions, baseOptions]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -286,17 +43,7 @@ export default function ContactForm({
     setIsSubmitting(true);
 
     try {
-      const selectedOption = allOptions.find(
-        (opt: SelectOption) => (opt.slug || opt.value) === formData.businessActivity
-      );
-      const resolvedService =
-        selectedOption?.label ||
-        selectedOption?.title ||
-        formData.businessActivity.trim();
-      const resolvedSlug =
-        selectedOption?.slug ||
-        selectedOption?.value ||
-        formData.businessActivity.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-");
+      const { service: resolvedService, slug: resolvedSlug } = serviceForLead(chosen, allOptions);
 
       const rawPhone = formData.phone.trim();
       const formattedPhone = rawPhone
@@ -316,14 +63,8 @@ export default function ContactForm({
       });
 
       setSubmitSuccess(t?.success ?? "");
-      setFormData({
-        businessActivity: "",
-        name: "",
-        email: "",
-        phone: "",
-        request: "",
-        consentData: false,
-      });
+      setFormData(EMPTY);
+      setChosen("");
     } catch (err) {
       // #198 (Q81): only Site text's words for the reason, never the CRM's own message.
       const problem = err instanceof LeadError ? err.problem : "failed";
@@ -336,7 +77,7 @@ export default function ContactForm({
   return (
     <div className={`flex flex-col justify-between ${className}`}>
       <Suspense fallback={null}>
-        <ServiceParamListener onSelectService={applyServiceSelection} />
+        <ServiceFromAddress onSelectService={choose} />
       </Suspense>
       <div>
         {(subtitle ?? t?.intro) && (
@@ -349,8 +90,8 @@ export default function ContactForm({
           {/* Business Activity / Service Dropdown */}
           <div>
             <select
-              value={formData.businessActivity}
-              onChange={(e) => setFormData({ ...formData, businessActivity: e.target.value })}
+              value={chosen}
+              onChange={(e) => setChosen(e.target.value)}
               aria-label={t?.service}
               className="w-full border-b border-gray-300 py-2.5 text-sm text-gray-700 bg-transparent outline-none focus:border-primary cursor-pointer whitespace-nowrap truncate block"
               required
@@ -398,106 +139,13 @@ export default function ContactForm({
           </div>
 
           {/* Phone Number with Interactive Country Selector */}
-          <div
-            ref={countryDropdownRef}
-            className="relative flex items-center border-b border-gray-300 py-2.5 gap-2.5 focus-within:border-primary transition-colors"
-          >
-            <button
-              type="button"
-              onClick={() => {
-                setIsCountryOpen((prev) => !prev);
-                setCountrySearch("");
-              }}
-              aria-label={t && `${t.countryCode} ${selectedCountry.dialCode}`}
-              className="flex items-center gap-1.5 text-sm text-gray-700 hover:text-gray-900 shrink-0 cursor-pointer select-none focus:outline-none pr-1.5 border-r border-gray-200"
-            >
-              <Image
-                // #199 (Q85): our own copy of the flag, so no outside site sees the visitor.
-                src={`/flags/${selectedCountry.code.toLowerCase()}.png`}
-                width={20}
-                height={14}
-                alt={selectedCountry.name}
-                className="w-5 h-3.5 object-cover rounded-[2px] shadow-2xs shrink-0"
-              />
-              <span className="text-xs sm:text-sm font-medium text-gray-700">
-                {selectedCountry.dialCode}
-              </span>
-              <FiChevronDown
-                className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
-                  isCountryOpen ? "rotate-180" : ""
-                }`}
-              />
-            </button>
-
-            {isCountryOpen && (
-              <div className="absolute left-0 top-full mt-1.5 w-68 sm:w-72 bg-white rounded-2xl shadow-xl border border-gray-200/90 z-50 overflow-hidden">
-                {/* Search input */}
-                <div className="p-2.5 border-b border-gray-100 flex items-center gap-2 bg-gray-50/60">
-                  <FiSearch className="w-3.5 h-3.5 text-gray-400 shrink-0 ml-1" />
-                  <input
-                    type="text"
-                    value={countrySearch}
-                    onChange={(e) => setCountrySearch(e.target.value)}
-                    placeholder={t?.countrySearch}
-                    className="w-full text-xs text-gray-700 bg-transparent outline-none placeholder-gray-400"
-                    autoFocus
-                  />
-                </div>
-
-                {/* Country list */}
-                <div className="max-h-52 overflow-y-auto divide-y divide-gray-50">
-                  {filteredCountries.length > 0 ? (
-                    filteredCountries.map((country) => {
-                      const isSelected = country.code === selectedCountry.code;
-                      return (
-                        <button
-                          key={country.code}
-                          type="button"
-                          onClick={() => {
-                            setSelectedCountry(country);
-                            setIsCountryOpen(false);
-                            setCountrySearch("");
-                          }}
-                          className={`w-full px-3.5 py-2.5 text-left flex items-center justify-between gap-2 text-xs sm:text-sm transition-colors cursor-pointer ${
-                            isSelected
-                              ? "bg-primary/8 text-primary font-semibold"
-                              : "text-gray-700 hover:bg-gray-50"
-                          }`}
-                        >
-                          <div className="flex items-center gap-2.5 min-w-0">
-                            <Image
-                              // #199 (Q85): our own copy of the flag, so no outside site sees the visitor.
-                              src={`/flags/${country.code.toLowerCase()}.png`}
-                              width={20}
-                              height={14}
-                              alt={country.name}
-                              className="w-5 h-3.5 object-cover rounded-[2px] shadow-2xs shrink-0"
-                            />
-                            <span className="truncate">{country.name}</span>
-                          </div>
-                          <span className="text-xs text-gray-400 font-medium shrink-0">
-                            {country.dialCode}
-                          </span>
-                        </button>
-                      );
-                    })
-                  ) : (
-                    <div className="px-4 py-3 text-xs text-gray-400 text-center">
-                      {t?.noCountry}
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <input
-              type="tel"
-              placeholder={`${selectedCountry.dialCode} 00 000 0000`}
-              value={formData.phone}
-              onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
-              className="w-full text-sm text-gray-700 outline-none placeholder-gray-400"
-            />
-          </div>
+          <PhoneField
+            value={formData.phone}
+            onChange={(phone) => setFormData({ ...formData, phone })}
+            selected={selectedCountry}
+            onCountry={setSelectedCountry}
+            t={t}
+          />
 
           {/* Your Request */}
           <div>

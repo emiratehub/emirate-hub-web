@@ -2,6 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import path from 'node:path'
 
 import { ALL_COUNTRIES } from '../../lib/countries'
+import { withE2eDirs } from './dirs'
 
 import { expect, test } from '@playwright/test'
 
@@ -9,7 +10,8 @@ import { expect, test } from '@playwright/test'
  * REQ-066: every word a visitor can see or hear comes from Payload. The made-up website's published
  * content is in the saved copy (REQ-068), so any text on a page that isn't in the copy is written in code.
  */
-const copyDir = path.resolve(process.env.CONTENT_COPY_DIR || 'content-copy')
+// #205: the browser tests' own saved copy (tests/e2e/dirs.ts).
+const copyDir = path.resolve(withE2eDirs({ ...process.env }).CONTENT_COPY_DIR!)
 
 const tidy = (text: string) => text.replace(/\s+/g, ' ').trim().toLowerCase()
 

@@ -53,3 +53,6 @@ next-env.d.ts
 
 # The saved copy of published content (REQ-068)
 /content-copy/
+
+# #205: the browser tests' own saved copy and pictures
+/.e2e/

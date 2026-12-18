@@ -8,6 +8,7 @@ import { getPayload } from 'payload'
 import sharp from 'sharp'
 
 import { refreshAll } from '../../src/cms/refresh'
+import { withE2eDirs } from './dirs'
 
 /** 60 characters of Arabic, for the longest button label we expect (Review Focus 4). */
 const ARABIC_60 = 'أرسل طلبك الآن وسيتواصل معك فريق المستشارين لدينا خلال يومين'
@@ -25,6 +26,7 @@ const published = { _status: 'published' } as const
 
 const main = async () => {
   loadEnvConfig(process.cwd(), true)
+  withE2eDirs()
   const { default: config } = await import('../../payload.config')
   const payload = await getPayload({ config })
   if ((await payload.count({ collection: 'services' })).totalDocs > 0) throw new Error('This database already has content. The made-up website goes only into an empty one.')

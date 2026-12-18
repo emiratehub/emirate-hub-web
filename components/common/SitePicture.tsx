@@ -1,6 +1,6 @@
 import type { Ref } from "react";
 
-import { pictureSources } from "@/src/web/picture-sources";
+import { pictureSources } from "../../src/web/picture-sources";
 import type { Picture } from "@/src/web/site";
 
 type Props = {

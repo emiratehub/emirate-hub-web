@@ -26,6 +26,7 @@
     "legal-drafts": "tsx scripts/legal-drafts.ts",
     "prepare": "husky",
     "e2e:seed": "tsx tests/e2e/seed.ts",
+    "e2e:build": "tsx tests/e2e/build.ts",
     "e2e": "playwright test",
     "warm": "tsx scripts/warm.ts"
   },
