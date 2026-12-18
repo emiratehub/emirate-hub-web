@@ -26,8 +26,9 @@ for (const file of readdirSync(copyDir).filter((f) => f.endsWith('.json') && f !
   collect(JSON.parse(readFileSync(path.join(copyDir, file), 'utf8')))
 }
 // Numbers, dates, prices and punctuation are made from content, not written words.
+// "©" counts as punctuation: the footer adds "© <year>" to the typed copyright line (#174, ADR-0029 Q59).
 const madeFromContent = (text: string) =>
-  /^[\d\s.,:;/+\-–—()#%|•·→←↑↓▶◀×✓*&@'"!?“”‘’«»]*$/.test(text) || /^\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec) \d{4}$/.test(text)
+  /^[\d\s.,:;/+\-–—()#%|•·→←↑↓▶◀×✓*&@'"!?“”‘’«»©]*$/.test(text) || /^\d{1,2} (jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec) \d{4}$/.test(text)
 
 // Longest first, so "sample call" is taken out before "call".
 const pieces = [...new Set(strings)].filter((s) => s.length >= 2).sort((a, b) => b.length - a.length)
