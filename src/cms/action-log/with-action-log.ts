@@ -21,7 +21,7 @@ import {
 } from 'payload'
 
 import { actionLog } from '../collections/ActionLog'
-import { type Action, record, recordFailedSignIn } from './record'
+import { type Action, type Entry, personFor, record, recordFailedSignIn } from './record'
 
 type Doc = Record<string, unknown>
 
@@ -94,6 +94,40 @@ const valuesOf = (collection: SanitizedCollectionConfig, fields: Flattened[], be
 const fieldLabel = (field: { name: string; label?: unknown; custom?: Record<string, unknown> }) => {
   if ('label' in field && typeof field.label === 'string') return field.label
   return typeof field.custom?.label === 'string' ? field.custom.label : field.name
+}
+
+/** The admin saves drafts by itself while someone types (ADR-0029 Q68). */
+const isAutosave = ({ query }: PayloadRequest) => query?.autosave === 'true' || query?.autosave === true
+
+const SITTING_MS = 30 * 60 * 1000
+
+/**
+ * #182 (Q68): an automatic save joins the same person's "draft saved" entry for the item, if that is still
+ * the item's latest entry and is under 30 minutes old, so typing makes one entry, not one per pause.
+ * Returns whether it joined one.
+ */
+const joinedAutosave = async (req: PayloadRequest, entry: Entry) => {
+  if (!isAutosave(req) || entry.action !== 'draft saved') return false
+  const sameItem = entry.itemId ? { itemId: { equals: entry.itemId } } : { itemId: { exists: false } }
+  const { docs } = await req.payload.db.find<{ id: string; action: string; person: string; fields?: string[]; createdAt: string }>({
+    collection: 'action-log',
+    where: { and: [{ area: { equals: entry.area } }, sameItem] },
+    sort: '-createdAt',
+    limit: 1,
+    pagination: false,
+    req,
+  })
+  const last = docs[0]
+  if (!last || last.action !== 'draft saved' || last.person !== personFor(req)) return false
+  if (Date.now() - new Date(last.createdAt).getTime() > SITTING_MS) return false
+  const fields = [...new Set([...(last.fields ?? []), ...(entry.fields ?? [])])]
+  await req.payload.db.updateOne({ collection: 'action-log', id: last.id, data: { fields }, req })
+  return true
+}
+
+/** Saves the entry, or adds it to the entry this automatic save belongs with. */
+const recordOrJoin = async (req: PayloadRequest, entry: Entry) => {
+  if (!(await joinedAutosave(req, entry))) await record(req, entry)
 }
 
 /** Set by Payload, or by our own endpoint in `publishing.ts`. */
@@ -171,7 +205,7 @@ const recordChange: CollectionAfterChangeHook = async ({ collection, data, doc, 
 
   const { item, fields, moved, newPassword, newRole, savesAs, values, wasPublic } = noted
   const save = (action: Action, changed?: string[]) =>
-    record(req, { action, area, ...item, fields: changed, ...(action === 'changed' && values.length > 0 && { values }) })
+    recordOrJoin(req, { action, area, ...item, fields: changed, ...(action === 'changed' && values.length > 0 && { values }) })
 
   if (restoresVersion(req)) {
     await save('version restored', fields)
@@ -234,7 +268,7 @@ const recordGlobalChange: GlobalAfterChangeHook = async ({ data, doc, global, pr
     // Pages can't be unpublished, so a save is either a draft or goes public.
     action = req.context.actionLogGlobalStatus === 'published' ? 'published' : 'draft saved'
   }
-  await record(req, { action, area: labelOf(global), fields })
+  await recordOrJoin(req, { action, area: labelOf(global), fields })
   return doc
 }
 

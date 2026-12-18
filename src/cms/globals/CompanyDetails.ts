@@ -12,7 +12,7 @@ const time = (name: string, label: string) => {
 export const companyDetails = adminSettings({
   slug: 'company-details',
   label: 'Company details',
-  description: 'Used everywhere these details appear. Changes show as soon as you save.',
+  description: 'Used everywhere these details appear.',
   read: everyone,
   fields: [
     line('name', 'Name'),

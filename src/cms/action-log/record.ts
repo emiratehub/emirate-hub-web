@@ -30,8 +30,13 @@ const twelveMonthsFromNow = () => {
  * The person is `req.context.actingAs` when set, such as "Content import". Otherwise it's whoever is
  * signed in, or "System" if nobody is, for example for `npm run create-admin`.
  */
-export const record = async (req: PayloadRequest, entry: Entry, person?: Person) => {
+/** The person an entry is written for. */
+export const personFor = (req: PayloadRequest, person?: Person) => {
   const who = person ?? req.user
+  return typeof req.context.actingAs === 'string' ? req.context.actingAs : who ? nameOf(who) : 'System'
+}
+
+export const record = async (req: PayloadRequest, entry: Entry, person?: Person) => {
   const now = new Date().toISOString()
   try {
     // Straight to the database. If `payload.create` fails, it cancels the whole request's
@@ -40,7 +45,7 @@ export const record = async (req: PayloadRequest, entry: Entry, person?: Person)
       collection: 'action-log',
       data: {
         ...entry,
-        person: typeof req.context.actingAs === 'string' ? req.context.actingAs : who ? nameOf(who) : 'System',
+        person: personFor(req, person),
         expiresAt: twelveMonthsFromNow(),
         createdAt: now,
         updatedAt: now,
