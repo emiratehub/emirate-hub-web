@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 import { buildItems } from '../../../src/import/build'
 import { PAGE_SEO } from '../../../src/import/code-texts'
 import type { Copy } from '../../../src/import/copy'
-import { mergeQuestions } from '../../../src/import/pages'
+import { copyrightText, mergeQuestions } from '../../../src/import/pages'
 import { importItems, ref } from '../../../src/import/run'
 import { addPicture, type Cms, startCms } from '../cms/helpers'
 
@@ -15,10 +15,11 @@ afterAll(() => cms?.stop())
 
 it('a settings page can link pictures, though nobody is signed in', async () => {
   const logo = await addPicture(cms)
-  const item = { source: 'logo-test', global: 'header-footer' as const, data: { logo, footerLogo: logo } }
+  // #174 (Q62): both logos are on Brand now.
+  const item = { source: 'logo-test', global: 'brand' as const, data: { logo, footerLogo: logo } }
   const report = await importItems(cms.payload, [item], { write: true })
   expect(report.failed?.error ?? '').not.toMatch(/Logo/)
-  const { docs } = await cms.payload.find({ collection: 'action-log', where: { area: { equals: 'Header and footer' } } })
+  const { docs } = await cms.payload.find({ collection: 'action-log', where: { area: { equals: 'Brand' } } })
   expect(docs.map((entry) => entry.person)).toEqual(report.failed ? [] : ['Content import'])
 })
 
@@ -91,6 +92,18 @@ it("the footer's service links follow the site's own redirects", () => {
       ref('emirateAdditionalServicesSection:tax-readiness'),
     ],
   })
+})
+
+it('REQ-020 (#174): settings land where they live now: copyright without "©" and year, one company name, quick links not typed twice', () => {
+  expect(copyrightText('© 2026 Emirate Hub Corporate Services. All rights reserved.')).toBe('Emirate Hub Corporate Services. All rights reserved.')
+  expect(copyrightText('(c) 2025 Emirate Hub.')).toBe('Emirate Hub.')
+  expect(copyrightText('Emirate Hub.')).toBe('Emirate Hub.')
+  expect(built('settings:company-details')).toMatchObject({ name: 'Emirate Hub' })
+  expect(built('settings:search-tracking')).toMatchObject({ siteName: '', titleEnding: '' })
+  expect(built('settings:header-footer')).toMatchObject({ sameAsMenu: false })
+  const footer = SETTINGS.find((doc) => doc._type === 'emirateFooter')
+  const same = SETTINGS.map((doc) => (doc === footer ? { ...doc, quickLinks: [{ name: 'Home', href: '/' }] } : doc))
+  expect(buildItems(copyOf(same)).find((item) => item.source === 'settings:header-footer')?.data).toMatchObject({ sameAsMenu: true })
 })
 
 it('ADR-0025 R2: a question asked twice becomes one, with both answers', () => {

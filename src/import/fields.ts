@@ -324,7 +324,7 @@ export const FIELDS: Record<string, TypeRules | { dropped: string }> = {
     ...colours('activeLinkColor', 'backgroundColor', 'linkColor', 'mobileIconColor', 'phoneColor'),
   },
   emirateFooter: {
-    logo: to('header-footer.footerLogo'),
+    logo: to('brand.footerLogo'),
     description: to('header-footer.footerText'),
     copyrightText: to('header-footer.copyright'),
     'quickLinks[].name': to('header-footer.quickLinks[].label'),
@@ -344,7 +344,7 @@ export const FIELDS: Record<string, TypeRules | { dropped: string }> = {
     ),
   },
   emirateGlobalSeo: {
-    siteName: to('search-tracking.siteName'),
+    siteName: to('company-details.name'),
     defaultSeoTitle: to('search-tracking.defaultTitle'),
     defaultMetaDescription: to('search-tracking.defaultDescription'),
     defaultOgImageAlt: drop('There is no default sharing picture to describe'),

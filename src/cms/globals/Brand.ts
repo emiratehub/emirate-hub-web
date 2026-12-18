@@ -6,7 +6,7 @@ import { adminSettings, everyone } from './admin-settings'
 export const brand = adminSettings({
   slug: 'brand',
   label: 'Brand',
-  description: 'The logo, the browser-tab icon and the colours of the whole website.',
+  description: 'The logos, the browser-tab icon and the colours of the whole website.',
   read: everyone,
   fields: [
     {
@@ -26,6 +26,8 @@ export const brand = adminSettings({
     colour({ name: 'lines', label: 'Lines and borders', defaultValue: '#E2E8F0' }),
     // REQ-077 (ADR-0029 Q21): uploaded here, not kept in the code.
     ...pictures('logo', 'Logo', { optional: true, help: 'In the header, and for search engines.' }),
+    // #174 (ADR-0029 Q62): every logo in one place.
+    ...pictures('footerLogo', 'Logo in the footer', { optional: true, help: 'Often a white version, for the dark footer.' }),
     picture('icon', 'Browser-tab icon', { optional: true, help: 'A square PNG, at least 512 × 512 pixels. Also used on phone home screens.' }),
   ],
 })

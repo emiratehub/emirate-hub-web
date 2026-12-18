@@ -28,6 +28,8 @@ export type SiteData = {
   footerServices: SiteLink[]
   legal: SiteLink[]
   copyright: string
+  /** The year when the page was made; the footer swaps in the visitor's own (#174). */
+  year: number
   phone: string
   phoneHref: string
   whatsappUrl: string
@@ -76,6 +78,9 @@ export const screensOf = (doc: object | null | undefined, name: string): Picture
   return pictureOf(fields[name], { phone: fields[`${name}Phone`] ?? null, tablet: fields[`${name}Tablet`] ?? null })
 }
 
+/** #174 (ADR-0029 Q59): "©" and the year are added to the typed line, so the year never goes out of date. */
+export const copyrightLine = (text: string, year: number) => [`© ${year}`, text.trim()].filter(Boolean).join(' ')
+
 const joined = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(', ')
 
 /**
@@ -99,14 +104,17 @@ export const siteData = (
   )
   return {
     logo: screensOf(brand, 'logo'),
-    footerLogo: pictureOf(headerFooter.footerLogo),
+    // #174 (ADR-0029 Q62): both logos live on Brand.
+    footerLogo: screensOf(brand, 'footerLogo'),
     menu: links(headerFooter.menu),
     buttonText: headerFooter.buttonText,
     footerText: headerFooter.footerText,
-    quickLinks: links(headerFooter.quickLinks),
+    // #174 (ADR-0029 Q63): the menu's links unless the footer has its own.
+    quickLinks: links(headerFooter.sameAsMenu === true ? headerFooter.menu : headerFooter.quickLinks),
     footerServices: services.map((service) => ({ name: service.title, href: `/services/${service.webName}` })),
     legal: legalPages.map((page) => ({ name: page.title, href: `/${page.webName}` })),
     copyright: headerFooter.copyright,
+    year: new Date().getFullYear(),
     phone: company.phone,
     phoneHref: `tel:${company.phone.replace(/[^\d+]/g, '')}`,
     whatsappUrl: `https://wa.me/${company.whatsapp.replace(/\D/g, '')}`,
