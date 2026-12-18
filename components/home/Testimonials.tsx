@@ -210,7 +210,15 @@ function TestimonialsContent({
           {data.buttonText && (
             <button
               type="button"
-              onClick={() => router.push(data.buttonHref || "/#contact-us")}
+              onClick={() => {
+                // #190: like the other enquiry buttons, scroll there ourselves. When the address already ends in
+                // #contact-us, the browser treats it as the same address and doesn't move.
+                const href = data.buttonHref || "/#contact-us";
+                const target = href.startsWith("/#") ? document.getElementById(href.slice(2)) : null;
+                if (!target) return router.push(href);
+                router.push(href, { scroll: false });
+                target.scrollIntoView({ behavior: "smooth" });
+              }}
               className="px-7 sm:px-8 py-2.5 sm:py-3 rounded-full bg-black text-white text-xs sm:text-sm font-semibold tracking-wider hover:bg-primary transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer active:scale-95"
             >
               {data.buttonText}
