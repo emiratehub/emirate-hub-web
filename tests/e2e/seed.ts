@@ -96,7 +96,7 @@ const main = async () => {
   await payload.updateGlobal({ user,
     slug: 'header-footer',
     data: {
-      buttonText: 'Contact Us', footerText: 'A made-up footer text.', copyright: 'Sample Company.', sameAsMenu: false,
+      footerText: 'A made-up footer text.', copyright: 'Sample Company.', sameAsMenu: false,
       menu: [{ label: 'Home', page: '/' }, { label: 'About Us', page: '/about' }, { label: 'Services', page: '/services' }, { label: 'Blog', page: '/blog' }],
       quickLinks: [{ label: 'Home', page: '/' }, { label: 'Services', page: '/services' }], footerServices: [setup.id, visas.id],
     },

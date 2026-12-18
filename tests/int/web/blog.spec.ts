@@ -105,16 +105,15 @@ it('REQ-010: the spotlight falls back to the newest post', () => {
   const older = makePost('older')
 
   const picked = blogSections(blogPage({ highlightedPost: older }), [newest, older])
-  expect(picked.hero?.featuredSpotlight?.targetId).toBe('older')
+  // #180: the banner never showed a featured card, so none is made.
+  expect(picked.hero).not.toHaveProperty('featuredSpotlight')
   expect(picked.list.blogs.find((b) => b.featured)?.id).toBe('older')
   expect(picked.list.blogs.find((b) => b.id === 'newest')?.featured).toBe(false)
 
   const unloaded = blogSections(blogPage({ highlightedPost: 'draft-post-id' }), [newest, older])
-  expect(unloaded.hero?.featuredSpotlight?.targetId).toBe('newest')
   expect(unloaded.list.blogs.find((b) => b.featured)?.id).toBe('newest')
 
   const empty = blogSections(blogPage(), [])
-  expect(empty.hero?.featuredSpotlight).toBeUndefined()
   expect(empty.list.blogs).toEqual([])
 })
 
@@ -242,7 +241,6 @@ describe('with database', () => {
       data: {
         logo: imageId,
         menu: [{ label: 'Home', page: '/' }, { label: 'Blog', page: '/blog' }],
-        buttonText: 'Contact',
         footerText: 'Footer',
         sameAsMenu: false,
         quickLinks: [{ label: 'Blog', page: '/blog' }, { label: 'About', page: '/about' }],

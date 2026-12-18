@@ -1,4 +1,3 @@
-import type { Picture } from "@/src/web/site";
 
 export interface BlogHeroBreadcrumb {
   parentLabel: string;
@@ -9,14 +8,6 @@ export interface BlogHeroBreadcrumb {
 export interface BlogHeroQuickTag {
   label: string;
   category: string;
-}
-
-export interface BlogHeroSpotlight {
-  tag: string;
-  title: string;
-  readTime: string;
-  targetId: string;
-  image: Picture | null;
 }
 
 export interface BlogHeroStat {
@@ -37,7 +28,6 @@ export interface BlogHeroData {
   highlightedTitle?: string;
   subtitle?: string;
   description?: string;
-  featuredSpotlight?: BlogHeroSpotlight;
   stats?: BlogHeroStat[];
   quickTags?: BlogHeroQuickTag[];
 }

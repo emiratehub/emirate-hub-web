@@ -22,6 +22,7 @@ const WHY = {
   fixed: 'Fixed by the website code, not something editors change',
   template: 'Left over from a template. Neither the website nor the CRM reads it',
   picture: 'Payload reads these details again from the copied file',
+  unshown: 'Never shown on the website, not even on the live site (#180)',
 } as const
 
 /** A section's on/off switch. */
@@ -317,7 +318,7 @@ export const FIELDS: Record<string, TypeRules | { dropped: string }> = {
     logoAlt: drop('It said "emirate-logo", so the logo gets a better description (ADR-0025 R7)'),
     'navLinks[].name': to('header-footer.menu[].label'),
     'navLinks[].href': to('header-footer.menu[].page'),
-    ctaText: to('header-footer.buttonText'),
+    ctaText: drop(WHY.unshown),
     ctaHref: drop(WHY.enquiry),
     phone: drop(WHY.company),
     whatsappUrl: to('company-details.whatsapp'),

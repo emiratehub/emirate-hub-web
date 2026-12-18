@@ -11,8 +11,8 @@ it('REQ-020: finds copied Sanity text that is missing from Payload, and ignores 
 
 it('leaves out fields the import reshapes on purpose, but not other categories', () => {
   const blog = { _id: 'b', _type: 'emirateBlogSettings', categories: [{ label: 'All Articles' }, { label: 'Tax' }] }
-  const navbar = { _id: 'n', _type: 'emirateNavbar', whatsappUrl: 'https://wa.me/1', ctaText: 'Call' }
-  expect(missingTexts([blog, navbar], [])).toEqual(['emirateBlogSettings.categories[].label: Tax', 'emirateNavbar.ctaText: Call'])
+  const navbar = { _id: 'n', _type: 'emirateNavbar', whatsappUrl: 'https://wa.me/1', navLinks: [{ name: 'Call' }] }
+  expect(missingTexts([blog, navbar], [])).toEqual(['emirateBlogSettings.categories[].label: Tax', 'emirateNavbar.navLinks[].name: Call'])
 })
 
 it('REQ-020 (#178): the copyright line is checked without its "©" and year, as the import keeps it', () => {

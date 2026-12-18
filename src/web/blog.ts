@@ -56,7 +56,6 @@ export const blogSections = (
   const minRead = page?.words?.minRead ?? ''
   const spotlight = page && loaded<Post>(page.highlightedPost) ? page.highlightedPost : (posts[0] ?? null)
   const heroConfig = page && shown(page.hero) ? page.hero : null
-  const spotlightItem = spotlight ? postDetail(spotlight, minRead) : null
 
   return {
     hero: heroConfig
@@ -69,17 +68,6 @@ export const blogSections = (
           subtitle: text(heroConfig.subtitle),
           description: text(heroConfig.text),
           stats: (heroConfig.stats ?? []).map(({ value, label }) => ({ value, label })),
-          ...(spotlightItem
-            ? {
-                featuredSpotlight: {
-                  tag: spotlightItem.category ?? '',
-                  title: spotlightItem.title,
-                  readTime: spotlightItem.readTime ?? '',
-                  targetId: spotlightItem.id,
-                  image: spotlightItem.image ?? null,
-                },
-              }
-            : {}),
         }
       : null,
     list: {
