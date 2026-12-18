@@ -52,6 +52,7 @@ it('REQ-066 (#198, Q78): no component or page writes words a visitor reads or he
   expect(found).toEqual([])
 })
 
+<<<<<<< HEAD
 /** #199: in the code that shapes content for the components, words a visitor reads (labels, headings, buttons). */
 const SHOWN_KEYS = new Set(['label', 'parentLabel', 'title', 'text', 'description', 'buttonText', 'badge', 'heading'])
 const shapedText = (path: string): string[] => {
@@ -73,6 +74,8 @@ it('REQ-066 (#199, Q78): the code that shapes content writes no labels, headings
   expect(shaping.flatMap(shapedText)).toEqual([])
 })
 
+=======
+>>>>>>> origin/main
 it('REQ-066 (#198, Q80): the try-again pages are the only exception, and they exist', () => {
   for (const path of EXCEPTIONS) expect(fixedText(path).length).toBeGreaterThan(0)
 })
