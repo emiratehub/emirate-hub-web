@@ -604,12 +604,23 @@ export interface ActionLog {
     | 'locked out'
     | 'unlocked'
     | 'password changed'
-    | 'role changed';
+    | 'role changed'
+    | 'scheduled'
+    | 'schedule cancelled'
+    | 'failed schedule dismissed';
   person: string;
   area: string;
   item?: string | null;
   itemId?: string | null;
   fields?: string[] | null;
+  values?:
+    | {
+        field?: string | null;
+        before?: string | null;
+        after?: string | null;
+        id?: string | null;
+      }[]
+    | null;
   expiresAt: string;
   updatedAt: string;
   createdAt: string;
@@ -1156,6 +1167,14 @@ export interface ActionLogSelect<T extends boolean = true> {
   item?: T;
   itemId?: T;
   fields?: T;
+  values?:
+    | T
+    | {
+        field?: T;
+        before?: T;
+        after?: T;
+        id?: T;
+      };
   expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;

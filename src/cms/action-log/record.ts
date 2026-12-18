@@ -9,8 +9,10 @@ export type Entry = {
   area: string
   item?: string
   itemId?: string
-  /** Names of the changed fields. Never their values. */
+  /** Names of the changed fields. */
   fields?: string[]
+  /** Old and new values, for lists with no Versions (#176). Never a password or secret. */
+  values?: { field: string; before?: string; after?: string }[]
 }
 
 type Person = { name?: string | null; email?: string | null }

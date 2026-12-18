@@ -6,6 +6,7 @@ import type { ServerFunctionClient } from 'payload'
 import { handleServerFunctions, RootLayout } from '@payloadcms/next/layouts'
 import React from 'react'
 
+import { schedulePublishWithLog } from '../../src/cms/action-log/schedules'
 import { importMap } from './admin/importMap.js'
 
 type Args = {
@@ -18,6 +19,8 @@ const serverFunction: ServerFunctionClient = async function (args) {
     ...args,
     config,
     importMap,
+    // #176 (ADR-0029 Q65): scheduling also writes to the action log.
+    serverFunctions: { 'schedule-publish': schedulePublishWithLog },
   })
 }
 

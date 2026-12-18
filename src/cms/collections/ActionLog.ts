@@ -19,6 +19,10 @@ export const ACTIONS = [
   'unlocked',
   'password changed',
   'role changed',
+  // #176 (ADR-0029 Q65): scheduled publishing.
+  'scheduled',
+  'schedule cancelled',
+  'failed schedule dismissed',
 ] as const
 
 const nobody = () => false
@@ -45,6 +49,18 @@ export const actionLog: CollectionConfig = {
     { name: 'item', type: 'text' },
     { name: 'itemId', label: 'Item ID', type: 'text', index: true },
     { name: 'fields', label: 'What changed', type: 'text', hasMany: true },
+    {
+      // #176 (ADR-0029 Q66): only for lists with no Versions, such as Redirects and Accounts. Never a password.
+      name: 'values',
+      label: 'Old and new values',
+      labels: { singular: 'Value', plural: 'Values' },
+      type: 'array',
+      fields: [
+        { name: 'field', label: 'Box', type: 'text' },
+        { name: 'before', label: 'Before', type: 'text' },
+        { name: 'after', label: 'After', type: 'text' },
+      ],
+    },
     { name: 'expiresAt', label: 'Deleted on', type: 'date', required: true },
   ],
 }
