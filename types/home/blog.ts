@@ -26,6 +26,8 @@ export interface HomeBlogData {
   subtitle: string;
   viewAllText: string;
   viewAllHref: string;
+  /** #198: the link on each card, from the Blog page words. */
+  readMore: string;
   blogs: HomeBlogCard[];
 }
 

@@ -145,7 +145,7 @@ export default function BlogsList({
       >
         <div className="site-container">
           <p className="text-center text-gray-600 text-base sm:text-lg py-12">
-            No posts yet.
+            {words?.noPosts}
           </p>
         </div>
       </section>
@@ -218,7 +218,7 @@ export default function BlogsList({
             <div className="flex items-center gap-2 text-xs sm:text-sm text-gray-600">
               <FiFilter className="w-4 h-4 text-primary" />
               <span>
-                Found <strong>{filteredBlogs.length}</strong> {filteredBlogs.length === 1 ? "article" : "articles"} matching &quot;<strong>{searchQuery}</strong>&quot;
+                {words?.foundBefore} <strong>{filteredBlogs.length}</strong> {filteredBlogs.length === 1 ? words?.foundOne : words?.foundMany} &quot;<strong>{searchQuery}</strong>&quot;
               </span>
             </div>
             <button
@@ -226,7 +226,7 @@ export default function BlogsList({
               onClick={() => handleCategoryChange("all")}
               className="text-xs text-primary font-semibold hover:underline cursor-pointer"
             >
-              Reset Filters
+              {words?.resetFilters}
             </button>
           </div>
         )}
@@ -237,9 +237,9 @@ export default function BlogsList({
             <div className="w-14 h-14 mx-auto mb-4 rounded-2xl bg-primary/10 text-primary flex items-center justify-center">
               <FiBookOpen className="w-7 h-7" />
             </div>
-            <h3 className="text-xl font-bold text-gray-900 mb-2">No Articles Found</h3>
+            <h3 className="text-xl font-bold text-gray-900 mb-2">{words?.noMatchTitle}</h3>
             <p className="text-gray-500 text-sm mb-6 leading-relaxed">
-              We couldn&apos;t find any articles matching your search query or selected category filter.
+              {words?.noMatchText}
             </p>
             <button
               type="button"
@@ -501,7 +501,7 @@ export default function BlogsList({
                           <FiShare2 className="w-4 h-4" />
                         </button>
                         <span className="inline-flex items-center gap-1 text-primary text-xs font-bold group-hover:translate-x-1 transition-transform whitespace-nowrap">
-                          <span>Read</span>
+                          <span>{words?.readArticle}</span>
                           <FiArrowRight className="w-3.5 h-3.5" />
                         </span>
                       </div>

@@ -1514,7 +1514,12 @@ export interface ServicesPage {
     additionalFeaturesHeading: string;
     additionalButtonText: string;
     enquireButton: string;
+    detailsButton: string;
     backLink: string;
+    /**
+     * The service's number follows it.
+     */
+    pictureLabel: string;
     includedLabel: string;
     stepsHeading: string;
     stepsText: string;
@@ -1549,6 +1554,11 @@ export interface ServicesPage {
     highlight?: string | null;
     text?: string | null;
     searchHint?: string | null;
+    /**
+     * The search words follow it.
+     */
+    noMatch?: string | null;
+    clearSearch?: string | null;
     questions?:
       | {
           category: string;
@@ -1601,12 +1611,31 @@ export interface BlogPage {
     allTopics: string;
     showAll: string;
     featured: string;
+    /**
+     * Also on the home page cards and under other posts.
+     */
     readArticle: string;
+    noPosts: string;
+    noMatchTitle: string;
+    noMatchText: string;
+    resetFilters: string;
+    foundBefore: string;
+    /**
+     * The search words follow it.
+     */
+    foundOne: string;
+    /**
+     * The search words follow it.
+     */
+    foundMany: string;
     /**
      * Also used on each post.
      */
     minRead: string;
     contents: string;
+    topicsHeading: string;
+    moreBadge: string;
+    moreHeading: string;
     takeaways: string;
     aboutAuthor: string;
     backLink: string;
@@ -1764,6 +1793,18 @@ export interface SiteText {
     submitting: string;
     success: string;
     failed: string;
+    problems: {
+      retry: string;
+      tooMany: string;
+      duplicate: string;
+      badService: string;
+      serviceNeeded: string;
+      emailNeeded: string;
+      badEmail: string;
+      phoneLong: string;
+      messageLong: string;
+      nameLong: string;
+    };
   };
   screenReader: {
     /**
@@ -1773,6 +1814,24 @@ export interface SiteText {
     home: string;
     services: string;
     blog: string;
+  };
+  readOut: {
+    /**
+     * Read out, and shown when hovering.
+     */
+    zoomIn: string;
+    /**
+     * Read out, and shown when hovering.
+     */
+    zoomOut: string;
+    /**
+     * Read out, and shown when hovering.
+     */
+    resetZoom: string;
+    /**
+     * Read out by screen readers.
+     */
+    loading: string;
   };
   notFound: {
     badge: string;
@@ -2250,7 +2309,9 @@ export interface ServicesPageSelect<T extends boolean = true> {
         additionalFeaturesHeading?: T;
         additionalButtonText?: T;
         enquireButton?: T;
+        detailsButton?: T;
         backLink?: T;
+        pictureLabel?: T;
         includedLabel?: T;
         stepsHeading?: T;
         stepsText?: T;
@@ -2283,6 +2344,8 @@ export interface ServicesPageSelect<T extends boolean = true> {
         highlight?: T;
         text?: T;
         searchHint?: T;
+        noMatch?: T;
+        clearSearch?: T;
         questions?:
           | T
           | {
@@ -2334,8 +2397,18 @@ export interface BlogPageSelect<T extends boolean = true> {
         showAll?: T;
         featured?: T;
         readArticle?: T;
+        noPosts?: T;
+        noMatchTitle?: T;
+        noMatchText?: T;
+        resetFilters?: T;
+        foundBefore?: T;
+        foundOne?: T;
+        foundMany?: T;
         minRead?: T;
         contents?: T;
+        topicsHeading?: T;
+        moreBadge?: T;
+        moreHeading?: T;
         takeaways?: T;
         aboutAuthor?: T;
         backLink?: T;
@@ -2449,6 +2522,20 @@ export interface SiteTextSelect<T extends boolean = true> {
         submitting?: T;
         success?: T;
         failed?: T;
+        problems?:
+          | T
+          | {
+              retry?: T;
+              tooMany?: T;
+              duplicate?: T;
+              badService?: T;
+              serviceNeeded?: T;
+              emailNeeded?: T;
+              badEmail?: T;
+              phoneLong?: T;
+              messageLong?: T;
+              nameLong?: T;
+            };
       };
   screenReader?:
     | T
@@ -2457,6 +2544,14 @@ export interface SiteTextSelect<T extends boolean = true> {
         home?: T;
         services?: T;
         blog?: T;
+      };
+  readOut?:
+    | T
+    | {
+        zoomIn?: T;
+        zoomOut?: T;
+        resetZoom?: T;
+        loading?: T;
       };
   notFound?:
     | T

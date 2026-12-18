@@ -196,7 +196,7 @@ export default function BlogDetail({ blog, content, relatedBlogs, words, path, l
             {blog.tags && blog.tags.length > 0 && (
               <div className="pt-8 border-t border-gray-200">
                 <p className="text-xs font-bold uppercase tracking-wider text-gray-400 mb-3">
-                  Related Topics
+                  {words?.topicsHeading}
                 </p>
                 <div className="flex flex-wrap gap-2">
                   {blog.tags.map((tag, tIdx) => (
@@ -341,10 +341,10 @@ export default function BlogDetail({ blog, content, relatedBlogs, words, path, l
             <div className="flex flex-col sm:flex-row sm:items-end justify-between mb-8 sm:mb-10 gap-4">
               <div>
                 <span className="text-xs font-bold uppercase tracking-widest text-primary">
-                  More Insights
+                  {words?.moreBadge}
                 </span>
                 <h3 className="text-2xl sm:text-3xl font-extrabold text-gray-900 tracking-tight mt-1">
-                  Related Corporate Guides
+                  {words?.moreHeading}
                 </h3>
               </div>
               <Link
@@ -406,7 +406,7 @@ export default function BlogDetail({ blog, content, relatedBlogs, words, path, l
                           </span>
                         )}
                         <span className="inline-flex items-center gap-1 text-primary text-xs font-bold group-hover:translate-x-1 transition-transform ml-auto">
-                          <span>Read</span>
+                          <span>{words?.readArticle}</span>
                           <FiArrowRight className="w-3.5 h-3.5" />
                         </span>
                       </div>

@@ -69,7 +69,7 @@ export const servicesSections = (page: ServicesPage, services: Service[], compan
     faq: shown(faq)
       ? ({
           active: true,
-          sectionHeader: { badge: text(faq.badge), titlePrefix: text(faq.title), highlightedTitle: text(faq.highlight), description: text(faq.text), searchPlaceholder: text(faq.searchHint) },
+          sectionHeader: { badge: text(faq.badge), titlePrefix: text(faq.title), highlightedTitle: text(faq.highlight), description: text(faq.text), searchPlaceholder: text(faq.searchHint), noMatch: text(faq.noMatch), clearSearch: text(faq.clearSearch) },
           helpBox: {
             active: true,
             title: text(faq.helpTitle),

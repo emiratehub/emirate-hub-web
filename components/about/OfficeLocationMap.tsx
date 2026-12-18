@@ -13,6 +13,7 @@ import { LuBuilding2 } from "react-icons/lu";
 import { LocationData } from "@/types/about/location";
 import SitePicture from "@/components/common/SitePicture";
 import { useConsent } from "@/components/consent/useConsent";
+import { useSiteText } from "@/components/common/SiteText";
 
 // Choosing in the cookie banner reloads the page, so the answer never changes while the page is open.
 interface OfficeLocationMapProps {
@@ -20,6 +21,8 @@ interface OfficeLocationMapProps {
 }
 
 export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
+  // #198 (Q78): the map buttons' words, from Site text.
+  const readOut = useSiteText()?.readOut;
   const [zoom, setZoom] = useState(data.defaultZoom || 16);
   // ADR-0026 W15 (#107): the Google map loads after a click on "Show map", or once tracking is accepted.
   const accepted = useConsent() === "yes";
@@ -219,8 +222,8 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
                   <button
                     type="button"
                     onClick={handleZoomIn}
-                    aria-label="Zoom in"
-                    title="Zoom In (+)"
+                    aria-label={readOut?.zoomIn}
+                    title={readOut?.zoomIn}
                     className="w-9 h-9 flex items-center justify-center text-gray-700 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
                   >
                     <FiPlus className="w-4 h-4" />
@@ -229,8 +232,8 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
                   <button
                     type="button"
                     onClick={handleZoomOut}
-                    aria-label="Zoom out"
-                    title="Zoom Out (-)"
+                    aria-label={readOut?.zoomOut}
+                    title={readOut?.zoomOut}
                     className="w-9 h-9 flex items-center justify-center text-gray-700 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
                   >
                     <FiMinus className="w-4 h-4" />
@@ -239,8 +242,8 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
                   <button
                     type="button"
                     onClick={handleResetZoom}
-                    aria-label="Reset zoom"
-                    title="Reset Zoom"
+                    aria-label={readOut?.resetZoom}
+                    title={readOut?.resetZoom}
                     className="w-9 h-9 flex items-center justify-center text-gray-500 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors cursor-pointer text-xs font-semibold"
                   >
                     <FiRotateCcw className="w-3.5 h-3.5" />

@@ -62,6 +62,19 @@ export const siteText: GlobalConfig = pageWithDrafts({
       line('submitting', 'Send button while sending'),
       lines('success', 'After sending'),
       lines('failed', 'When sending failed'),
+      // #198 (ADR-0029 Q81): what the form says for each reason sending fails.
+      group('problems', 'When sending fails, by reason', [
+        lines('retry', "When we can't take it right now"),
+        lines('tooMany', 'When sent too often'),
+        lines('duplicate', 'When it was already sent'),
+        lines('badService', "When the service isn't on the list"),
+        lines('serviceNeeded', 'When no service is chosen'),
+        lines('emailNeeded', 'When the email is missing'),
+        lines('badEmail', 'When the email is wrong'),
+        lines('phoneLong', 'When the phone number is too long'),
+        lines('messageLong', 'When the request is too long'),
+        lines('nameLong', 'When the name is too long'),
+      ]),
     ]),
     // #186 (ADR-0029 Q73): named for what it is.
     group('screenReader', 'Breadcrumb (the path at the top of a page)', [
@@ -69,6 +82,13 @@ export const siteText: GlobalConfig = pageWithDrafts({
       line('home', 'Home in the path'),
       line('services', 'Services in the path'),
       line('blog', 'Blog in the path'),
+    ]),
+    // #198 (ADR-0029 Q78): read out by screen readers, and shown when hovering the map buttons.
+    group('readOut', 'Map buttons and loading', [
+      line('zoomIn', 'Map: zoom in button', { help: 'Read out, and shown when hovering.' }),
+      line('zoomOut', 'Map: zoom out button', { help: 'Read out, and shown when hovering.' }),
+      line('resetZoom', 'Map: reset zoom button', { help: 'Read out, and shown when hovering.' }),
+      line('loading', 'While a page loads', { help: 'Read out by screen readers.' }),
     ]),
     group('notFound', 'Page not found', [
       line('badge', 'Small heading'),

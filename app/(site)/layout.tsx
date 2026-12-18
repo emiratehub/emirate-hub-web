@@ -72,8 +72,8 @@ export default async function RootLayout({
       <body className="min-h-full flex flex-col bg-white">
         <Analytics ids={tracking} />
         <StructuredData data={[business, webSite]} />
-        <PageLoader />
         <SiteTextProvider text={settings.siteText}>
+          <PageLoader />
           {site && <Navbar data={site} />}
           <main>{children}</main>
           {site && <Footer data={site} />}

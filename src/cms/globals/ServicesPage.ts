@@ -41,6 +41,7 @@ export const servicesPage: GlobalConfig = pageWithDrafts({
             line('additionalFeaturesHeading', "Additional services: words above what's included"),
             line('additionalButtonText', 'Additional services: button'),
             line('enquireButton', 'Enquiry button'),
+            line('detailsButton', 'Link on each service'),
           ],
         },
         {
@@ -48,6 +49,7 @@ export const servicesPage: GlobalConfig = pageWithDrafts({
           label: 'On each service page',
           fields: [
             line('backLink', 'Link back to the list'),
+            line('pictureLabel', 'Label on the picture', { help: "The service's number follows it." }),
             line('includedLabel', "Label beside what's included"),
             line('stepsHeading', 'Steps heading'),
             lines('stepsText', 'Text under the steps heading'),
@@ -77,6 +79,8 @@ export const servicesPage: GlobalConfig = pageWithDrafts({
       line('highlight', 'Heading (coloured part)'),
       lines('text', 'Text'),
       line('searchHint', 'Hint in the search box'),
+      line('noMatch', 'When the search finds nothing', { help: 'The search words follow it.' }),
+      line('clearSearch', 'Button to clear the search'),
       {
         name: 'questions',
         label: 'Questions',

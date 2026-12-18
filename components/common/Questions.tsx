@@ -189,14 +189,14 @@ export default function Questions({ data }: QuestionsProps) {
           <div className="text-center py-12 bg-white rounded-3xl border border-gray-200 mb-14">
             <FiHelpCircle className="w-10 h-10 text-gray-300 mx-auto mb-3" />
             <p className="text-gray-600 text-base font-medium">
-              No matching questions found for &quot;{searchQuery}&quot;
+              {sectionHeader.noMatch} &quot;{searchQuery}&quot;
             </p>
             <button
               type="button"
               onClick={() => setSearchQuery("")}
               className="mt-3 text-primary text-sm font-semibold hover:underline cursor-pointer"
             >
-              Clear Search
+              {sectionHeader.clearSearch}
             </button>
           </div>
         )}
@@ -209,8 +209,7 @@ export default function Questions({ data }: QuestionsProps) {
                 {helpBox.title}
               </h3>
               <p className="text-gray-300 text-xs sm:text-sm leading-relaxed font-light">
-                {helpBox.description ||
-                  "Our senior business setup consultants are ready to provide a personalized advisory session tailored to your exact business activities."}
+                {helpBox.description}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 shrink-0">

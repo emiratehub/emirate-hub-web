@@ -1,8 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
-import {
-  CLIENT_ERROR_GENERIC_RETRY,
-  toClientFriendlyError,
-} from "@/lib/api/clientErrors";
+import { type LeadProblem, leadProblem } from "../../../lib/api/clientErrors";
+
+/** #198 (Q81): a refusal names its reason; the form shows that reason's words from Site text. */
+const refuse = (problem: LeadProblem, status: number) => NextResponse.json({ success: false, problem }, { status });
 
 function getBackendLeadsEndpoint(): string {
   const rawBase =
@@ -31,7 +31,7 @@ export async function POST(req: NextRequest) {
       .toLowerCase();
     const phone = body.phone ? String(body.phone).trim() : undefined;
     const service = String(
-      body.service || body.businessActivity || "General Inquiry"
+      body.service || body.businessActivity || ""
     ).trim();
     const serviceSlug =
       String(body.serviceSlug || body.slug || "").trim() || undefined;
@@ -41,31 +41,19 @@ export async function POST(req: NextRequest) {
         : undefined;
 
     if (!email) {
-      return NextResponse.json(
-        { success: false, message: "Email address is required." },
-        { status: 400 }
-      );
+      return refuse("emailNeeded", 400);
     }
 
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-      return NextResponse.json(
-        { success: false, message: "Please enter a valid email address." },
-        { status: 400 }
-      );
+      return refuse("badEmail", 400);
     }
 
     if (!service) {
-      return NextResponse.json(
-        { success: false, message: "Please select a service." },
-        { status: 400 }
-      );
+      return refuse("serviceNeeded", 400);
     }
 
     if (phone && phone.length > 30) {
-      return NextResponse.json(
-        { success: false, message: "Please enter a shorter phone number." },
-        { status: 400 }
-      );
+      return refuse("phoneLong", 400);
     }
 
     // Payload aligned with foundx-crm-backend createPublicLeadSchema
@@ -103,16 +91,7 @@ export async function POST(req: NextRequest) {
     > | null;
 
     if (!response.ok) {
-      const userMessage = toClientFriendlyError(response.status, data);
-      const clientStatus = response.status >= 500 ? 500 : response.status;
-
-      return NextResponse.json(
-        {
-          success: false,
-          message: userMessage,
-        },
-        { status: clientStatus }
-      );
+      return refuse(leadProblem(response.status, data), response.status >= 500 ? 500 : response.status);
     }
 
     return NextResponse.json(
@@ -124,12 +103,6 @@ export async function POST(req: NextRequest) {
     );
   } catch (error) {
     console.error("Error forwarding contact lead to CRM backend:", error);
-    return NextResponse.json(
-      {
-        success: false,
-        message: CLIENT_ERROR_GENERIC_RETRY,
-      },
-      { status: 500 }
-    );
+    return refuse("retry", 500);
   }
 }

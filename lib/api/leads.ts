@@ -1,8 +1,11 @@
-import {
-  CLIENT_ERROR_GENERIC_CHECK,
-  CLIENT_ERROR_GENERIC_RETRY,
-  toClientFriendlyError,
-} from "./clientErrors";
+import { type LeadProblem, isLeadProblem, leadProblem } from "./clientErrors";
+
+/** #198 (Q81): sending failed, for this reason; the form shows its words from Site text. */
+export class LeadError extends Error {
+  constructor(readonly problem: LeadProblem) {
+    super(problem);
+  }
+}
 
 export interface SubmitLeadPayload {
   name: string;
@@ -42,7 +45,7 @@ export async function submitContactLead(
       body: JSON.stringify(payload),
     });
   } catch {
-    throw new Error(CLIENT_ERROR_GENERIC_RETRY);
+    throw new LeadError("retry");
   }
 
   const result = (await response.json().catch(() => null)) as Record<
@@ -51,9 +54,7 @@ export async function submitContactLead(
   > | null;
 
   if (!response.ok || !result?.success) {
-    throw new Error(
-      toClientFriendlyError(response.status, result, CLIENT_ERROR_GENERIC_CHECK)
-    );
+    throw new LeadError(isLeadProblem(result?.problem) ? result.problem : leadProblem(response.status, result));
   }
 
   return result as unknown as SubmitLeadResponse;
