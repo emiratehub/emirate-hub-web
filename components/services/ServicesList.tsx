@@ -10,9 +10,11 @@ interface ServicesListProps {
   services: ServiceItem[];
   /** REQ-066: the enquiry button on each card, from the Services page settings. */
   enquireButton: string;
+  /** #198: the link on each service, from the Services page words. */
+  detailsButton: string;
 }
 
-export default function ServicesList({ services, enquireButton }: ServicesListProps) {
+export default function ServicesList({ services, enquireButton, detailsButton }: ServicesListProps) {
   const [activeHash, setActiveHash] = useState<string>("");
 
   const activeServices = useMemo(() => {
@@ -261,7 +263,7 @@ export default function ServicesList({ services, enquireButton }: ServicesListPr
                         href={`/services/${serviceId}`}
                         className="group inline-flex items-center gap-2.5 px-6 py-3.5 rounded-full border border-primary bg-primary text-white hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] font-semibold text-xs tracking-wider uppercase transition-all duration-300 shadow-sm hover:shadow-md cursor-pointer active:scale-95"
                       >
-                        <span>VIEW DETAILS</span>
+                        <span>{detailsButton}</span>
                         <FiArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300 ease-in-out" />
                       </Link>
                       <Link

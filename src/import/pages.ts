@@ -1,5 +1,5 @@
 import { PAGE_SEO, REDIRECTED } from './code-texts'
-import { ABOUT_TEXT, BLOG_WORDS, HOME_TEXT, SERVICE_WORDS, SITE_TEXT } from './start-text'
+import { ABOUT_TEXT, BLOG_WORDS, HOME_TEXT, QUESTION_SEARCH_WORDS, SERVICE_WORDS, SITE_TEXT } from './start-text'
 import { type Copy, ofType, page, pictureId, positionOf, webNameOf } from './copy'
 import { HERO_OFFER, priceCardOffer } from './lists'
 import { pictureRef } from './pictures'
@@ -231,6 +231,7 @@ const servicesPage = (copy: Copy): Item => {
         highlight: faq.sectionHeader?.highlightedTitle,
         text: faq.sectionHeader?.description,
         searchHint: faq.sectionHeader?.searchPlaceholder,
+        ...QUESTION_SEARCH_WORDS,
         questions: questions.map(({ category, question, answer }) => ({ category, question, answer })),
         helpTitle: faq.helpBox?.title,
         helpText: faq.helpBox?.description,

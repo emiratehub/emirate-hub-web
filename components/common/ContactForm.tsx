@@ -12,7 +12,7 @@ import {
 } from "react-icons/fi";
 import { SelectOption } from "@/types/common/contactForm";
 import { ALL_COUNTRIES, CountryOption } from "@/lib/countries";
-import { submitContactLead } from "@/lib/api/leads";
+import { LeadError, submitContactLead } from "@/lib/api/leads";
 
 interface ContactFormProps {
   subtitle?: string;
@@ -290,8 +290,7 @@ export default function ContactForm({
       const resolvedService =
         selectedOption?.label ||
         selectedOption?.title ||
-        formData.businessActivity.trim() ||
-        "General Inquiry";
+        formData.businessActivity.trim();
       const resolvedSlug =
         selectedOption?.slug ||
         selectedOption?.value ||
@@ -324,18 +323,9 @@ export default function ContactForm({
         consentData: false,
       });
     } catch (err) {
-      const raw =
-        err instanceof Error && err.message.trim() ? err.message.trim() : "";
-      // Last line of defense — never show technical leftovers in the UI.
-      const looksTechnical =
-        !raw ||
-        /sanity|slug|mongodb|e11000|stack|cms|internal server/i.test(raw) ||
-        raw.length > 180;
-      setSubmitError(
-        looksTechnical
-          ? (t?.failed ?? "")
-          : raw
-      );
+      // #198 (Q81): only Site text's words for the reason, never the CRM's own message.
+      const problem = err instanceof LeadError ? err.problem : "failed";
+      setSubmitError((problem === "failed" ? t?.failed : t?.problems?.[problem]) ?? "");
     } finally {
       setIsSubmitting(false);
     }

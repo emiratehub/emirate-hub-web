@@ -15,7 +15,7 @@ const page = {
   hero: { shown: true, title: 'Services for ', highlight: 'growth', subheading: 'S', text: 'T', buttonText: 'TALK', picture: pic('hero.jpg') },
   words,
   additional: { shown: true, badge: 'MORE', title: 'Also ', highlight: 'this', text: 'T' },
-  faq: { shown: true, badge: 'FAQ', title: 'Ask ', highlight: 'us', text: 'T', searchHint: 'Search', questions: [{ category: 'Visas', question: 'How long & why?', answer: 'It "depends" — تعتمد' }], helpTitle: 'Help', helpText: 'H', helpButtonText: 'CALL', helpWhatsappText: 'CHAT' },
+  faq: { shown: true, badge: 'FAQ', title: 'Ask ', highlight: 'us', text: 'T', searchHint: 'Search', noMatch: 'None for', clearSearch: 'Clear', questions: [{ category: 'Visas', question: 'How long & why?', answer: 'It "depends" — تعتمد' }], helpTitle: 'Help', helpText: 'H', helpButtonText: 'CALL', helpWhatsappText: 'CHAT' },
   banner: { shown: false, title: 'Hidden' },
 }
 const company = { whatsapp: '+971 50 000 0000', address: { unit: '2204', building: 'Tower', area: 'Bay', country: 'UAE' }, mapPlace: 'Tower, Bay, Dubai', mapLink: 'https://maps.example/x', hours: [{ days: 'Mon – Fri', opens: '9:00 AM', closes: '6:00 PM' }, { days: 'Sun', closed: true }] } as never
@@ -43,6 +43,8 @@ it('REQ-010: additional services show under their own heading, and offers are ne
 it('REQ-010: questions keep their text, and the help box chats on the company WhatsApp', () => {
   expect(sections().faq?.items).toEqual([{ id: 0, number: '01', category: 'Visas', question: 'How long & why?', answer: 'It "depends" — تعتمد' }])
   expect(sections().faq?.helpBox).toMatchObject({ title: 'Help', whatsappText: 'CHAT', whatsappHref: 'https://wa.me/971500000000' })
+  // #198 (Q78): the search's no-results words come from the page.
+  expect(sections().faq?.sectionHeader).toMatchObject({ noMatch: 'None for', clearSearch: 'Clear' })
 })
 
 it('REQ-010: only main and additional services have their own page; offers and missing ones do not', () => {

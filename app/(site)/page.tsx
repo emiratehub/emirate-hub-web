@@ -11,7 +11,7 @@ import Testimonials from "@/components/home/Testimonials";
 import { notFound } from "next/navigation";
 import { whenMissing } from "@/src/web/source";
 
-import { getGlobalSeo, getHome, getPosts, getServices, getSettings, getTestimonials } from "@/src/web/content";
+import { getBlogPage, getGlobalSeo, getHome, getPosts, getServices, getSettings, getTestimonials } from "@/src/web/content";
 import { pageMetadata, siteUrl as siteAddress, titleOf } from "@/src/web/seo";
 import { formChoices, homeSections } from "@/src/web/home";
 import { breadcrumbsFor, pageSchema } from "@/src/web/schema";
@@ -25,12 +25,13 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [home, posts, services, testimonials, globalSeo] = await Promise.all([
+  const [home, posts, services, testimonials, globalSeo, blogPage] = await Promise.all([
     getHome(),
     getPosts(),
     getServices(),
     getTestimonials(),
     getGlobalSeo(),
+    getBlogPage(),
   ]);
   // REQ-015: never published, so there is nothing to show (no old text in its place).
   if (!home) {
@@ -38,7 +39,7 @@ export default async function Home() {
     if (whenMissing() === "empty") return <main />;
     notFound();
   }
-  const sections = homeSections(home, { posts, testimonials });
+  const sections = homeSections(home, { posts, testimonials, blogWords: blogPage?.words ?? null });
 
   // REQ-076: breadcrumbs and the page, named as its title, for search engines.
   const siteUrl = siteAddress();

@@ -13,6 +13,9 @@ export interface FaqSectionHeader {
   highlightedTitle: string;
   description: string;
   searchPlaceholder: string;
+  /** #198: shown when the search finds nothing; the search words follow it. */
+  noMatch?: string;
+  clearSearch?: string;
 }
 
 export interface FaqHelpBox {

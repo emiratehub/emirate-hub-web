@@ -103,9 +103,9 @@ describe('long word lists in sections (#186)', () => {
     expect(JSON.stringify(sections(group))).not.toMatch(/Services list:|Service page:/)
     // Saved content keeps its shape.
     expect(names(group).sort()).toEqual([
-      'additionalButtonText', 'additionalFeaturesHeading', 'allServices', 'backLink', 'consultNote', 'detailsLink', 'enquireButton',
+      'additionalButtonText', 'additionalFeaturesHeading', 'allServices', 'backLink', 'consultNote', 'detailsButton', 'detailsLink', 'enquireButton',
       'helpBadge', 'helpButton', 'helpText', 'helpTitle', 'includedLabel', 'mainButtonText', 'mainFeaturesHeading', 'moreBadge',
-      'moreHeading', 'overviewHeading', 'stepsHeading', 'stepsText',
+      'moreHeading', 'overviewHeading', 'pictureLabel', 'stepsHeading', 'stepsText',
     ])
   })
 
@@ -114,7 +114,7 @@ describe('long word lists in sections (#186)', () => {
     expect(group.label).toBe(false)
     expect(sections(group).map((s) => s?.label)).toEqual(['On the blog list', 'On each post', 'Sharing'])
     expect(JSON.stringify(sections(group))).not.toMatch(/Blog list:|Post:/)
-    expect(names(group)).toHaveLength(24)
+    expect(names(group)).toHaveLength(34)
   })
 
   it('REQ-085 (#188): a box that only holds sections shows no spacing or lines of its own', () => {

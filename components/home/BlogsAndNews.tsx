@@ -105,7 +105,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                   <div>
                     <span className="inline-block text-primary text-xs md:text-sm font-semibold underline underline-offset-4 
                     decoration-primary">
-                      Read More
+                      {data.readMore}
                     </span>
                   </div>
                 </div>
@@ -132,7 +132,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                   </p>
                   <span className="inline-block text-white text-xs md:text-sm font-semibold underline underline-offset-4 
                   decoration-primary hover:text-primary transition-colors">
-                    Read More
+                    {data.readMore}
                   </span>
                 </div>
               </Link>
@@ -174,7 +174,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                   <div>
                     <span className="inline-block text-primary text-xs md:text-sm font-semibold underline underline-offset-4 
                     decoration-primary">
-                      Read More
+                      {data.readMore}
                     </span>
                   </div>
                 </div>
@@ -218,7 +218,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                   <div>
                     <span className="inline-block text-primary text-xs md:text-sm font-semibold underline underline-offset-4 
                     decoration-primary">
-                      Read More
+                      {data.readMore}
                     </span>
                   </div>
                 </div>
@@ -261,7 +261,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                   <div>
                     <span className="inline-block text-primary text-xs md:text-sm font-semibold underline underline-offset-4 
                     decoration-primary">
-                      Read More
+                      {data.readMore}
                     </span>
                   </div>
                 </div>

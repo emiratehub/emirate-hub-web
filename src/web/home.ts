@@ -1,4 +1,4 @@
-import type { Home, Media, Post, Service, Testimonial } from '../../payload-types'
+import type { BlogPage, Home, Media, Post, Service, Testimonial } from '../../payload-types'
 import type { HomeBlogData } from '../../types/home/blog'
 import type { HomeContactData } from '../../types/home/contact'
 import type { FaqData } from '../../types/service/faq'
@@ -17,7 +17,7 @@ const heroPictures = ({ images, imagesPhone, imagesTablet }: HeroPictures): Pict
     return picture ? [picture] : []
   })
 
-export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[]; testimonials: Testimonial[] }) => {
+export const homeSections = (home: Home, { posts, testimonials, blogWords }: { posts: Post[]; testimonials: Testimonial[]; blogWords: BlogPage['words'] | null }) => {
   const { hero, pricing, services, contact, blog, faq } = home
   const offer = loaded(hero?.service) ? hero.service : null
   const picked = blog?.posts?.filter(loaded<Post>) ?? []
@@ -139,6 +139,8 @@ export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[
             subtitle: text(blog.subtitle),
             viewAllText: text(blog.buttonText),
             viewAllHref: '/blog',
+            // #198 (Q78): the same link words as the blog list's cards.
+            readMore: text(blogWords?.readArticle),
             blogs: cards.map((post) => ({ id: post.webName, title: post.title, excerpt: post.excerpt, image: screensOf(post, 'image') })),
           } satisfies HomeBlogData)
         : null,

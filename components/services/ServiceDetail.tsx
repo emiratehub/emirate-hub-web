@@ -99,7 +99,7 @@ export default function ServiceDetail({
                 />
               )}
               <div className="absolute top-4 left-4 bg-black/60 backdrop-blur-md text-white text-xs sm:text-sm font-bold px-3.5 py-1.5 rounded-full border border-white/20">
-                Service {service.number}
+                {words.pictureLabel} {service.number}
               </div>
             </div>
 

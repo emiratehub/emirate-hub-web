@@ -49,8 +49,21 @@ export const SITE_TEXT = {
     submitting: 'Submitting...',
     success: 'Thank you! Your inquiry has been received. Our team will get back to you shortly.',
     failed: 'Something went wrong. Please check your details and try again.',
+    problems: {
+      retry: 'Unable to process your request right now. Please try again later.',
+      tooMany: 'Too many requests. Please wait a moment and try again.',
+      duplicate: 'You have already submitted an inquiry with these details.',
+      badService: 'Please select a valid service from the list and try again.',
+      serviceNeeded: 'Please select a service.',
+      emailNeeded: 'Email address is required.',
+      badEmail: 'Please enter a valid email address.',
+      phoneLong: 'Please enter a shorter phone number.',
+      messageLong: 'Your message is too long. Please shorten it and try again.',
+      nameLong: 'Please use a shorter name.',
+    },
   },
   screenReader: { breadcrumb: 'Breadcrumb', home: 'Home', services: 'Services', blog: 'Blog' },
+  readOut: { zoomIn: 'Zoom in', zoomOut: 'Zoom out', resetZoom: 'Reset zoom', loading: 'Loading' },
   notFound: {
     badge: 'ERROR 404 • PAGE NOT FOUND',
     titleStart: "Looks Like You've",
@@ -81,7 +94,9 @@ export const ABOUT_TEXT = {
 /** REQ-066 (Q41): today's wording on the services list and service pages that the code held. */
 export const SERVICE_WORDS = {
   enquireButton: 'ENQUIRE NOW',
+  detailsButton: 'VIEW DETAILS',
   backLink: 'Back to All Services',
+  pictureLabel: 'Service',
   includedLabel: 'Included Features',
   stepsHeading: 'How It Works',
   stepsText: 'Our clear, streamlined 3-step execution process for guaranteed turnaround.',
@@ -97,6 +112,12 @@ export const SERVICE_WORDS = {
   detailsLink: 'View Service Details',
 }
 
+/** #198 (Q78): the services page questions' search words, which the code held. */
+export const QUESTION_SEARCH_WORDS = {
+  noMatch: 'No matching questions found for',
+  clearSearch: 'Clear Search',
+}
+
 /** REQ-066 (Q41): today's wording on the blog list and posts that the code held. */
 export const BLOG_WORDS = {
   allTopics: 'All Articles',
@@ -104,6 +125,13 @@ export const BLOG_WORDS = {
   showAll: 'Show All Articles',
   featured: 'Featured Story',
   readArticle: 'Read Article',
+  noPosts: 'No posts yet.',
+  noMatchTitle: 'No Articles Found',
+  noMatchText: "We couldn't find any articles matching your search query or selected category filter.",
+  resetFilters: 'Reset Filters',
+  foundBefore: 'Found',
+  foundOne: 'article matching',
+  foundMany: 'articles matching',
   shareArticle: 'Share Article',
   copyLink: 'Copy link',
   linkCopied: 'Link Copied!',
@@ -122,5 +150,8 @@ export const BLOG_WORDS = {
   helpPoint3: 'Dedicated Relationship Manager',
   helpButton: 'Book Free Consultation',
   contents: 'Table of Contents',
+  topicsHeading: 'Related Topics',
+  moreBadge: 'More Insights',
+  moreHeading: 'Related Corporate Guides',
   allArticles: 'View All Articles',
 }

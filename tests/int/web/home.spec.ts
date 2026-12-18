@@ -25,7 +25,7 @@ const home = {
   faq: { shown: true, title: 'FAQ', subtitle: 'Ask', picture: pic('faq.jpg'), questions: [{ question: 'Cost & time?', answer: 'It "depends" — تعتمد' }] },
 }
 const testimonial = { id: 't1', name: 'Irfan', role: 'Founder', company: 'Foods', quote: 'Great', rating: '5', picture: pic('irfan.jpg'), place: { fromLeft: 10, fromTop: 20 } }
-const sections = (posts = [post]) => homeSections(home as never, { posts: posts as never, testimonials: [testimonial] as never })
+const sections = (posts = [post]) => homeSections(home as never, { posts: posts as never, testimonials: [testimonial] as never, blogWords: { readArticle: "Read Article" } as never })
 
 it('REQ-009: a switched-off section is left out of the page', () => {
   expect(sections().contact).toBeNull()
@@ -57,6 +57,8 @@ it('REQ-010: a picked service that isn\'t published is left out, and the rest ke
 it('REQ-010: with no posts picked the blog shows the newest, and with none published it is left out (ADR-0021 C5)', () => {
   expect(sections().blog?.blogs).toEqual([expect.objectContaining({ id: 'setting-up', title: 'Setting up' })])
   expect(sections([]).blog).toBeNull()
+  // #198 (Q78): the cards' link says what the blog list's cards say.
+  expect(sections().blog?.readMore).toBe('Read Article')
 })
 
 it('REQ-010: testimonials and questions keep their text exactly, including quotes and Arabic', () => {
@@ -75,7 +77,7 @@ it('REQ-010: the form lists published main services, then additional ones, never
 })
 
 it('REQ-015: an empty field shows nothing, not built-in wording', () => {
-  const bare = homeSections({ hero: { shown: true }, faq: { shown: true } } as never, { posts: [], testimonials: [] })
+  const bare = homeSections({ hero: { shown: true }, faq: { shown: true } } as never, { posts: [], testimonials: [], blogWords: null })
   expect(bare.hero).toMatchObject({ subheading: '', description: '', buttonText: '' })
   expect(bare.faq?.items ?? []).toEqual([])
 })

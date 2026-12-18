@@ -96,7 +96,7 @@ it('Review focus: a failed read writes nothing', async () => {
 it('Review focus: an old copy missing a field still renders', async () => {
   await writeFile(path.join(cms.copyDir, 'home.json'), JSON.stringify({ updatedAt: '2026-01-01T00:00:00.000Z' }))
   const home = await readCopy<Home>('home', cms.copyDir)
-  expect(() => homeSections(home, { posts: [], testimonials: [] })).not.toThrow()
+  expect(() => homeSections(home, { posts: [], testimonials: [], blogWords: null })).not.toThrow()
 })
 
 describe('outside the website', () => {
