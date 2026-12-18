@@ -37,6 +37,14 @@ export const companyDetails = adminSettings({
       help: 'What you would type into Google Maps, like the building and area.',
     }),
     {
+      // REQ-076 (#174, ADR-0029 Q61): with the address, for search engines.
+      type: 'row',
+      fields: [
+        { name: 'latitude', label: 'Map position: latitude', type: 'number', min: -90, max: 90, admin: { description: 'Optional. For example: 25.1857.' } },
+        { name: 'longitude', label: 'Map position: longitude', type: 'number', min: -180, max: 180, admin: { description: 'Optional. For example: 55.2637.' } },
+      ],
+    },
+    {
       name: 'hours',
       label: 'Opening hours',
       labels: { singular: 'Line', plural: 'Lines' },

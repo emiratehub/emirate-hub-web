@@ -438,7 +438,7 @@ The import stops if Sanity has a field that isn't listed here (REQ-020, ADR-0025
 
 | Sanity field | Goes to | Or dropped, because |
 |---|---|---|
-| `logo` | `header-footer.footerLogo` | |
+| `logo` | `brand.footerLogo` | |
 | `description` | `header-footer.footerText` | |
 | `copyrightText` | `header-footer.copyright` | |
 | `quickLinks[].name` | `header-footer.quickLinks[].label` | |
@@ -466,7 +466,7 @@ The import stops if Sanity has a field that isn't listed here (REQ-020, ADR-0025
 
 | Sanity field | Goes to | Or dropped, because |
 |---|---|---|
-| `siteName` | `search-tracking.siteName` | |
+| `siteName` | `company-details.name` | |
 | `defaultSeoTitle` | `search-tracking.defaultTitle` | |
 | `defaultMetaDescription` | `search-tracking.defaultDescription` | |
 | `defaultOgImageAlt` | | There is no default sharing picture to describe |

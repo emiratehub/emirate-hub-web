@@ -17,13 +17,13 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-007 | 0005, 0026 | #85, #89, #109 | #100, #108 | – | `web/preview.spec.ts` › REQ-007, `web/stale-preview.spec.ts` › REQ-007 | Done |
 | REQ-008 | 0018, 0024 | #46, #47, #51 | #54, #55, #59 | – | `cms/publishing.spec.ts` › REQ-008, `cms/services.spec.ts` › REQ-008, `cms/settings.spec.ts` › REQ-008 | Done |
 | REQ-009 | 0012, 0024, 0026 | #50, #82, #83, #84, #62 | #58, #93, #94, #97, #106 | – | `cms/pages.spec.ts` › REQ-009, `web/home.spec.ts` › REQ-009, `web/services.spec.ts` › REQ-009, `web/blog.spec.ts` › REQ-009 | Done |
-| REQ-010 | 0002, 0026, 0029 | #80, #82, #83, #84, #89, #109, #168 | #90, #93, #94, #97, #108, #170 | – | `web/refresh.spec.ts` › REQ-010, `web/read.spec.ts` › REQ-010, `web/home.spec.ts` › REQ-010, `web/services.spec.ts` › REQ-010, `web/blog.spec.ts` › REQ-010 | Done |
+| REQ-010 | 0002, 0026, 0029 | #80, #82, #83, #84, #89, #109, #168, #174 | #90, #93, #94, #97, #108, #170, #175 | – | `web/refresh.spec.ts` › REQ-010, `web/read.spec.ts` › REQ-010, `web/home.spec.ts` › REQ-010, `web/services.spec.ts` › REQ-010, `web/blog.spec.ts` › REQ-010 | Done |
 | REQ-011 | 0002, 0019, 0024, 0029 | #47, #49, #50, #168 | #55, #57, #58, #170 | – | `cms/services.spec.ts` › REQ-011, `cms/writing.spec.ts` › REQ-011, `cms/pages.spec.ts` › REQ-011 | Done |
 | REQ-012 | 0011, 0026 | #81, #89 | #91 | – | `web/brand.spec.ts` › REQ-012 | Done |
 | REQ-013 | 0015 | #30, #39, #42, #155 | #38, #40, #43, #156 | – | `cms/media.spec.ts` › REQ-013 | Done |
 | REQ-014 | 0005, 0026 | #81, #84, #89 | #91, #97 | – | `web/site.spec.ts` › REQ-014, `web/blog.spec.ts` › REQ-014 | Done |
 | REQ-015 | 0005, 0026, 0029 | #82, #83, #84, #88, #89, #109, #114, #124 | #93, #94, #97, #103, #108, #125 | – | `web/copy.spec.ts` › REQ-015, `web/home.spec.ts` › REQ-015, `web/services.spec.ts` › REQ-015, `web/blog.spec.ts` › REQ-015, `web/no-sanity.spec.ts` › REQ-015 | Done |
-| REQ-020 | 0005, 0025, 0029 | #65, #66, #67, #69, #76, #70, #168 | #71, #72, #73, #75, #78, #79, #170 | – | `import/snapshot.spec.ts` › REQ-020, `import/fields.spec.ts` › REQ-020, `import/compare.spec.ts` › REQ-020 | Done |
+| REQ-020 | 0005, 0025, 0029 | #65, #66, #67, #69, #76, #70, #168, #174 | #71, #72, #73, #75, #78, #79, #170, #175 | – | `import/snapshot.spec.ts` › REQ-020, `import/fields.spec.ts` › REQ-020, `import/compare.spec.ts` › REQ-020 | Done |
 | REQ-021 | 0005, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-021, `import/review.spec.ts` › REQ-021 | Done |
 | REQ-022 | 0014, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-022, `import/review.spec.ts` › REQ-022 | Done |
 | REQ-023 | 0005, 0026 | #88, #89 | #105 | – | `web/services.spec.ts` › REQ-023 | Done |
@@ -58,9 +58,9 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-072 | 0029 | #128 | #129 | – | `cms/picture-sizes.spec.ts` › REQ-072, `web/picture-sources.spec.ts` › REQ-072, `pictures.spec.ts` › REQ-072 | Done |
 | REQ-073 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-073, `search.spec.ts` › REQ-073 | Done |
 | REQ-074 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-074 | Done |
-| REQ-075 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-075, `search.spec.ts` › REQ-075 | Done |
-| REQ-076 | 0029 | #142 | #143 | – | `web/schema.spec.ts` › REQ-076, `search.spec.ts` › REQ-076 | Done |
-| REQ-077 | 0029 | #142 | #143 | – | `web/schema.spec.ts` › REQ-077, `search.spec.ts` › REQ-077 | Done |
+| REQ-075 | 0029 | #140, #174 | #141, #175 | – | `web/seo.spec.ts` › REQ-075, `search.spec.ts` › REQ-075 | Done |
+| REQ-076 | 0029 | #142, #174 | #143, #175 | – | `web/schema.spec.ts` › REQ-076, `search.spec.ts` › REQ-076 | Done |
+| REQ-077 | 0029 | #142, #174 | #143, #175 | – | `web/schema.spec.ts` › REQ-077, `search.spec.ts` › REQ-077 | Done |
 | REQ-078 | 0029 | #138 | #139 | – | `service-overview.spec.ts` › REQ-078, `import/lists.spec.ts` › REQ-078 | Done |
 | REQ-079 | 0029 | #148, #157, #165 | #149, #158, #166 | – | `cms/schedule.spec.ts` › REQ-079, `web/server-start.spec.ts` › REQ-079 | Done |
 | REQ-080 | 0029 | #150, #163, #165 | #151, #164, #166 | – | `web/redirects.spec.ts` › REQ-080, `search.spec.ts` › REQ-080 | Done |

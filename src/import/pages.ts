@@ -337,6 +337,12 @@ const serviceLink = (href: string) => {
   return match[1]
 }
 
+/** #174 (ADR-0029 Q59): the website adds "©" and the year, so the copied line starts after them. */
+export const copyrightText = (line: string) => line.replace(/^\s*(©|\(c\))?\s*(\d{4}\s*)?/i, '').trim()
+
+const sameLinks = (a: { label: unknown; page: unknown }[], b: { label: unknown; page: unknown }[]) =>
+  a.length === b.length && a.every((link, i) => link.label === b[i].label && link.page === b[i].page)
+
 const headerFooter = (copy: Copy): Item => {
   const footer = one(copy, 'emirateFooter')
   const navbar = one(copy, 'emirateNavbar')
@@ -345,20 +351,25 @@ const headerFooter = (copy: Copy): Item => {
     source: 'settings:header-footer',
     global: 'header-footer',
     data: {
-      footerLogo: picture(footer.logo),
       menu: links(navbar.navLinks),
       buttonText: navbar.ctaText,
       footerText: footer.description,
+      // #174 (ADR-0029 Q63): quick links that match the menu aren't kept twice.
+      sameAsMenu: sameLinks(links(footer.quickLinks), links(navbar.navLinks)),
       quickLinks: links(footer.quickLinks),
       footerServices: list(footer.coreServices).map((link) => serviceRef(copy, serviceLink(String(link.href)))),
-      copyright: footer.copyrightText,
+      copyright: copyrightText(String(footer.copyrightText ?? '')),
     },
   }
 }
 
 /** ADR-0025 R4: the 10 brand colours start at their defaults. */
-/** REQ-077 (ADR-0029 Q21): the header logo moves to Brand. The icon is uploaded there by an admin. */
-const brand = (copy: Copy): Item => ({ source: 'settings:brand', global: 'brand', data: { logo: picture(one(copy, 'emirateNavbar').logo) } })
+/** REQ-077 (ADR-0029 Q21): the header logo moves to Brand, and #174 (Q62) the footer logo too. The icon is uploaded there by an admin. */
+const brand = (copy: Copy): Item => ({
+  source: 'settings:brand',
+  global: 'brand',
+  data: { logo: picture(one(copy, 'emirateNavbar').logo), footerLogo: picture(one(copy, 'emirateFooter').logo) },
+})
 
 /** REQ-066 (ADR-0029 Q41): today's shared wording, published, so the site reads the same. */
 const siteText = (): Item => ({ source: 'page:site-text', global: 'site-text', status: 'published', data: SITE_TEXT })
@@ -376,11 +387,12 @@ const searchTracking = (copy: Copy): Item => {
     source: 'settings:search-tracking',
     global: 'search-tracking',
     data: {
-      siteName: seo.siteName,
+      // #174 (ADR-0029 Q60): Sanity's site name is also the company name, so both are left empty and use it.
       defaultTitle: seo.defaultSeoTitle,
       defaultDescription: seo.defaultMetaDescription,
       // REQ-075 (Q41): today's title ending. REQ-073: the old extra robots.txt addresses, minus the fixed ones.
-      titleEnding: 'Emirate Hub',
+      titleEnding: '',
+      siteName: '',
       keepOut: keepOut(seo.disallowedPaths),
       tagManager: { on: Boolean(seo.gtmEnabled), code: seo.gtmContainerId },
       analytics: { on: Boolean(seo.gaEnabled), code: seo.gaMeasurementId },
@@ -393,7 +405,7 @@ const searchTracking = (copy: Copy): Item => {
 const PAGES: [(copy: Copy) => Item, string[]][] = [
   [companyDetails, ['emirateFooter', 'emirateNavbar', 'emirateGlobalSeo', 'emirateAboutLocation']],
   [headerFooter, ['emirateFooter', 'emirateNavbar']],
-  [brand, ['emirateGlobalSeo', 'emirateNavbar']],
+  [brand, ['emirateGlobalSeo', 'emirateNavbar', 'emirateFooter']],
   [searchTracking, ['emirateGlobalSeo']],
   [home, ['emirateHomeHero', 'emirateHomePricing', 'emirateHomeServices', 'emirateHomeContact', 'emirateHomeFaq']],
   [about, ['emirateAboutHero', 'emirateAboutVision', 'emirateAboutLocation']],

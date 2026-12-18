@@ -50,7 +50,8 @@ export const businessSchema = ({ company, searchTracking, brand }: Settings, sit
   const hours = some(openingHours(company?.hours ?? []))
   const areas = some((business?.areas ?? []).map((area) => ({ '@type': 'Place', name: area.name })))
   const social = some((company?.social ?? []).map((account) => account.link))
-  const hasPosition = typeof business?.latitude === 'number' && typeof business?.longitude === 'number'
+  // #174 (ADR-0029 Q61): the map position sits with the address in Company details.
+  const hasPosition = typeof company?.latitude === 'number' && typeof company?.longitude === 'number'
   const fields = {
     '@context': 'https://schema.org',
     '@type': business?.type ?? 'ProfessionalService',
@@ -64,7 +65,7 @@ export const businessSchema = ({ company, searchTracking, brand }: Settings, sit
     address: address
       ? { '@type': 'PostalAddress', streetAddress: street || undefined, addressLocality: address.area || undefined, addressCountry: address.country || undefined }
       : undefined,
-    geo: hasPosition ? { '@type': 'GeoCoordinates', latitude: business?.latitude, longitude: business?.longitude } : undefined,
+    geo: hasPosition ? { '@type': 'GeoCoordinates', latitude: company?.latitude, longitude: company?.longitude } : undefined,
     areaServed: areas,
     openingHoursSpecification: hours,
     sameAs: social,

@@ -55,7 +55,7 @@ export default async function RootLayout({
   // REQ-076: the business and the website, for search engines, on every page.
   const address = siteUrl();
   const business = businessSchema(settings, address);
-  const webSite = webSiteSchema(address, settings.searchTracking?.siteName);
+  const webSite = webSiteSchema(address, settings.searchTracking?.siteName || settings.company?.name || undefined);
 
   return (
     <html

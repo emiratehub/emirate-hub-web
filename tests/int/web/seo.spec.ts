@@ -18,6 +18,15 @@ const settings = {
 const global = globalSeoFrom(settings, SITE)
 const HUB = { ending: 'Emirate Hub' }
 
+describe('one place for the company name (#174, Q60)', () => {
+  it('REQ-075: an empty website name or title ending uses Company details → Name', () => {
+    const empty = globalSeoFrom({ company: { name: 'Emirate Hub' }, searchTracking: { siteName: '', titleEnding: null } } as never, SITE)
+    expect(empty).toMatchObject({ siteName: 'Emirate Hub', titleEnding: 'Emirate Hub' })
+    const own = globalSeoFrom({ company: { name: 'Emirate Hub' }, searchTracking: { siteName: 'EH', titleEnding: 'EH Dubai' } } as never, SITE)
+    expect(own).toMatchObject({ siteName: 'EH', titleEnding: 'EH Dubai' })
+  })
+})
+
 describe('search titles (ADR-0026 W8)', () => {
   it('REQ-032: " | Emirate Hub" is added once, and the home page keeps its full title', () => {
     expect(pageTitle(page('/').title, { home: true })).toBe(page('/').title)
