@@ -182,19 +182,7 @@ export interface Service {
     priceLabel?: string | null;
     tagline?: string | null;
     icon?:
-      | (
-          | 'briefcase'
-          | 'building'
-          | 'badge-check'
-          | 'globe'
-          | 'sparkles'
-          | 'shield'
-          | 'landmark'
-          | 'file'
-          | 'zap'
-          | 'trending'
-        )
-      | null;
+      ('briefcase' | 'building' | 'badge-check' | 'globe' | 'shield' | 'landmark' | 'file' | 'zap' | 'trending') | null;
     features?:
       | {
           text: string;

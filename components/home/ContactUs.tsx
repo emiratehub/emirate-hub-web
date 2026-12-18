@@ -2,7 +2,7 @@
 
 import SitePicture from "@/components/common/SitePicture";
 import { motion, Variants } from "framer-motion";
-import { LuSparkles, LuClock, LuShieldCheck } from "react-icons/lu";
+import { LuClock, LuShieldCheck } from "react-icons/lu";
 import ContactForm from "@/components/common/ContactForm";
 import { HomeContactData } from "@/types/home/contact";
 import type { SelectOption } from "@/types/common/contactForm";
@@ -59,7 +59,6 @@ export default function ContactUs({ data, serviceOptions }: ContactUsProps) {
         >
           {/* Subtitle Badge */}
           <span className="text-xs md:text-sm font-semibold tracking-[0.25em] text-gray-400 uppercase mb-3 flex items-center gap-1.5">
-            <LuSparkles className="w-3.5 h-3.5 text-primary" />
             <span>{badgeText}</span>
           </span>
 

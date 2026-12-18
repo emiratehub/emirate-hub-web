@@ -9,7 +9,6 @@ import {
   LuBadgeCheck,
   LuArrowRight,
   LuCheck,
-  LuSparkles,
   LuBriefcaseBusiness,
   LuShieldCheck,
   LuLandmark,
@@ -29,8 +28,6 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   LuBadgeCheck: LuBadgeCheck,
   globe: LuGlobe,
   LuGlobe: LuGlobe,
-  sparkles: LuSparkles,
-  LuSparkles: LuSparkles,
   shield: LuShieldCheck,
   LuShieldCheck: LuShieldCheck,
   landmark: LuLandmark,
@@ -214,7 +211,6 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                 {/* Popular / Recommended Floating Tag */}
                 {isCenterOrPopular && (
                   <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 z-10 bg-white text-primary text-[11px] font-extrabold tracking-widest uppercase px-4 py-1 rounded-full shadow-md flex items-center gap-1.5 select-none border border-primary/20">
-                    <LuSparkles className="w-3.5 h-3.5 text-primary" />
                     <span>{card.badge}</span>
                   </div>
                 )}

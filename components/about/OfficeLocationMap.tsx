@@ -9,7 +9,7 @@ import {
   FiMinus,
   FiRotateCcw,
 } from "react-icons/fi";
-import { LuSparkles, LuBuilding2 } from "react-icons/lu";
+import { LuBuilding2 } from "react-icons/lu";
 import { LocationData } from "@/types/about/location";
 import { useConsent } from "@/components/consent/useConsent";
 
@@ -55,7 +55,6 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
         <div className="max-w-3xl mb-12 md:mb-16">
           {data.badge && (
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary text-xs font-semibold tracking-wider uppercase mb-4">
-              <LuSparkles className="w-3.5 h-3.5" />
               <span>{data.badge}</span>
             </div>
           )}
