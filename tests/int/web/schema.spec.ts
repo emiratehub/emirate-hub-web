@@ -78,7 +78,7 @@ describe('logo and browser icon (REQ-077)', () => {
   it('REQ-077: the logo and browser icon follow the Brand page', () => {
     expect(brandIcons(settings)).toEqual({ icon: [{ url: '/pictures/icon.png', type: 'image/png' }], apple: [{ url: '/pictures/icon.png' }] })
     expect(brandIcons({ brand: null } as never)).toBeUndefined()
-    const site = siteData({ ...(settings as object), headerFooter: { menu: [], quickLinks: [], footerServices: [], footerText: '', copyright: '', buttonText: '' } } as never, { legalPages: [], hasPosts: false })
+    const site = siteData({ ...(settings as object), headerFooter: { menu: [], quickLinks: [], footerServices: [], footerText: '', copyright: '' } } as never, { legalPages: [], hasPosts: false })
     expect(site?.logo?.url).toBe('/pictures/logo.png')
   })
 

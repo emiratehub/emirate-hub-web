@@ -95,6 +95,10 @@ The owner decided every question, in seven rounds recorded in #113 to #119. Roun
 | Q64 | Search and tracking did four jobs in one long page | One closed section per job, in this order: search results and sharing, business details for Google, pages kept out of search engines, search engine ownership, visitor tracking | Split it into several pages |
 | Q65 | Setting or cancelling a scheduled publish, and dismissing a failed one, weren't in the action log, because Payload saves schedules straight to the database | Each is recorded with the item and when it was due ("Publish on 5 Jan 2027, 09:00 (Dubai)"). Done by replacing the admin's `schedule-publish` server step with one that also writes the entry, and checks sign-in itself | Payload's `jobs.runHooks` setting, which is deprecated and slows every scheduled run |
 | Q66 | Lists with no Versions (Redirects, Accounts, Pictures) lost a change's old value, for example a redirect's old target | The log entry keeps old and new values for those lists' simple boxes, and a deleted item keeps what it was. Passwords, keys and hidden boxes are never kept; long text is cut at 300 characters. Lists with Versions keep only the box names, as before | Add Versions to Redirects |
+| Q67 | Header and footer had "Button text in the header", copied from Sanity, but neither this site nor the live one shows a header button | The box is removed and no longer imported | Add a "Request Consultation" button to the header |
+| Q68 | The preview panel changed only after "Save draft", not while typing | Drafts save themselves while someone types, so the panel keeps up. The action log records only "Save draft" clicks, not these automatic saves | Keep it, with a note to click Save draft |
+| Q69 | Header and footer, Company details and Brand have no drafts, so their preview panel could only show what was already live | Those pages have no preview panel, and say that saving changes the website straight away | Give them drafts and a Publish button |
+| Q70 | The blog page's code made a "featured post" card that its banner never shows | The unused code is removed. The "Featured" label in the blog list stays | Leave it |
 
 Q41 to Q50 were asked with the plan, and the owner's answer ("go on") was taken as the recommended option for each (#121).
 
@@ -102,7 +106,7 @@ Q51 to Q53 were found while closing the phase and answered by the owner on 17 De
 
 Q54 to Q56 were review minors from #158 that needed a choice. The owner answered on 17 December 2026 (#165).
 
-Q57 to Q66 came from the owner's own walk-through of the admin (#167, A8-1 to A8-10) and were chosen on 18 December 2026 (#168, #169, #174, #176).
+Q57 to Q70 came from the owner's own walk-through of the admin (#167, A8-1 to A8-14) and were chosen on 18 December 2026 (#168, #169, #174, #176, #180 and the issues after it).
 
 **Technical calls approved with the plan (#121):**
 - P1. The saved copy lives in `content-copy/` (`CONTENT_COPY_DIR` to change it), kept out of git.

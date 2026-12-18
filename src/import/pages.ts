@@ -352,7 +352,6 @@ const headerFooter = (copy: Copy): Item => {
     global: 'header-footer',
     data: {
       menu: links(navbar.navLinks),
-      buttonText: navbar.ctaText,
       footerText: footer.description,
       // #174 (ADR-0029 Q63): quick links that match the menu aren't kept twice.
       sameAsMenu: sameLinks(links(footer.quickLinks), links(navbar.navLinks)),

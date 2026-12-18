@@ -22,7 +22,6 @@ export type SiteData = {
   logo: Picture | null
   footerLogo: Picture | null
   menu: SiteLink[]
-  buttonText: string
   footerText: string
   quickLinks: SiteLink[]
   footerServices: SiteLink[]
@@ -107,7 +106,6 @@ export const siteData = (
     // #174 (ADR-0029 Q62): both logos live on Brand.
     footerLogo: screensOf(brand, 'footerLogo'),
     menu: links(headerFooter.menu),
-    buttonText: headerFooter.buttonText,
     footerText: headerFooter.footerText,
     // #174 (ADR-0029 Q63): the menu's links unless the footer has its own.
     quickLinks: links(headerFooter.sameAsMenu === true ? headerFooter.menu : headerFooter.quickLinks),

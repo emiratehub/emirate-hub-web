@@ -27,7 +27,7 @@ beforeAll(async () => {
       social: [{ platform: 'linkedin', link: 'https://linkedin.example/x' }],
     },
     'header-footer': {
-      ...{ buttonText: 'Ask', footerText: 'Text', copyright: 'Example LLC. All rights reserved.' },
+      ...{ footerText: 'Text', copyright: 'Example LLC. All rights reserved.' },
       menu: [{ label: 'About', page: '/about' }, { label: 'Contact', page: '/#contact-us' }],
       sameAsMenu: false,
       quickLinks: [{ label: 'Home', page: '/' }],
@@ -93,6 +93,11 @@ it('REQ-010 (#174, Q62): the footer logo is on Brand, with the header logo', asy
   const fields = (slug: string) => JSON.stringify(cms.payload.config.globals.find((g) => g.slug === slug)!.fields)
   expect(fields('brand')).toContain('"footerLogo"')
   expect(fields('header-footer')).not.toContain('"footerLogo"')
+})
+
+it('REQ-010 (#180): Header and footer has no button text, because the header never shows one', () => {
+  const fields = JSON.stringify(cms.payload.config.globals.find((g) => g.slug === 'header-footer')!.fields)
+  expect(fields).not.toContain('"buttonText"')
 })
 
 it('tidies what is typed', async () => {

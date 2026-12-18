@@ -1890,7 +1890,6 @@ export interface HeaderFooter {
     page: string;
     id?: string | null;
   }[];
-  buttonText: string;
   footerText: string;
   sameAsMenu?: boolean | null;
   quickLinks?:
@@ -2542,7 +2541,6 @@ export interface HeaderFooterSelect<T extends boolean = true> {
         page?: T;
         id?: T;
       };
-  buttonText?: T;
   footerText?: T;
   sameAsMenu?: T;
   quickLinks?:

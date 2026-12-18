@@ -19,7 +19,6 @@ const headerFooter = {
   logo: picture,
   footerLogo: picture,
   menu: [{ label: 'Home', page: '/' }, { label: 'Blogs', page: '/blog' }],
-  buttonText: 'Request Consultation',
   footerText: 'About us & more',
   quickLinks: [{ label: 'Blogs', page: '/blog' }, { label: 'About Us', page: '/about' }],
   footerServices: [{ title: 'Banking', webName: 'banking' }, 'an-unpublished-id'],

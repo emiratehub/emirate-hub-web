@@ -29,7 +29,6 @@ export const headerFooter = adminSettings({
   read: everyone,
   fields: [
     links('menu', 'Menu'),
-    line('buttonText', 'Button text in the header'),
     lines('footerText', 'Text in the footer'),
     // #174 (ADR-0029 Q63): usually the same links as the menu, so they needn't be typed twice.
     { name: 'sameAsMenu', label: 'Quick links in the footer are the same as the menu', type: 'checkbox', defaultValue: true },
