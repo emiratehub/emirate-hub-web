@@ -1,3 +1,6 @@
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
 import type { CollapsibleField, Field } from 'payload'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
@@ -112,6 +115,13 @@ describe('long word lists in sections (#186)', () => {
     expect(sections(group).map((s) => s?.label)).toEqual(['On the blog list', 'On each post', 'Sharing'])
     expect(JSON.stringify(sections(group))).not.toMatch(/Blog list:|Post:/)
     expect(names(group)).toHaveLength(24)
+  })
+
+  it('REQ-085 (#188): a box that only holds sections shows no spacing or lines of its own', () => {
+    for (const slug of ['services-page', 'blog-page']) expect((words(slug).admin as { className?: string } | undefined)?.className, slug).toBe('section-container')
+    const css = readFileSync(path.resolve('app/(payload)/custom.css'), 'utf8')
+    expect(css).toMatch(/\.group-field\.section-container\s*\{[^}]*margin-left:\s*0;[^}]*margin-right:\s*0;[^}]*padding:\s*0[^}]*border:\s*0/)
+    expect(readFileSync(path.resolve('app/(payload)/layout.tsx'), 'utf8')).toContain("import './custom.css'")
   })
 
   it('REQ-085 (#186, Q73): Site text names the breadcrumb', () => {
