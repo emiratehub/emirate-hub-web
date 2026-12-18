@@ -53,7 +53,7 @@ beforeAll(async () => {
 afterAll(() => cms?.stop())
 beforeEach(async () => {
   await cms.payload.db.deleteMany({ collection: 'posts', where: {} })
-  await homeDraft({ hero: { images: [], service: null }, pricing: { cards: [] }, seo: { shareImage: null } })
+  await homeDraft({ hero: { images: [], service: null }, pricing: { offers: [] }, seo: { shareImage: null } })
   await footer([])
   image = await addPicture(cms)
 })
@@ -80,7 +80,7 @@ it('a picture in a page section cannot be binned', async () => {
 
 it('a service picked for a price card cannot be binned or deleted', async () => {
   const id = await offer()
-  expect((await homeDraft({ pricing: { cards: [{ title: 'Card', service: id }] } })).status).toBe(200)
+  expect((await homeDraft({ pricing: { offers: [id] } })).status).toBe(200)
   const res = await boss('PATCH', `/services/${id}`, { deletedAt: now() })
   expect(res.body.errors[0].message).toContain('Home page')
   expect((await boss('DELETE', `/services/${id}`)).status).toBe(409)
@@ -100,7 +100,7 @@ it('ADR-0025 R9: a service a published page uses cannot be unpublished', async (
 
 it('ADR-0025 R9: a service used only in a page draft can be unpublished', async () => {
   const id = await offer('Draft-only offer')
-  expect((await homeDraft({ pricing: { cards: [{ title: 'Card', service: id }] } })).status).toBe(200)
+  expect((await homeDraft({ pricing: { offers: [id] } })).status).toBe(200)
   const res = await boss('PATCH', `/services/${id}`, { _status: 'draft' })
   expect(res.status, JSON.stringify(res.body)).toBe(200)
 })

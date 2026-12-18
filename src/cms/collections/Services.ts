@@ -1,4 +1,4 @@
-import type { CollectionConfig, Condition, Field, UploadFieldSingleValidation } from 'payload'
+import type { CollectionConfig, Condition, Field, UploadFieldSingleValidation, Validate } from 'payload'
 import { upload } from 'payload/shared'
 
 import { isAdmin, isAdminField, isStaff, notInBin, publicOrStaff } from '../access'
@@ -10,6 +10,29 @@ import { withDrafts } from '../publishing'
 
 /** An offer only names a deal for the CRM, so it has none of the page's text. */
 const hasPage: Condition = (data) => data?.type !== 'offer'
+
+/** #168: a price card's details are needed once the offer has a price. */
+const neededWithPrice =
+  (what: string): Validate =>
+  (value, { siblingData }) => {
+    const priced = typeof (siblingData as { price?: unknown } | undefined)?.price === 'number'
+    const empty = value == null || (typeof value === 'string' && !value.trim()) || (Array.isArray(value) && value.length === 0)
+    return priced && empty ? `Add ${what}. A price card with a price needs it.` : true
+  }
+
+/** The icons the design has for price cards. */
+const ICONS = [
+  { label: 'Briefcase', value: 'briefcase' },
+  { label: 'Building', value: 'building' },
+  { label: 'Tick badge', value: 'badge-check' },
+  { label: 'Globe', value: 'globe' },
+  { label: 'Sparkles', value: 'sparkles' },
+  { label: 'Shield', value: 'shield' },
+  { label: 'Landmark', value: 'landmark' },
+  { label: 'Document', value: 'file' },
+  { label: 'Lightning', value: 'zap' },
+  { label: 'Rising line', value: 'trending' },
+]
 
 const neededForMain: UploadFieldSingleValidation = (value, options) =>
   upload(value, { ...options, required: (options.data as { type?: string }).type === 'main' })
@@ -110,6 +133,32 @@ export const services: CollectionConfig = withMoveRedirect(withDrafts(
         fields: [
           { name: 'title', label: 'Title', type: 'text', required: true },
           { name: 'description', label: 'Description', type: 'textarea', required: true },
+        ],
+      },
+      {
+        // REQ-011 (#168, ADR-0029 Q57): an offer holds its own price card. The home page only picks offers.
+        name: 'card',
+        label: 'Price card',
+        type: 'group',
+        admin: {
+          condition: (data) => data?.type === 'offer',
+          description: 'Fill this in to show the offer as a price card on the home page. Leave the price empty if it has no card.',
+        },
+        fields: [
+          { name: 'price', label: 'Price in AED', type: 'number', min: 0 },
+          { name: 'priceLabel', label: 'Words before the price', type: 'text', validate: neededWithPrice('the words before the price'), admin: { description: 'For example: Starting at.' } },
+          { name: 'tagline', label: 'Line under the title', type: 'text', validate: neededWithPrice('a line under the title') },
+          { name: 'icon', label: 'Icon', type: 'select', options: ICONS, validate: neededWithPrice('an icon') },
+          {
+            name: 'features',
+            label: "What's included",
+            labels: { singular: 'Line', plural: 'Lines' },
+            type: 'array',
+            validate: neededWithPrice("at least one line of what's included"),
+            fields: [{ name: 'text', label: 'Text', type: 'text', required: true }],
+          },
+          { name: 'badge', label: 'Badge', type: 'text', admin: { description: 'Optional. For example: BEST VALUE.' } },
+          { name: 'popular', label: 'Highlight as most popular', type: 'checkbox', defaultValue: false },
         ],
       },
       seo({ title: ['title'], description: 'description', path: '/services/{webName}' }, hasPage),

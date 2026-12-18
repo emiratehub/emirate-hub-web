@@ -104,18 +104,41 @@ const additionalPage = (webName: string) => {
 export const HERO_OFFER = 'offer:hero'
 
 /** ADR-0025 R3: offers for the top banner and each price card, so their enquiries are accepted. */
+type PriceCard = Keyed & {
+  title: string
+  tagline?: string
+  badge?: string
+  icon?: string
+  startingAt?: string
+  price?: unknown
+  features?: string[]
+  isPopular?: boolean
+}
+const price = (value: unknown) => Number(String(value).replace(/[^0-9.]/g, ''))
+
+/** #168 (ADR-0029 Q57): a price card's details go onto its own offer. */
+const cardOf = (card: PriceCard) => ({
+  tagline: card.tagline,
+  badge: card.badge,
+  icon: String(card.icon).trim(),
+  priceLabel: card.startingAt,
+  price: price(card.price),
+  features: texts(card.features),
+  popular: Boolean(card.isPopular),
+})
+
 const offers = (copy: Copy): Item[] => {
   const hero = page<{ serviceSlug?: string }>(copy, 'emirateHomeHero')
-  const cards = page<{ cards?: (Keyed & { title: string })[] }>(copy, 'emirateHomePricing')?.cards ?? []
-  const offer = (source: string, title: string, webName: string, position: number): Item => ({
+  const cards = page<{ cards?: PriceCard[] }>(copy, 'emirateHomePricing')?.cards ?? []
+  const offer = (source: string, title: string, webName: string, position: number, card?: PriceCard): Item => ({
     source,
     collection: 'services',
     status: 'published',
-    data: { title, webName, type: 'offer', position },
+    data: { title, webName, type: 'offer', position, ...(card && { card: cardOf(card) }) },
   })
   return [
     ...(hero?.serviceSlug ? [offer(HERO_OFFER, HERO_OFFER_TITLE, hero.serviceSlug.trim(), 1)] : []),
-    ...cards.map((card, n) => offer(priceCardOffer(card._key), card.title.trim(), webNameFrom(card.title, card._key), n + 2)),
+    ...cards.map((card, n) => offer(priceCardOffer(card._key), card.title.trim(), webNameFrom(card.title, card._key), n + 2, card)),
   ]
 }
 export const priceCardOffer = (key: string) => `offer:emirateHomePricing:${key}`

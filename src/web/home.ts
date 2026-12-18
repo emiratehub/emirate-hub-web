@@ -45,21 +45,26 @@ export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[
           title: text(pricing.title),
           highlightedTitle: text(pricing.highlight),
           description: text(pricing.text),
-          cards: (pricing.cards ?? []).map((card, index) => ({
-            id: card.id ?? index,
-            badge: card.badge ?? '',
-            isPopular: card.popular ?? false,
-            icon: text(card.icon),
-            title: text(card.title),
-            tagline: text(card.tagline),
-            startingAt: text(card.priceLabel),
-            currency: text(pricing.currency),
-            price: card.price.toLocaleString('en-US'),
-            featuresHeading: text(pricing.featuresHeading),
-            features: card.features.map((feature) => feature.text),
-            buttonText: text(pricing.buttonText),
-            serviceSlug: loaded(card.service) ? card.service.webName : undefined,
-          })),
+          // REQ-011 (#168): each card comes from its offer. One without a price, or not published, is left out.
+          cards: (pricing.offers ?? []).filter(loaded<Service>).flatMap((offer) => {
+            const card = offer.card
+            if (typeof card?.price !== 'number') return []
+            return [{
+              id: offer.id,
+              badge: card.badge ?? '',
+              isPopular: card.popular ?? false,
+              icon: text(card.icon),
+              title: offer.title,
+              tagline: text(card.tagline),
+              startingAt: text(card.priceLabel),
+              currency: text(pricing.currency),
+              price: card.price.toLocaleString('en-US'),
+              featuresHeading: text(pricing.featuresHeading),
+              features: (card.features ?? []).map((feature) => feature.text),
+              buttonText: text(pricing.buttonText),
+              serviceSlug: offer.webName,
+            }]
+          }),
         } satisfies PricingData)
       : null,
     services: shown(services)

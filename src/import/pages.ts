@@ -21,9 +21,7 @@ const picture = (image: unknown) => {
   const id = pictureId(image)
   return id ? pictureRef(id) : undefined
 }
-const texts = (list: unknown) => ((list as string[] | undefined) ?? []).map((text) => ({ text }))
 /** Sanity writes "3,999". */
-const price = (value: unknown) => Number(String(value).replace(/[^0-9.]/g, ''))
 
 /** The import source of the service with this web name, following the site's own redirects. */
 const serviceRef = (copy: Copy, webName: string) => {
@@ -83,17 +81,8 @@ const home = (copy: Copy): Item => {
         title: pricing.title,
         highlight: pricing.highlightedTitle,
         text: pricing.description,
-        cards: cards.map((card) => ({
-          title: card.title,
-          service: ref(priceCardOffer(String(card._key))),
-          tagline: card.tagline,
-          badge: card.badge,
-          icon: String(card.icon).trim(),
-          priceLabel: card.startingAt,
-          price: price(card.price),
-          features: texts(card.features),
-          popular: Boolean(card.isPopular),
-        })),
+        // #168: each card's details went onto its offer (lists.ts).
+        offers: cards.map((card) => ref(priceCardOffer(String(card._key)))),
         featuresHeading: cards[0]?.featuresHeading,
         buttonText: cards[0]?.buttonText,
       },

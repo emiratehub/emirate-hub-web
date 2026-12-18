@@ -85,12 +85,15 @@ The owner decided every question, in seven rounds recorded in #113 to #119. Roun
 | Q54 | A redirect could point away from an address that now has a published service or post | The page wins: publishing a service or post removes any redirect from its own address | The redirect wins; Refuse to publish until the redirect is removed |
 | Q55 | A scheduled publish or unpublish that failed was only in the server log | A "Schedules that failed" box on the admin dashboard, for admins, with the item and the reason, until an admin dismisses it | An email to admins; Leave it in the log |
 | Q56 | A long or Arabic label could overflow the read-article button, the category chips or the service overview rows on a phone | The text wraps and sets its own direction (`dir="auto"`), with no length limits | Length limits in the admin; Cut the text short with "…" |
+| Q57 | A price card's price, tagline, features, badge, icon and popular mark were typed on the Home page, not on its offer, so Services wasn't the single source for offers | Each offer holds its own price card. Home → Prices only picks which offers to show, in order, and only offers with a price can be picked. The import puts Sanity's card details onto the offers | Keep the card details on Home |
 
 Q41 to Q50 were asked with the plan, and the owner's answer ("go on") was taken as the recommended option for each (#121).
 
 Q51 to Q53 were found while closing the phase and answered by the owner on 17 December 2026 (#155).
 
 Q54 to Q56 were review minors from #158 that needed a choice. The owner answered on 17 December 2026 (#165).
+
+Q57 came from the owner's own walk-through of the admin (#167, A8-1) and was chosen on 18 December 2026 (#168).
 
 **Technical calls approved with the plan (#121):**
 - P1. The saved copy lives in `content-copy/` (`CONTENT_COPY_DIR` to change it), kept out of git.

@@ -11,7 +11,12 @@ const home = {
   pricing: {
     currency: 'AED',
     shown: true, badge: 'PRICES', title: 'Simple', highlight: 'pricing', text: 'T', featuresHeading: "What's included:", buttonText: 'ENQUIRE NOW',
-    cards: [{ title: 'Business License', service: { ...offer, title: 'Business License', webName: 'business-license' }, tagline: 'Fast', icon: 'briefcase', priceLabel: 'Starting at', price: 12500, features: [{ text: 'Licence' }], popular: true, badge: 'BEST VALUE' }],
+    // #168: the card's details live on the offer. One offer has no price and one isn't published.
+    offers: [
+      { ...offer, id: 'o1', title: 'Business License', webName: 'business-license', card: { tagline: 'Fast', icon: 'briefcase', priceLabel: 'Starting at', price: 12500, features: [{ text: 'Licence' }], popular: true, badge: 'BEST VALUE' } },
+      { ...offer, id: 'o2', title: 'No price yet', webName: 'no-price-yet', card: { features: [] } },
+      'unpublished-offer-id',
+    ],
   },
   services: { shown: true, badge: 'B', before: 'Our', highlight: 'services', text: 'T', services: [banking, 'unpublished-id'], cardButtonText: 'LEARN MORE', buttonText: 'ALL SERVICES' },
   contact: { shown: false, title: 'Hidden' },
@@ -37,6 +42,12 @@ it('REQ-010: the top banner shows its heading and pictures, and its button asks 
 
 it('REQ-010, REQ-066: price cards carry their price, the currency from Payload, and their own offer', () => {
   expect(sections().pricing?.cards[0]).toMatchObject({ title: 'Business License', price: '12,500', currency: 'AED', startingAt: 'Starting at', serviceSlug: 'business-license', isPopular: true, features: ['Licence'] })
+})
+
+it('REQ-011 (#168): each price card comes from its offer; one with no price or not published is left out', () => {
+  expect(sections().pricing?.cards).toEqual([
+    expect.objectContaining({ id: 'o1', title: 'Business License', tagline: 'Fast', icon: 'briefcase', badge: 'BEST VALUE', buttonText: 'ENQUIRE NOW', featuresHeading: "What's included:" }),
+  ])
 })
 
 it('REQ-010: a picked service that isn\'t published is left out, and the rest keep their numbers', () => {

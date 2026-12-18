@@ -43,7 +43,10 @@ const DOCS: SanityDoc[] = [
     ],
   },
   { _id: 'hero', _type: 'emirateHomeHero', serviceSlug: 'uae-business-license ' },
-  { _id: 'pricing', _type: 'emirateHomePricing', cards: [{ _key: 'c1', title: 'Freezone & Lifetime Visa' }] },
+  {
+    _id: 'pricing', _type: 'emirateHomePricing',
+    cards: [{ _key: 'c1', title: 'Freezone & Lifetime Visa', tagline: 'Live here', badge: 'BEST VALUE', icon: ' globe ', startingAt: 'Starting at', price: '12,999', features: ['A licence', 'Two visas'], isPopular: true }],
+  },
   {
     _id: 'blog', _type: 'emirateBlogSettings',
     categories: [{ _key: 'k0', id: 'all', label: 'All Articles' }, { _key: 'k1', id: 'tax-compliance', label: TRICKY }],
@@ -156,6 +159,15 @@ it('the top banner and each price card get an offer of their own (ADR-0025 R3)',
     ['uae-business-license', 'UAE Business License', 'published'],
     ['freezone-lifetime-visa', 'Freezone & Lifetime Visa', 'published'],
   ])
+})
+
+it('REQ-020 (#168): a price card\'s details go onto its own offer; the top banner\'s offer has none', async () => {
+  const offers = (await find('services')).filter((s) => s.type === 'offer')
+  expect(offers[1].card).toMatchObject({
+    tagline: 'Live here', badge: 'BEST VALUE', icon: 'globe', priceLabel: 'Starting at', price: 12999,
+    features: [{ text: 'A licence' }, { text: 'Two visas' }], popular: true,
+  })
+  expect((offers[0].card as { price?: number } | undefined)?.price ?? null).toBeNull()
 })
 
 it('the 4 real categories come over, and "All Articles" does not', async () => {
