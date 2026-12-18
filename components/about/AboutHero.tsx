@@ -22,7 +22,6 @@ export default function AboutHero({ data }: AboutHeroProps) {
 
   return (
     <section
-      style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
       className="relative w-full overflow-hidden bg-white pt-28 sm:pt-32 md:pt-36 pb-14 sm:pb-18 md:pb-20"
     >
       <div className="site-container relative z-10">
@@ -44,13 +43,11 @@ export default function AboutHero({ data }: AboutHeroProps) {
 
           {/* Main Heading */}
           <h1
-            style={data.titleColor ? { color: data.titleColor } : undefined}
             className="text-3xl sm:text-4xl md:text-5xl lg:text-[54px] font-extrabold text-gray-900 tracking-tight leading-tight"
           >
             {data.title}{" "}
             {data.highlightedTitle && (
               <span
-                style={data.highlightColor ? { color: data.highlightColor } : undefined}
                 className="text-primary"
               >
                 {data.highlightedTitle}
@@ -90,11 +87,6 @@ export default function AboutHero({ data }: AboutHeroProps) {
           {/* Center Column: Dark Impact Feature Card */}
           <div className="md:col-span-4 flex">
             <div
-              style={
-                data.cardBackgroundColor
-                  ? { backgroundColor: data.cardBackgroundColor }
-                  : undefined
-              }
               className="w-full rounded-2xl sm:rounded-3xl bg-(--brand-darkBackground) border border-white/10 shadow-2xl p-6 sm:p-8 lg:p-9 flex flex-col items-center justify-center text-center relative overflow-hidden min-h-90 md:min-h-full"
             >
               {/* Geometric Background Pattern SVG Overlay */}
@@ -118,9 +110,6 @@ export default function AboutHero({ data }: AboutHeroProps) {
 
               {/* Card Title */}
               <h2
-                style={
-                  data.cardTitleColor ? { color: data.cardTitleColor } : undefined
-                }
                 className="relative z-10 text-xl sm:text-2xl font-bold text-white tracking-tight leading-snug mb-3.5 sm:mb-4"
               >
                 {centerCard.title}
@@ -128,9 +117,6 @@ export default function AboutHero({ data }: AboutHeroProps) {
 
               {/* Card Description */}
               <p
-                style={
-                  data.cardTextColor ? { color: data.cardTextColor } : undefined
-                }
                 className="relative z-10 text-xs sm:text-sm text-gray-300 leading-relaxed font-light"
               >
                 {centerCard.description}
@@ -168,9 +154,6 @@ export default function AboutHero({ data }: AboutHeroProps) {
         {/* Bottom Description (Positioned below the images grid) */}
         <div className="mt-8 sm:mt-10 md:mt-12 max-w-3xl mx-auto text-center px-4">
           <p
-            style={
-              data.descriptionColor ? { color: data.descriptionColor } : undefined
-            }
             className="text-gray-600 text-sm sm:text-base md:text-[17px] font-normal leading-relaxed tracking-wide"
           >
             {data.bottomDescription}

@@ -24,7 +24,7 @@ export default async function AboutPage() {
     if (whenMissing() === "empty") return <main />;
     notFound();
   }
-  const sections = aboutSections(about, settings.company, settings.siteText?.footer.closed);
+  const sections = aboutSections(about, settings.company, settings.siteText?.footer.closed, settings.siteText?.screenReader);
 
   // REQ-076: breadcrumbs and the page, named as its title, for search engines.
   const siteUrl = siteAddress();

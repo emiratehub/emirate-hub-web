@@ -29,7 +29,6 @@
     "warm": "tsx scripts/warm.ts"
   },
   "dependencies": {
-    "@next/third-parties": "^16.5.1",
     "@payloadcms/db-mongodb": "3.97.0",
     "@payloadcms/live-preview-react": "3.97.0",
     "@payloadcms/next": "3.97.0",

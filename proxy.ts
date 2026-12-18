@@ -46,5 +46,5 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Every website address. The admin, the API, Next's own files and pictures never redirect. #163: whole
   // path parts only, so /administration or /pictures-guide still redirect.
-  matcher: ['/((?!api/|api$|admin/|admin$|_next/|pictures/|favicon\\.ico$).*)'],
+  matcher: ['/((?!api/|api$|admin/|admin$|_next/|pictures/|flags/|favicon\\.ico$).*)'],
 }

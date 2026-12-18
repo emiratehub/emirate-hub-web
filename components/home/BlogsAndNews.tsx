@@ -40,14 +40,12 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
   return (
     <section
       className="py-16 md:py-24 bg-white overflow-hidden"
-      style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
     >
       <div className="site-container">
         {/* Main Section Heading - Matching About and PriceCards style */}
         <div className="pb-4 text-center md:text-left">
           <Link href={data.titleHref || "/blog"}>
             <h2
-              style={data.titleColor ? { color: data.titleColor } : undefined}
               className="relative text-5xl md:text-6xl lg:text-6xl font-bold font-sans text-primary cursor-pointer inline-block pb-2 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.75 after:bg-primary hover:after:w-full after:transition-all after:duration-300 after:ease-in-out"
             >
               {data.title}
@@ -58,7 +56,6 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
         {/* Subtitle */}
         <div className="mb-10 text-center md:text-left">
           <p
-            style={data.subtitleColor ? { color: data.subtitleColor } : undefined}
             className="text-gray-600 text-lg md:text-xl font-light"
           >
             {data.subtitle}
@@ -88,7 +85,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                   <div>
                     <h3
                       style={{
-                        "--blog-title-color": data.cardTitleColor || "var(--brand-heading)",
+                        "--blog-title-color": "var(--brand-heading)",
                       } as React.CSSProperties}
                       className="text-lg md:text-xl font-bold text-[var(--blog-title-color)] leading-snug mb-3 group-hover:text-primary 
                     transition-colors line-clamp-2"
@@ -96,7 +93,6 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                       {blog1.title}
                     </h3>
                     <p
-                      style={data.cardTextColor ? { color: data.cardTextColor } : undefined}
                       className="text-gray-500 text-xs md:text-sm leading-relaxed mb-4 line-clamp-3"
                     >
                       {blog1.excerpt}
@@ -157,7 +153,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                   <div>
                     <h3
                       style={{
-                        "--blog-title-color": data.cardTitleColor || "var(--brand-heading)",
+                        "--blog-title-color": "var(--brand-heading)",
                       } as React.CSSProperties}
                       className="text-lg md:text-xl font-bold text-[var(--blog-title-color)] leading-snug mb-3 group-hover:text-primary 
                     transition-colors line-clamp-2"
@@ -165,7 +161,6 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                       {blog2.title}
                     </h3>
                     <p
-                      style={data.cardTextColor ? { color: data.cardTextColor } : undefined}
                       className="text-gray-500 text-xs md:text-sm leading-relaxed mb-4 line-clamp-3"
                     >
                       {blog2.excerpt}
@@ -201,7 +196,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                   <div>
                     <h3
                       style={{
-                        "--blog-title-color": data.cardTitleColor || "var(--brand-heading)",
+                        "--blog-title-color": "var(--brand-heading)",
                       } as React.CSSProperties}
                       className="text-lg md:text-xl font-bold text-[var(--blog-title-color)] leading-snug mb-3 group-hover:text-primary 
                     transition-colors line-clamp-2"
@@ -209,7 +204,6 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                       {blog3.title}
                     </h3>
                     <p
-                      style={data.cardTextColor ? { color: data.cardTextColor } : undefined}
                       className="text-gray-500 text-xs md:text-sm leading-relaxed mb-4 line-clamp-3"
                     >
                       {blog3.excerpt}
@@ -244,7 +238,7 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                   <div>
                     <h3
                       style={{
-                        "--blog-title-color": data.cardTitleColor || "var(--brand-heading)",
+                        "--blog-title-color": "var(--brand-heading)",
                       } as React.CSSProperties}
                       className="text-lg md:text-xl font-bold text-[var(--blog-title-color)] leading-snug mb-3 group-hover:text-primary 
                     transition-colors line-clamp-2"
@@ -252,7 +246,6 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
                       {blog4.title}
                     </h3>
                     <p
-                      style={data.cardTextColor ? { color: data.cardTextColor } : undefined}
                       className="text-gray-500 text-xs md:text-sm leading-relaxed mb-4 line-clamp-3"
                     >
                       {blog4.excerpt}
@@ -280,7 +273,6 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
           >
             {/* Animated Circle background that animates on hover and click */}
             <span
-              style={data.buttonColor ? { backgroundColor: data.buttonColor } : undefined}
               className={`absolute left-0 top-0 rounded-full bg-primary transition-all duration-500 ease-in-out group-hover:w-full 
                 group-hover:h-full group-active:w-full group-active:h-full z-0 shadow-sm ${
                 isClicked ? "w-full h-full" : "w-14 h-14 md:w-16 md:h-16"
@@ -290,8 +282,8 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
             {/* Button Text */}
             <span
               style={{
-                "--btn-text-color": data.buttonTextColor || "var(--brand-heading)",
-                "--btn-hover-text-color": data.buttonHoverTextColor || "var(--brand-white)",
+                "--btn-text-color": "var(--brand-heading)",
+                "--btn-hover-text-color": "var(--brand-white)",
               } as React.CSSProperties}
               className={`relative z-10 text-base md:text-lg tracking-widest font-normal text-[var(--btn-text-color)] group-hover:text-[var(--btn-hover-text-color)] group-active:text-[var(--btn-hover-text-color)] transition-colors duration-300 uppercase pl-3 ${
                 isClicked ? "text-white!" : ""
@@ -303,8 +295,8 @@ export default function BlogsAndNews({ data: propData }: BlogsAndNewsProps) {
             {/* Right Arrow */}
             <FiArrowRight
               style={{
-                "--btn-arrow-color": data.buttonArrowColor || data.buttonColor || "var(--brand-primary)",
-                "--btn-hover-text-color": data.buttonHoverTextColor || "var(--brand-white)",
+                "--btn-arrow-color": "var(--brand-primary)",
+                "--btn-hover-text-color": "var(--brand-white)",
               } as React.CSSProperties}
               className={`relative z-10 w-7 h-7 text-[var(--btn-arrow-color)] group-hover:text-[var(--btn-hover-text-color)] group-active:text-[var(--btn-hover-text-color)] group-hover:translate-x-2 group-active:translate-x-2 transition-all duration-300 ease-in-out ${
                 isClicked ? "text-white! translate-x-2" : ""

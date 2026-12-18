@@ -25,10 +25,10 @@ export default function ServicesHero({ data }: ServicesHeroProps) {
   const subheading = data.subheading;
   const description = data.description;
   const buttonText = data.buttonText;
-  const buttonHref = data.buttonHref ?? "/#contact-us";
+  const buttonHref = data.buttonHref;
 
-  const buttonBg = data?.buttonBackgroundColor || "var(--brand-primary)";
-  const buttonTextColor = data?.buttonTextColor || "var(--brand-white)";
+  const buttonBg = "var(--brand-primary)";
+  const buttonTextColor = "var(--brand-white)";
 
   const handleClick = () => {
     setIsClicked(true);
@@ -40,7 +40,6 @@ export default function ServicesHero({ data }: ServicesHeroProps) {
 
   return (
     <section
-      style={data?.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
       className="relative w-full overflow-hidden pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-20 lg:pt-22"
     >
       {/* Background Hero Image */}
@@ -110,14 +109,12 @@ export default function ServicesHero({ data }: ServicesHeroProps) {
 
             {/* Heading */}
             <h1
-              style={data?.titleColor ? { color: data.titleColor } : undefined}
               className="text-[28px] font-medium leading-tight tracking-[-0.5px] lg:max-w-3xl text-white sm:text-[32px] md:text-[38px] md:leading-[1.15] md:tracking-[-1px] lg:text-[44px] lg:leading-[1.15] lg:tracking-[-1.5px]"
             >
               <span className="drop-shadow-[0_2px_12px_rgba(0,0,0,0.85)]">
                 {titleText}
               </span>
               <span
-                style={data?.highlightColor ? { color: data.highlightColor } : undefined}
                 className="relative inline-block isolate text-(--brand-primary) font-bold"
               >
                 <span
@@ -131,13 +128,11 @@ export default function ServicesHero({ data }: ServicesHeroProps) {
             {/* Sub Heading & Description */}
             <div className="mt-4 max-w-[95%] sm:max-w-[90%] md:mt-5 md:max-w-[85%] lg:mt-6 lg:max-w-212.5 space-y-3">
               <p
-                style={data?.subheadingColor ? { color: data.subheadingColor } : undefined}
                 className="text-[15px] sm:text-[16px] md:text-[18px] lg:text-[19px] font-bold lg:font-medium text-white/95 leading-snug"
               >
                 {subheading}
               </p>
               <p
-                style={data?.descriptionColor ? { color: data.descriptionColor } : undefined}
                 className="text-[13px] sm:text-[14px] md:text-[15px] lg:text-[16px] leading-[1.6] text-white/80 font-medium lg:font-light"
               >
                 {description}

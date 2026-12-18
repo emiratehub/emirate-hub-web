@@ -10,7 +10,6 @@ export interface BlogAuthor {
 
 export interface BlogSection {
   heading?: string;
-  paragraphs: string[];
 }
 
 export interface BlogItem {
@@ -29,10 +28,6 @@ export interface BlogItem {
   sections?: BlogSection[];
   keyTakeaways?: string[];
   summaryQuote?: string;
-  backgroundColor?: string;
-  titleColor?: string;
-  textColor?: string;
-  quoteColor?: string;
 }
 
 export type BlogPost = BlogItem;
@@ -44,7 +39,6 @@ export interface BlogCategory {
 
 export interface BlogsPageData {
   active: boolean;
-  backgroundColor?: string;
   categories?: BlogCategory[];
   blogs: BlogItem[];
 }

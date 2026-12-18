@@ -6,6 +6,7 @@ import type { HeroData } from '../../types/home/hero'
 import type { PricingData } from '../../types/home/pricing'
 import type { HomeServiceData } from '../../types/home/service'
 import type { TestimonialsData } from '../../types/home/testimonials'
+import { enquiryHref } from './enquiry'
 import { loaded, shown, text } from './shape'
 import { type Picture, pictureOf, screensOf } from './site'
 
@@ -32,7 +33,7 @@ export const homeSections = (home: Home, { posts, testimonials, blogWords }: { p
           // REQ-072: each hero picture with the phone and tablet picture in the same place in their lists.
           backgroundImages: heroPictures(hero),
           buttonText: text(hero.buttonText),
-          buttonHref: '/#contact-us',
+          buttonHref: enquiryHref(offer),
           serviceSlug: offer?.webName,
           serviceTitle: offer?.title,
           swipeHint: text(hero.swipeHint),
@@ -63,6 +64,7 @@ export const homeSections = (home: Home, { posts, testimonials, blogWords }: { p
               features: (card.features ?? []).map((feature) => feature.text),
               buttonText: text(pricing.buttonText),
               serviceSlug: offer.webName,
+              buttonHref: enquiryHref(offer),
             }]
           }),
         } satisfies PricingData)
@@ -115,7 +117,7 @@ export const homeSections = (home: Home, { posts, testimonials, blogWords }: { p
             buttonText: text(home.testimonials.buttonText),
             previousLabel: text(home.testimonials.previous),
             nextLabel: text(home.testimonials.next),
-            buttonHref: '/#contact-us',
+            buttonHref: enquiryHref(),
             testimonials: testimonials.map((item) => ({
               id: item.id,
               name: item.name,

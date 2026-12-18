@@ -19,7 +19,6 @@ export default function AdditionalServices({ data }: AdditionalServicesProps) {
 
   return (
     <section
-      style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
       className="py-16 md:py-24 bg-white border-t border-gray-200/70 overflow-hidden"
     >
       <div className="site-container">
@@ -32,12 +31,10 @@ export default function AdditionalServices({ data }: AdditionalServicesProps) {
           )}
 
           <h2
-            style={data.titleColor ? { color: data.titleColor } : undefined}
             className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-gray-900 leading-tight mb-4"
           >
             {sectionHeader.titlePrefix}{" "}
             <span
-              style={data.highlightColor ? { color: data.highlightColor } : undefined}
               className="text-primary"
             >
               {sectionHeader.highlightedTitle}
@@ -45,7 +42,6 @@ export default function AdditionalServices({ data }: AdditionalServicesProps) {
           </h2>
 
           <p
-            style={data.descriptionColor ? { color: data.descriptionColor } : undefined}
             className="text-gray-500 text-sm sm:text-base md:text-lg font-light leading-relaxed max-w-2xl"
           >
             {sectionHeader.description}
@@ -56,7 +52,7 @@ export default function AdditionalServices({ data }: AdditionalServicesProps) {
         <div className="flex lg:grid lg:grid-cols-3 overflow-x-auto lg:overflow-visible gap-5 sm:gap-6 lg:gap-8 pb-4 lg:pb-0 -mx-5 px-5 sm:-mx-8 sm:px-8 md:-mx-12 md:px-12 lg:mx-0 lg:px-0 snap-x snap-mandatory lg:snap-none [&::-webkit-scrollbar]:hidden [-ms-overflow-style:none] scrollbar-width:none">
           {services.map((item) => (
             <div
-              key={item.id || item._key}
+              key={item.id}
               className="w-[85vw] max-w-85 sm:w-90 sm:max-w-90 md:w-95 md:max-w-95 lg:w-auto lg:max-w-none shrink-0 lg:shrink snap-start group bg-white rounded-3xl p-6 sm:p-8 border border-gray-200/90 hover:border-primary/40 shadow-xs hover:shadow-xl transition-all duration-300 ease-out flex flex-col justify-between"
             >
               <div>
@@ -71,7 +67,7 @@ export default function AdditionalServices({ data }: AdditionalServicesProps) {
                 </div>
 
                 {/* Title */}
-                <Link href={`/services/${item.id || item._key}`}>
+                <Link href={`/services/${item.id}`}>
                   <h3 className="text-lg sm:text-xl font-bold text-gray-900 tracking-tight leading-snug mb-3 hover:text-primary transition-colors duration-300 cursor-pointer">
                     {item.title}
                   </h3>
@@ -110,11 +106,7 @@ export default function AdditionalServices({ data }: AdditionalServicesProps) {
                     return null;
                   }
 
-                  const params = new URLSearchParams();
-                  params.set("slug", serviceSlug);
-                  if (serviceTitle) params.set("service", serviceTitle);
-
-                  const enquiryHref = `/?${params.toString().replace(/\+/g, "%20")}#contact-us`;
+                  const enquiryHref = item.enquiryHref;
 
                   return (
                     <Link

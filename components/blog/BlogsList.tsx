@@ -140,7 +140,6 @@ export default function BlogsList({
     return (
       <section
         id="blogs-feed"
-        style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
         className={`${sectionSpacing} bg-(--brand-coolBackground) text-gray-900`}
       >
         <div className="site-container">
@@ -168,7 +167,6 @@ export default function BlogsList({
   return (
     <section
       id="blogs-feed"
-      style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
       className={`${sectionSpacing} bg-(--brand-coolBackground) text-gray-900`}
     >
       <div className="site-container">

@@ -52,6 +52,27 @@ it('REQ-066 (#198, Q78): no component or page writes words a visitor reads or he
   expect(found).toEqual([])
 })
 
+/** #199: in the code that shapes content for the components, words a visitor reads (labels, headings, buttons). */
+const SHOWN_KEYS = new Set(['label', 'parentLabel', 'title', 'text', 'description', 'buttonText', 'badge', 'heading'])
+const shapedText = (path: string): string[] => {
+  const source = ts.createSourceFile(path, readFileSync(path, 'utf8'), ts.ScriptTarget.Latest, true)
+  const found: string[] = []
+  const visit = (node: ts.Node) => {
+    if (ts.isPropertyAssignment(node) && SHOWN_KEYS.has(node.name.getText()) && ts.isStringLiteralLike(node.initializer) && hasWord(node.initializer.text)) {
+      found.push(`${path}:${source.getLineAndCharacterOfPosition(node.getStart()).line + 1} ${node.getText()}`)
+    }
+    ts.forEachChild(node, visit)
+  }
+  visit(source)
+  return found
+}
+
+it('REQ-066 (#199, Q78): the code that shapes content writes no labels, headings or buttons of its own', () => {
+  // brand.ts names the colours for the admin's colour boxes; visitors never see them.
+  const shaping = readdirSync('src/web').filter((name) => /\.tsx?$/.test(name) && name !== 'brand.ts').map((name) => join('src/web', name))
+  expect(shaping.flatMap(shapedText)).toEqual([])
+})
+
 it('REQ-066 (#198, Q80): the try-again pages are the only exception, and they exist', () => {
   for (const path of EXCEPTIONS) expect(fixedText(path).length).toBeGreaterThan(0)
 })

@@ -32,14 +32,7 @@ export interface LocationCards {
 
 export interface LocationData {
   active: boolean;
-  backgroundColor?: string;
   badge?: string;
-  titleColor?: string;
-  highlightColor?: string;
-  descriptionColor?: string;
-  cardBackgroundColor?: string;
-  cardTitleColor?: string;
-  cardTextColor?: string;
   header: {
     titlePrefix: string;
     highlight: string;

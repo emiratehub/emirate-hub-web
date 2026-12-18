@@ -1,22 +1,25 @@
-import type { About, CompanyDetail } from '../../payload-types'
+import type { About, CompanyDetail, SiteText } from '../../payload-types'
 import type { AboutHeroData } from '../../types/about/aboutHero'
 import type { LocationData } from '../../types/about/location'
 import type { VisionData } from '../../types/about/vision'
 import { shown, text } from './shape'
 import { pictureOf, screensOf } from './site'
 
+/** #199: the breadcrumb's words, from Site text. */
+type Path = SiteText['screenReader']
+
 const image = (doc: object | null | undefined, name: string) => screensOf(doc, name)
 const joined = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(', ')
 
 /** The About page's sections, shaped for its components. A section that is switched off is null. */
 /** `closed`: Site text's word for a closed day (REQ-066). */
-export const aboutSections = (about: About, company: CompanyDetail | null, closed = '') => {
+export const aboutSections = (about: About, company: CompanyDetail | null, closed = '', path: Partial<Path> = {}) => {
   const { hero, vision, location } = about
   return {
     hero: shown(hero)
       ? ({
           active: true,
-          breadcrumb: { parentLabel: 'Home', parentHref: '/', label: 'About Us' },
+          breadcrumb: { parentLabel: text(path.home), parentHref: '/', label: text(path.about) },
           title: text(hero.title),
           highlightedTitle: text(hero.highlight),
           bottomDescription: text(hero.text),

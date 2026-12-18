@@ -51,7 +51,6 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
 
   return (
     <section
-      style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
       className="py-16 md:py-24 bg-(--brand-coolBackground) border-t border-gray-100 overflow-hidden"
     >
       <div className="site-container">
@@ -66,12 +65,10 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
           <div className="flex items-center gap-3 sm:gap-4 mb-3">
             <span className="w-1.5 h-7 sm:h-9 bg-primary rounded-full shrink-0" />
             <h2
-              style={data.titleColor ? { color: data.titleColor } : undefined}
               className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight text-gray-900 leading-tight"
             >
               {data.header.titlePrefix}
               <span
-                style={data.highlightColor ? { color: data.highlightColor } : undefined}
                 className="text-primary"
               >
                 {data.header.highlight}
@@ -80,7 +77,6 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
           </div>
 
           <p
-            style={data.descriptionColor ? { color: data.descriptionColor } : undefined}
             className="text-gray-500 text-sm sm:text-base md:text-lg font-light leading-relaxed pl-4.5 sm:pl-5.5"
           >
             {data.header.description}
@@ -93,7 +89,6 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
           <div className="lg:col-span-4 flex flex-col justify-between space-y-4">
             {/* 1. Head Office Address Card */}
             <div
-              style={data.cardBackgroundColor ? { backgroundColor: data.cardBackgroundColor } : undefined}
               className="bg-white rounded-2xl p-6 border border-gray-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-md transition-shadow"
             >
               <div className="flex items-start gap-4">
@@ -102,13 +97,11 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3
-                    style={data.cardTextColor ? { color: data.cardTextColor } : undefined}
                     className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1"
                   >
                     {headOffice.badge}
                   </h3>
                   <p
-                    style={data.cardTitleColor ? { color: data.cardTitleColor } : undefined}
                     className="text-gray-900 font-bold text-base sm:text-lg leading-snug"
                   >
                     {headOffice.unit}
@@ -125,7 +118,6 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
 
             {/* 2. Accessibility & Transit Card */}
             <div
-              style={data.cardBackgroundColor ? { backgroundColor: data.cardBackgroundColor } : undefined}
               className="bg-white rounded-2xl p-6 border border-gray-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-md transition-shadow"
             >
               <div className="flex items-start gap-4">
@@ -134,13 +126,11 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3
-                    style={data.cardTextColor ? { color: data.cardTextColor } : undefined}
                     className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-1"
                   >
                     {accessibility.badge}
                   </h3>
                   <p
-                    style={data.cardTitleColor ? { color: data.cardTitleColor } : undefined}
                     className="text-gray-900 text-sm sm:text-base font-semibold"
                   >
                     {accessibility.title}
@@ -154,7 +144,6 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
 
             {/* 3. Working Hours Card */}
             <div
-              style={data.cardBackgroundColor ? { backgroundColor: data.cardBackgroundColor } : undefined}
               className="bg-white rounded-2xl p-6 border border-gray-200/80 shadow-[0_4px_20px_rgba(0,0,0,0.03)] hover:shadow-md transition-shadow"
             >
               <div className="flex items-start gap-4">
@@ -163,7 +152,6 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3
-                    style={data.cardTextColor ? { color: data.cardTextColor } : undefined}
                     className="text-xs font-semibold text-gray-400 uppercase tracking-wider mb-2"
                   >
                     {workingHours.badge}

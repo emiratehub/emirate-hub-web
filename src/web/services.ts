@@ -1,11 +1,15 @@
-import type { CompanyDetail, Service, ServicesPage } from '../../payload-types'
+import type { CompanyDetail, Service, ServicesPage, SiteText } from '../../payload-types'
 import type { ServiceDetailData } from '../../types/service/serviceDetail'
 import type { AdditionalServicesData } from '../../types/service/additionalServices'
 import type { FaqData } from '../../types/service/faq'
 import type { ServicesHeroData } from '../../types/service/servicesHero'
 import type { ServiceItem } from '../../types/service/servicesList'
+import { enquiryHref } from './enquiry'
 import { shown, text } from './shape'
 import { screensOf } from './site'
+
+/** #199: the breadcrumb's words, from Site text. */
+type Path = SiteText['screenReader']
 
 type Words = ServicesPage['words']
 const number = (index: number) => String(index + 1).padStart(2, '0')
@@ -29,10 +33,11 @@ const listItem = (service: Service, index: number, words: Words): ServiceItem =>
   keyFeatures: features(service),
   buttonText: words.mainButtonText,
   buttonHref: `/services/${service.webName}`,
+  enquiryHref: enquiryHref(service),
 })
 
 /** The services page's sections, shaped for its components. A section that is switched off is null. */
-export const servicesSections = (page: ServicesPage, services: Service[], company: CompanyDetail | null) => {
+export const servicesSections = (page: ServicesPage, services: Service[], company: CompanyDetail | null, path: Partial<Path> = {}) => {
   const { hero, words, additional, faq, banner } = page
   return {
     hero: shown(hero)
@@ -43,9 +48,9 @@ export const servicesSections = (page: ServicesPage, services: Service[], compan
           subheading: text(hero.subheading),
           description: text(hero.text),
           buttonText: text(hero.buttonText),
-          buttonHref: '/#contact-us',
+          buttonHref: enquiryHref(),
           backgroundImage: screensOf(hero, 'picture'),
-          breadcrumb: { parentLabel: 'Home', parentHref: '/', label: 'Services' },
+          breadcrumb: { parentLabel: text(path.home), parentHref: '/', label: text(path.services) },
         } satisfies ServicesHeroData)
       : null,
     list: ofType(services, 'main').map((service, index) => listItem(service, index, words)),
@@ -63,6 +68,7 @@ export const servicesSections = (page: ServicesPage, services: Service[], compan
             features: features(service),
             buttonText: words.additionalButtonText,
             buttonHref: `/services/${service.webName}`,
+            enquiryHref: enquiryHref(service),
           })),
         } satisfies AdditionalServicesData)
       : null,
@@ -75,7 +81,7 @@ export const servicesSections = (page: ServicesPage, services: Service[], compan
             title: text(faq.helpTitle),
             description: text(faq.helpText),
             buttonText: text(faq.helpButtonText),
-            buttonHref: '/#contact-us',
+            buttonHref: enquiryHref(),
             whatsappText: text(faq.helpWhatsappText),
             whatsappHref: company ? `https://wa.me/${company.whatsapp.replace(/\D/g, '')}` : '',
           },
@@ -83,7 +89,7 @@ export const servicesSections = (page: ServicesPage, services: Service[], compan
         } satisfies FaqData)
       : null,
     cta: shown(banner)
-      ? { active: true, tag: text(banner.badge), title: text(banner.title), description: text(banner.text), buttonText: text(banner.buttonText), buttonHref: '/#contact-us' }
+      ? { active: true, tag: text(banner.badge), title: text(banner.title), description: text(banner.text), buttonText: text(banner.buttonText), buttonHref: enquiryHref() }
       : null,
   }
 }

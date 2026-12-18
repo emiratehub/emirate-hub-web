@@ -12,19 +12,16 @@ export function generatePageMetadata(
 
   const title = pageSeo.seoTitle || globalSeo.defaultSeoTitle || globalSeo.siteName || "";
   const description = pageSeo.metaDescription || globalSeo.defaultMetaDescription;
-  const keywords = pageSeo.keywords && pageSeo.keywords.length > 0 ? pageSeo.keywords : globalSeo.defaultKeywords;
 
   const ogTitle = pageSeo.ogTitle || title;
   const ogDescription = pageSeo.ogDescription || description;
   const ogImage = pageSeo.ogImage || globalSeo.defaultOgImage;
-  const ogImageAlt = pageSeo.ogImageAlt || globalSeo.defaultOgImageAlt || title;
+  const ogImageAlt = title;
 
-  const twitterCard = (pageSeo.twitterCardType || globalSeo.twitterCardType || "summary_large_image") as "summary" | "summary_large_image";
 
   return {
     title,
     description,
-    keywords,
     alternates: {
       canonical,
     },
@@ -47,7 +44,7 @@ export function generatePageMetadata(
         : undefined,
     },
     twitter: {
-      card: twitterCard,
+      card: "summary_large_image",
       title: ogTitle,
       description: ogDescription,
       images: ogImage ? [ogImage] : undefined,

@@ -4,8 +4,3 @@ export interface SelectOption {
   slug?: string;
   title?: string;
 }
-
-export interface ContactFormData {
-  selectPlaceholder?: string;
-  options: SelectOption[];
-}

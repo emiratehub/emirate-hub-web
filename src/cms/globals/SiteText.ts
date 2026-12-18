@@ -82,6 +82,7 @@ export const siteText: GlobalConfig = pageWithDrafts({
       line('home', 'Home in the path'),
       line('services', 'Services in the path'),
       line('blog', 'Blog in the path'),
+      line('about', 'About in the path'),
     ]),
     // #198 (ADR-0029 Q78): read out by screen readers, and shown when hovering the map buttons.
     group('readOut', 'Map buttons and loading', [

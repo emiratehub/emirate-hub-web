@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useSiteText } from "@/components/common/SiteText";
 import { Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
@@ -13,6 +14,7 @@ import {
 import { SelectOption } from "@/types/common/contactForm";
 import { ALL_COUNTRIES, CountryOption } from "@/lib/countries";
 import { LeadError, submitContactLead } from "@/lib/api/leads";
+import { ENQUIRY_SECTION } from "@/src/web/enquiry";
 
 interface ContactFormProps {
   subtitle?: string;
@@ -56,7 +58,7 @@ function ServiceParamListener({
         title: serviceParam || undefined,
       });
       setTimeout(() => {
-        const contactSection = document.getElementById("contact-us");
+        const contactSection = document.getElementById(ENQUIRY_SECTION);
         if (contactSection) {
           contactSection.scrollIntoView({ behavior: "smooth" });
         }
@@ -409,8 +411,11 @@ export default function ContactForm({
               aria-label={t && `${t.countryCode} ${selectedCountry.dialCode}`}
               className="flex items-center gap-1.5 text-sm text-gray-700 hover:text-gray-900 shrink-0 cursor-pointer select-none focus:outline-none pr-1.5 border-r border-gray-200"
             >
-              <img
-                src={`https://flagcdn.com/w40/${selectedCountry.code.toLowerCase()}.png`}
+              <Image
+                // #199 (Q85): our own copy of the flag, so no outside site sees the visitor.
+                src={`/flags/${selectedCountry.code.toLowerCase()}.png`}
+                width={20}
+                height={14}
                 alt={selectedCountry.name}
                 className="w-5 h-3.5 object-cover rounded-[2px] shadow-2xs shrink-0"
               />
@@ -460,8 +465,11 @@ export default function ContactForm({
                           }`}
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <img
-                              src={`https://flagcdn.com/w40/${country.code.toLowerCase()}.png`}
+                            <Image
+                              // #199 (Q85): our own copy of the flag, so no outside site sees the visitor.
+                              src={`/flags/${country.code.toLowerCase()}.png`}
+                              width={20}
+                              height={14}
                               alt={country.name}
                               className="w-5 h-3.5 object-cover rounded-[2px] shadow-2xs shrink-0"
                             />

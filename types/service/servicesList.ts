@@ -17,6 +17,8 @@ export interface ServiceItem {
   features?: string[];
   buttonText: string;
   buttonHref: string;
+  /** #199: opens the enquiry form asking about this service. */
+  enquiryHref: string;
 }
 
 export interface ServicesListData {

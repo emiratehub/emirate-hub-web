@@ -17,11 +17,6 @@ export interface BlogHeroStat {
 
 export interface BlogHeroData {
   active: boolean;
-  backgroundColor?: string;
-  titleColor?: string;
-  highlightColor?: string;
-  subtitleColor?: string;
-  descriptionColor?: string;
   breadcrumb?: BlogHeroBreadcrumb;
   badge?: string;
   title: string;
@@ -29,5 +24,4 @@ export interface BlogHeroData {
   subtitle?: string;
   description?: string;
   stats?: BlogHeroStat[];
-  quickTags?: BlogHeroQuickTag[];
 }
