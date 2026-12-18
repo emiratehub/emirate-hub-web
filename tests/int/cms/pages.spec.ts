@@ -51,6 +51,11 @@ const priceCard = (changes: Data = {}) => ({
   tagline: 'For new firms', icon: 'briefcase', priceLabel: 'Starting at', price: 3999, features: [{ text: 'A licence' }], ...changes,
 })
 
+/** #168: an offer's own price card details. */
+const priceCard = (changes: Data = {}) => ({
+  tagline: 'For new firms', icon: 'briefcase', priceLabel: 'Starting at', price: 3999, features: [{ text: 'A licence' }], ...changes,
+})
+
 const serviceData = () => ({
   title: 'Visa Services',
   type: 'main',
