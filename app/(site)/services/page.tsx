@@ -15,7 +15,7 @@ import { breadcrumbsFor, pageSchema } from "@/src/web/schema";
 
 export async function generateMetadata(): Promise<Metadata> {
   const [page, globalSeo] = await Promise.all([getServicesPage(), getGlobalSeo()]);
-  return pageMetadata(page?.seo, { path: "/services", title: headingOf(page?.hero) }, globalSeo);
+  return pageMetadata(page?.seo, { path: "/services", title: headingOf(page?.hero), image: page?.hero?.picture }, globalSeo);
 }
 
 export default async function ServicesPage() {

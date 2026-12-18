@@ -28,9 +28,9 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-022 | 0014, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-022, `import/review.spec.ts` › REQ-022 | Done |
 | REQ-023 | 0005, 0026 | #88, #89 | #105 | – | `web/services.spec.ts` › REQ-023 | Done |
 | REQ-024 | 0015, 0025 | #65, #68, #76, #70 | #71, #74, #78, #79 | – | `import/snapshot.spec.ts` › REQ-024, `import/lists.spec.ts` › REQ-024, `import/review.spec.ts` › REQ-024 | Done |
-| REQ-030 | 0005, 0026 | #87, #89 | #102 | – | `web/seo.spec.ts` › REQ-030 | Done |
+| REQ-030 | 0005, 0026 | #87, #89, #201 | #102 | – | `web/seo.spec.ts` › REQ-030 | Done |
 | REQ-031 | 0005, 0026 | #17, #87, #89 | #26, #102 | – | `redirects.spec.ts` › REQ-031, `web/seo.spec.ts` › REQ-031 | Done |
-| REQ-032 | 0005, 0021, 0026 | #87, #89 | #102 | – | `web/seo.spec.ts` › REQ-032 | Done |
+| REQ-032 | 0005, 0021, 0026, 0029 | #87, #89, #201 | #102 | – | `web/seo.spec.ts` › REQ-032 | Done |
 | REQ-040 | 0002, 0019 | – | – | – | – | Accepted |
 | REQ-041 | 0019 | – | – | – | – | Accepted |
 | REQ-042 | 0013, 0019, 0024 | #48 | #56 | – | `cms/lead-statuses.spec.ts` › REQ-042 | Done |

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 
 import nextConfig from '../../../next.config'
 import live from '../../fixtures/live-metadata.json'
-import { globalSeoFrom, pageMetadata, pageTitle, postMetadata, robotsFor, serviceMetadata, siteMetadata, sitemapFor } from '../../../src/web/seo'
+import { NOT_FOUND_METADATA, globalSeoFrom, pageMetadata, pageTitle, postMetadata, robotsFor, serviceMetadata, shortDescription, siteMetadata, sitemapFor } from '../../../src/web/seo'
 
 const SITE = 'https://emiratehub.ae'
 const page = (path: keyof typeof live.pages) => live.pages[path]
@@ -71,7 +71,9 @@ describe('page search details', () => {
       global,
     )
     expect(meta.title).toEqual({ absolute: 'Banking | Emirate Hub' })
-    expect(meta.description).toBe(page('/services/banking').description)
+    // #201: today's text, cut at a word before 155 characters.
+    expect(meta.description).toBe(shortDescription(page('/services/banking').description))
+    expect(String(meta.description).length).toBeLessThanOrEqual(155)
     expect(meta.alternates?.canonical).toBe(page('/services/banking').canonical)
     expect(meta.openGraph?.title).toBe(page('/services/banking').shareTitle)
     expect(meta.twitter?.title).toBe(page('/services/banking').twitterTitle)
@@ -95,6 +97,28 @@ describe('page search details', () => {
       addressStreet: 'Unit 2204, Iris Bay Tower', addressLocality: 'Business Bay, Dubai', addressCountry: 'AE', defaultSeoTitle: 'Emirate Hub | Default',
     })
     expect(global.socialLinks).toEqual([{ platform: 'linkedin', url: 'https://linkedin.com/company/x' }])
+  })
+})
+
+describe('descriptions, sharing pictures and missing pages (#201)', () => {
+  it('REQ-032: text made from a service or post is cut at a word before 155 characters; an editor\'s own is kept', () => {
+    const long = 'We open company bank accounts with the leading UAE banks, prepare every document, book the meetings, and stay with you until the account is ready to use today.'
+    const cut = shortDescription(long)
+    expect(cut).toBe('We open company bank accounts with the leading UAE banks, prepare every document, book the meetings, and stay with you until the account is ready to use…')
+    expect(shortDescription('Short and sweet.')).toBe('Short and sweet.')
+    expect(shortDescription('')).toBeUndefined()
+    const own = pageMetadata({ description: long } as never, { path: '/x', title: 'X', description: long }, global)
+    expect(own.description).toBe(long)
+  })
+
+  it('REQ-032 (Q79): a page with no sharing picture of its own shares its top picture', () => {
+    const meta = pageMetadata(null, { path: '/about', title: 'About', image: { url: '/api/media/file/team.jpg', filename: 'team.jpg', alt: 'Team' } as never }, global)
+    expect(JSON.stringify(meta.openGraph?.images)).toContain('/pictures/team.jpg')
+  })
+
+  it('REQ-030: a missing page asks search engines to leave it out and names no address of its own', () => {
+    expect(NOT_FOUND_METADATA.robots).toEqual({ index: false, follow: true })
+    expect(NOT_FOUND_METADATA.alternates.canonical).toBeNull()
   })
 })
 
