@@ -34,6 +34,7 @@ export interface FaqData {
   questionColor?: string;
   answerColor?: string;
   sectionHeader: FaqSectionHeader;
-  helpBox: FaqHelpBox;
+  /** #192: the home page has none. */
+  helpBox: FaqHelpBox | null;
   items: FaqItem[];
 }

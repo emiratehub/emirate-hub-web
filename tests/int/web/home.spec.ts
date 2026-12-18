@@ -61,7 +61,7 @@ it('REQ-010: with no posts picked the blog shows the newest, and with none publi
 
 it('REQ-010: testimonials and questions keep their text exactly, including quotes and Arabic', () => {
   expect(sections().testimonials?.testimonials?.[0]).toMatchObject({ name: 'Irfan', rating: 5, leftPercent: 10, topPercent: 20 })
-  expect(sections().faq?.faqs?.[0].answer).toBe('It "depends" — تعتمد')
+  expect(sections().faq?.items?.[0].answer).toBe('It "depends" — تعتمد')
 })
 
 it('REQ-010: the form lists published main services, then additional ones, never offers', () => {
@@ -77,7 +77,7 @@ it('REQ-010: the form lists published main services, then additional ones, never
 it('REQ-015: an empty field shows nothing, not built-in wording', () => {
   const bare = homeSections({ hero: { shown: true }, faq: { shown: true } } as never, { posts: [], testimonials: [] })
   expect(bare.hero).toMatchObject({ subheading: '', description: '', buttonText: '' })
-  expect(bare.faq?.faqs ?? []).toEqual([])
+  expect(bare.faq?.items ?? []).toEqual([])
 })
 
 it('REQ-015: the home page keeps no page content in code', async () => {
@@ -89,4 +89,12 @@ it('REQ-015: the home page keeps no page content in code', async () => {
   ]
   const kept = files.filter((f) => /from ["']@\/data\//.test(readFileSync(f, 'utf8')))
   expect(kept).toEqual([])
+})
+
+it('REQ-066 (#192, Q76): the home questions use the Services page look, with no search, help box or picture', () => {
+  const faq = sections().faq
+  expect(faq?.sectionHeader).toEqual({ badge: 'FAQ', titlePrefix: 'Ask', highlightedTitle: '', description: '', searchPlaceholder: '' })
+  expect(faq?.helpBox).toBeNull()
+  expect(faq?.items).toEqual([{ id: 0, number: '01', category: '', question: 'Cost & time?', answer: 'It "depends" — تعتمد' }])
+  expect(JSON.stringify(faq)).not.toContain('faq.jpg')
 })

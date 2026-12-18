@@ -1,7 +1,7 @@
 import type { Home, Media, Post, Service, Testimonial } from '../../payload-types'
 import type { HomeBlogData } from '../../types/home/blog'
 import type { HomeContactData } from '../../types/home/contact'
-import type { HomeFaqData } from '../../types/home/faq'
+import type { FaqData } from '../../types/service/faq'
 import type { HeroData } from '../../types/home/hero'
 import type { PricingData } from '../../types/home/pricing'
 import type { HomeServiceData } from '../../types/home/service'
@@ -145,11 +145,11 @@ export const homeSections = (home: Home, { posts, testimonials }: { posts: Post[
     faq: shown(faq)
       ? ({
           active: true,
-          title: text(faq.title),
-          subtitle: text(faq.subtitle),
-          image: screensOf(faq, 'picture'),
-          faqs: (faq.questions ?? []).map((item, index) => ({ id: item.id ?? index, question: item.question, answer: item.answer })),
-        } satisfies HomeFaqData)
+          // #192 (ADR-0029 Q76): the Services page look, without search, help box or picture.
+          sectionHeader: { badge: text(faq.title), titlePrefix: text(faq.subtitle), highlightedTitle: '', description: '', searchPlaceholder: '' },
+          helpBox: null,
+          items: (faq.questions ?? []).map((item, index) => ({ id: index, number: String(index + 1).padStart(2, '0'), category: '', question: item.question, answer: item.answer })),
+        } satisfies FaqData)
       : null,
   }
 }

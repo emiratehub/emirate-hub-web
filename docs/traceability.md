@@ -49,7 +49,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-063 | 0018, 0021 | – | – | – | – | Accepted |
 | REQ-064 | 0018, 0021, 0026 | #88, #89, #104 | #105 | – | `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
 | REQ-065 | 0018 | – | – | – | – | Accepted |
-| REQ-066 | 0029 | #132, #134, #136, #138, #155, #165, #190, #191 | #133, #135, #137, #139, #156, #166, #194, #195 | – | `site-text.spec.ts` › REQ-066, `no-fixed-text.spec.ts` › REQ-066, `web/rich-text.spec.ts` › REQ-066 | Done |
+| REQ-066 | 0029 | #132, #134, #136, #138, #155, #165, #190, #191, #192 | #133, #135, #137, #139, #156, #166, #194, #195, #196 | – | `site-text.spec.ts` › REQ-066, `no-fixed-text.spec.ts` › REQ-066, `web/rich-text.spec.ts` › REQ-066 | Done |
 | REQ-067 | 0029 | #122, #155, #163 | #123, #156, #164 | – | `web/source.spec.ts` › REQ-067 | Done |
 | REQ-068 | 0029 | #124, #157, #163 | #125, #158, #164 | – | `web/copy.spec.ts` › REQ-068, `web/site-refresh.spec.ts` › REQ-068, `import/run.spec.ts` › REQ-068, `web/server-start.spec.ts` › REQ-068 | Done |
 | REQ-069 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-069 | Done |

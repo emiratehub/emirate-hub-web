@@ -23,6 +23,7 @@ const WHY = {
   template: 'Left over from a template. Neither the website nor the CRM reads it',
   picture: 'Payload reads these details again from the copied file',
   unshown: 'Never shown on the website, not even on the live site (#180)',
+  homeQuestions: 'The home questions took the Services page look, which has no picture (#192)',
 } as const
 
 /** A section's on/off switch. */
@@ -150,7 +151,7 @@ export const FIELDS: Record<string, TypeRules | { dropped: string }> = {
     active: shown('home.faq'),
     title: to('home.faq.title'),
     subtitle: to('home.faq.subtitle'),
-    image: to('home.faq.picture'),
+    image: drop(WHY.homeQuestions),
     'faqs[].question': to('home.faq.questions[].question'),
     'faqs[].answer': to('home.faq.questions[].answer'),
     ...colours('answerColor', 'backgroundColor', 'questionColor', 'subtitleColor', 'titleColor'),

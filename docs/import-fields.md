@@ -169,7 +169,7 @@ The import stops if Sanity has a field that isn't listed here (REQ-020, ADR-0025
 | `active` | `home.faq.shown` | |
 | `title` | `home.faq.title` | |
 | `subtitle` | `home.faq.subtitle` | |
-| `image` | `home.faq.picture` | |
+| `image` | | The home questions took the Services page look, which has no picture (#192) |
 | `faqs[].question` | `home.faq.questions[].question` | |
 | `faqs[].answer` | `home.faq.questions[].answer` | |
 | `answerColor` | | Colours come from the 10 brand colours (ADR-0011, ADR-0025 R4) |

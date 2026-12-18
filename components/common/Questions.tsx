@@ -7,11 +7,15 @@ import { FiSearch, FiX, FiPlus, FiMinus, FiArrowRight, FiHelpCircle } from "reac
 import { FaWhatsapp } from "react-icons/fa";
 import { FaqData } from "@/types/service/faq";
 
-interface ServicesFaqProps {
+interface QuestionsProps {
   data: FaqData;
 }
 
-export default function ServicesFaq({ data }: ServicesFaqProps) {
+/**
+ * The questions section on the Services page and, since #192 (ADR-0029 Q76), the home page. The search box shows
+ * only when there's a hint for it, and the help box only when there is one.
+ */
+export default function Questions({ data }: QuestionsProps) {
   // All closed at first, as on the old site (REQ-023).
   const [openId, setOpenId] = useState<number | string | null>(null);
   const [searchQuery, setSearchQuery] = useState("");
@@ -54,7 +58,7 @@ export default function ServicesFaq({ data }: ServicesFaqProps) {
         {/* Section Header */}
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-10 sm:mb-12 px-4">
           {sectionHeader.badge && (
-            <span className="text-xs md:text-sm font-semibold tracking-[0.25em] text-primary uppercase mb-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20">
+            <span className="text-xs md:text-sm font-semibold tracking-[0.25em] text-primary uppercase mb-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[color-mix(in_srgb,var(--brand-primary)_10%,white)] border border-primary/20">
               <span>{sectionHeader.badge}</span>
             </span>
           )}
@@ -63,23 +67,31 @@ export default function ServicesFaq({ data }: ServicesFaqProps) {
             style={data.titleColor ? { color: data.titleColor } : undefined}
             className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-gray-900 leading-tight mb-4"
           >
-            {sectionHeader.titlePrefix}{" "}
-            <span
-              style={data.highlightColor ? { color: data.highlightColor } : undefined}
-              className="text-primary"
-            >
-              {sectionHeader.highlightedTitle}
-            </span>
+            {sectionHeader.titlePrefix}
+            {sectionHeader.highlightedTitle && (
+              <>
+                {" "}
+                <span
+                  style={data.highlightColor ? { color: data.highlightColor } : undefined}
+                  className="text-primary"
+                >
+                  {sectionHeader.highlightedTitle}
+                </span>
+              </>
+            )}
           </h2>
 
-          <p
-            style={data.descriptionColor ? { color: data.descriptionColor } : undefined}
-            className="text-gray-600 text-sm sm:text-base md:text-lg font-light leading-relaxed max-w-2xl mb-8"
-          >
-            {sectionHeader.description}
-          </p>
+          {sectionHeader.description && (
+            <p
+              style={data.descriptionColor ? { color: data.descriptionColor } : undefined}
+              className="text-gray-600 text-sm sm:text-base md:text-lg font-light leading-relaxed max-w-2xl mb-8"
+            >
+              {sectionHeader.description}
+            </p>
+          )}
 
           {/* Interactive Search Bar */}
+          {sectionHeader.searchPlaceholder && (
           <div className="w-full max-w-xl relative">
             <div className="relative flex items-center">
               <FiSearch className="absolute left-4 w-5 h-5 text-gray-400 pointer-events-none" />
@@ -101,11 +113,12 @@ export default function ServicesFaq({ data }: ServicesFaqProps) {
               )}
             </div>
           </div>
+          )}
         </div>
 
         {/* Question Cards Grid */}
         {filteredItems.length > 0 ? (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-start mb-14 md:mb-16">
+          <div className={`grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-start ${helpBox ? "mb-14 md:mb-16" : ""}`}>
             {filteredItems.map((item, index) => {
               const itemId = item.id ?? item._key ?? index;
               const isOpen = openId === itemId;
