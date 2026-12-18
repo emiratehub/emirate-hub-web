@@ -18,6 +18,8 @@ for (const answer of [null, 'no'] as const) {
     await show.scrollIntoViewIfNeeded()
     await page.waitForTimeout(1000)
     await expect(page.locator('iframe[src*="google"]')).toHaveCount(0)
+    // #193 (ADR-0029 Q77): the still map picture from our own site shows behind the button.
+    await expect(page.locator('section').filter({ has: show }).locator('img[alt="Sample picture 7"]')).toBeVisible()
     expect(seen).toEqual([])
     await show.click()
     await expect(page.locator('iframe[src*="maps.google.com"]')).toHaveCount(1)

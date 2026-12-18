@@ -11,6 +11,7 @@ import {
 } from "react-icons/fi";
 import { LuBuilding2 } from "react-icons/lu";
 import { LocationData } from "@/types/about/location";
+import SitePicture from "@/components/common/SitePicture";
 import { useConsent } from "@/components/consent/useConsent";
 
 // Choosing in the cookie banner reloads the page, so the answer never changes while the page is open.
@@ -247,15 +248,19 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
                 </div>
                 </>
               ) : (
-                <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 p-6 text-center">
-                  <FiMapPin className="w-8 h-8 text-primary" aria-hidden="true" />
-                  <p className="max-w-sm text-sm text-gray-600">
+                <div className={`absolute inset-0 flex flex-col items-center gap-4 p-6 text-center ${data.mapPicture ? "justify-end pb-12" : "justify-center"}`}>
+                  {/* #193 (ADR-0029 Q77): a still picture of the map, from our own site, until the live map is opened. */}
+                  {data.mapPicture && (
+                    <SitePicture picture={data.mapPicture} fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover object-bottom" />
+                  )}
+                  {!data.mapPicture && <FiMapPin className="w-8 h-8 text-primary" aria-hidden="true" />}
+                  <p className={`relative max-w-sm text-sm text-gray-600 ${data.mapPicture ? "rounded-xl bg-white/95 px-4 py-3 shadow-md" : ""}`}>
                     {data.mapNote}
                   </p>
                   <button
                     type="button"
                     onClick={() => setClicked(true)}
-                    className="inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-white font-medium text-sm hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] transition-all shadow-md cursor-pointer"
+                    className="relative inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-white font-medium text-sm hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] transition-all shadow-md cursor-pointer"
                   >
                     <FiMapPin className="w-4 h-4" aria-hidden="true" />
                     {data.showMap}

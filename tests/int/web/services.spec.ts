@@ -83,6 +83,11 @@ it('REQ-010: the About page office card and map come from Company details', () =
   expect(location?.mapEmbedUrl).toBe('https://maps.google.com/maps?q=Tower%2C%20Bay%2C%20Dubai&z={zoom}&output=embed')
 })
 
+it('REQ-053 (#193, Q77): the map picture from Company details goes to the About page, and is empty without one', () => {
+  expect(aboutSections(about as never, { ...(company as object), mapPicture: pic('map.png') } as never).location?.mapPicture).toMatchObject({ alt: 'map.png' })
+  expect(aboutSections(about as never, company).location?.mapPicture).toBeNull()
+})
+
 it('REQ-010: About pictures keep their descriptions, and a missing one is empty', () => {
   const { hero } = aboutSections(about as never, company)
   expect(hero?.images.topLeft).toMatchObject({ url: '/pictures/a.jpg', alt: 'a.jpg' })

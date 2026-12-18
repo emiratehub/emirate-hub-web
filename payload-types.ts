@@ -1833,6 +1833,10 @@ export interface CompanyDetail {
    * Optional. For example: 55.2637.
    */
   longitude?: number | null;
+  /**
+   * A still picture of the map, shown on the About page until a visitor opens the live map, so Google gets nothing first. Make it with "npm run map:picture" and keep the OpenStreetMap credit on it. Empty: a "Show map" button on a plain box.
+   */
+  mapPicture?: (string | null) | Media;
   hours: {
     /**
      * For example: Mon – Fri.
@@ -2494,6 +2498,7 @@ export interface CompanyDetailsSelect<T extends boolean = true> {
   mapPlace?: T;
   latitude?: T;
   longitude?: T;
+  mapPicture?: T;
   hours?:
     | T
     | {

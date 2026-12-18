@@ -105,6 +105,7 @@ The owner decided every question, in seven rounds recorded in #113 to #119. Roun
 | Q74 | The sparkle icon on 5 small labels felt like AI to the owner | The labels show text only | A small dot; a plain icon per place |
 | Q75 | Editors could choose "sparkles" as a price card icon | Removed from the choices. No card used it | Keep it |
 | Q76 | The home page Questions looked different from the Services page's and felt boring | The home page uses the Services page's section, look only: small label, centred heading and question cards. No search, topics or help box, and its picture goes. "Heading" becomes "Small label" and "Line under the heading" becomes "Heading"; the saved content keeps its shape | The help box too; everything, with search and topics |
+| Q77 | Before a visitor accepts cookies, the About page map was a plain box with a "Show map" button (W15) | A still picture of the map, kept on our own site, shows behind the button until the live map is opened, so Google still gets nothing first. It's made once from OpenStreetMap (`npm run map:picture`), with "© OpenStreetMap contributors" drawn on it, and uploaded in Company details → Map picture. Without one, the plain box stays | Keep the plain box; a Google Maps screenshot; the owner uploads their own |
 
 Q41 to Q50 were asked with the plan, and the owner's answer ("go on") was taken as the recommended option for each (#121).
 
@@ -112,7 +113,7 @@ Q51 to Q53 were found while closing the phase and answered by the owner on 17 De
 
 Q54 to Q56 were review minors from #158 that needed a choice. The owner answered on 17 December 2026 (#165).
 
-Q57 to Q76 came from the owner's own walk-through of the admin and the website (#167, A8-1 to A8-22) and were chosen on 18 December 2026 (#168, #169, #174, #176, #180, #182, #186, #191, #192). The owner chose to leave question topics on the Services page as typed text (A8-17): each topic is only a label above its question, not a filter.
+Q57 to Q77 came from the owner's own walk-through of the admin and the website (#167, A8-1 to A8-23) and were chosen on 18 December 2026 (#168, #169, #174, #176, #180, #182, #186, #191, #192, #193). The owner chose to leave question topics on the Services page as typed text (A8-17): each topic is only a label above its question, not a filter.
 
 **Technical calls approved with the plan (#121):**
 - P1. The saved copy lives in `content-copy/` (`CONTENT_COPY_DIR` to change it), kept out of git.

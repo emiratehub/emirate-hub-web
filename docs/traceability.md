@@ -39,7 +39,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-050 | 0018, 0021, 0023, 0024 | #31, #42, #46, #61, #62, #109, #172, #176, #182, #184 | #41, #43, #54, #63, #106, #108, #173, #177, #183, #185 | – | `cms/action-log.spec.ts` › REQ-050, `cms/publishing.spec.ts` › REQ-050, `cms/going-public.spec.ts` › REQ-050, `cms/at-once.spec.ts` › REQ-050, `cms/lead-statuses.spec.ts` › REQ-050, `cms/admin-layout.spec.ts` › REQ-050, `cms/action-log-more.spec.ts` › REQ-050, `cms/live-preview.spec.ts` › REQ-050 | Done |
 | REQ-051 | 0018, 0023 | #29, #42 | #37, #43 | – | `cms/password.spec.ts` › REQ-051, `redirects.spec.ts` › REQ-051 | Done |
 | REQ-052 | 0018 | – | – | – | – | Accepted |
-| REQ-053 | 0018, 0021, 0026 | #86, #89, #107 | #101, #105 | – | `web/consent.spec.ts` › REQ-053, `accessibility.spec.ts` › REQ-053, `office-map.spec.ts` › REQ-053 | Done |
+| REQ-053 | 0018, 0021, 0026 | #86, #89, #107, #193 | #101, #105, #197 | – | `web/consent.spec.ts` › REQ-053, `accessibility.spec.ts` › REQ-053, `office-map.spec.ts` › REQ-053 | Done |
 | REQ-054 | 0018, 0021 | – | – | – | – | Accepted |
 | REQ-055 | 0007, 0008 | #3, #6, #28 | #9, #21, #36 | – | `no-secrets.spec.ts` › REQ-055, `cms/accounts.spec.ts` › REQ-055 | Accepted |
 | REQ-056 | 0018 | – | – | – | – | Accepted |

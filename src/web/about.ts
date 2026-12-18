@@ -3,7 +3,7 @@ import type { AboutHeroData } from '../../types/about/aboutHero'
 import type { LocationData } from '../../types/about/location'
 import type { VisionData } from '../../types/about/vision'
 import { shown, text } from './shape'
-import { screensOf } from './site'
+import { pictureOf, screensOf } from './site'
 
 const image = (doc: object | null | undefined, name: string) => screensOf(doc, name)
 const joined = (...parts: (string | null | undefined)[]) => parts.filter(Boolean).join(', ')
@@ -48,6 +48,7 @@ export const aboutSections = (about: About, company: CompanyDetail | null, close
             buttonText: text(location.buttonText),
             mapNote: text(location.mapNote),
             showMap: text(location.showMap),
+            mapPicture: pictureOf(company.mapPicture),
             cards: {
               headOffice: { badge: text(location.addressLabel), unit: company.address.unit, building: company.address.building, location: joined(company.address.area, company.address.country) },
               accessibility: { badge: text(location.accessLabel), title: text(location.accessTitle), description: text(location.accessText) },
