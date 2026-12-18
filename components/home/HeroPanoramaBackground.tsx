@@ -12,14 +12,18 @@ interface HeroPanoramaBackgroundProps {
 }
 
 /** REQ-072: one hero picture, with its phone and tablet pictures and its smaller copies. The pictures are decoration, so they have no alt text. */
-function HeroPicture({ picture, sizes, className, imgRef, onLoad }: { picture: Picture; sizes: string; className: string; imgRef?: Ref<HTMLImageElement>; onLoad?: () => void }) {
+/**
+ * #203: `loading="lazy"`, so the copy for the other screen size (hidden by CSS) never loads, and the
+ * first picture asks to come first.
+ */
+function HeroPicture({ picture, sizes, className, first = false, imgRef, onLoad }: { picture: Picture; sizes: string; className: string; first?: boolean; imgRef?: Ref<HTMLImageElement>; onLoad?: () => void }) {
   const { sources, srcSet, src, objectPosition } = pictureSources(picture);
   return (
     <picture className="contents">
       {sources.map((source) => (
         <source key={source.media} media={source.media} srcSet={source.srcSet} sizes={sizes} />
       ))}
-      <img ref={imgRef} src={src} srcSet={srcSet} sizes={sizes} alt="" onLoad={onLoad} draggable={false} className={className} style={{ objectPosition }} />
+      <img ref={imgRef} src={src} srcSet={srcSet} sizes={sizes} alt="" onLoad={onLoad} draggable={false} loading="lazy" fetchPriority={first ? "high" : undefined} className={className} style={{ objectPosition }} />
     </picture>
   );
 }
@@ -29,18 +33,13 @@ export default function HeroPanoramaBackground({ images: imageList, swipeHint }:
   const tracksRef = useRef<(HTMLDivElement | null)[]>([]);
   const firstImgRef = useRef<HTMLImageElement>(null);
 
-  // Preload the picture each slide shows on this screen, so transitions are instant and seamless
-  useEffect(() => {
-    imageList.forEach((picture) => {
-      const { sources, srcSet } = pictureSources(picture);
-      const img = new Image();
-      img.sizes = "100vw";
-      img.srcset = sources.find((source) => window.matchMedia(source.media).matches)?.srcSet ?? srcSet;
-    });
-  }, [imageList]);
 
   // Active image index + previous index (held visible during crossfade to prevent any brightness dip)
   const [currentIndex, setCurrentIndex] = useState(0);
+  // #203: only the slides shown so far and the next one are on the page, so the next picture is
+  // ready when it fades in, and the others load only when the slider reaches them.
+  const [reached, setReached] = useState(1);
+  if (currentIndex + 1 > reached) setReached(currentIndex + 1);
   const [prevIndex, setPrevIndex] = useState<number | null>(null);
   const currentIndexRef = useRef(0);
   useLayoutEffect(() => {
@@ -369,11 +368,12 @@ export default function HeroPanoramaBackground({ images: imageList, swipeHint }:
                   : "opacity-0 z-0 pointer-events-none"
               }`}
             >
-              <HeroPicture
+              {imgIdx <= reached && <HeroPicture
                 picture={picture}
+                first={imgIdx === 0}
                 sizes="100vw"
                 className="w-full h-full object-cover select-none pointer-events-none"
-              />
+              />}
             </div>
           );
         })}
@@ -406,13 +406,14 @@ export default function HeroPanoramaBackground({ images: imageList, swipeHint }:
                 }}
               >
                 {/* The panorama is wider than the screen, so it may use a wider copy. */}
-                <HeroPicture
+                {imgIdx <= reached && <HeroPicture
                   picture={picture}
+                  first={imgIdx === 0}
                   sizes="150vw"
                   imgRef={imgIdx === 0 ? firstImgRef : undefined}
                   onLoad={imgIdx === 0 ? measureImage : undefined}
                   className="h-full w-auto max-w-none select-none pointer-events-none object-cover"
-                />
+                />}
               </div>
             </div>
           );

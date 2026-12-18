@@ -17,3 +17,18 @@ test('REQ-066 (#190): the Testimonials button scrolls to the enquiry form, the s
     await expect(form, `after the ${time} click`).toBeInViewport({ timeout: 5000 })
   }
 })
+
+// #203: the price card buttons became plain links (the section is made on the server), so check them the same way.
+test('REQ-066 (#203): a price card\'s button scrolls to the enquiry form with its service chosen, the second time too', async ({ page }) => {
+  await page.goto('/')
+  const form = page.locator('#contact-us')
+  const choose = page.getByRole('link', { name: 'Choose' }).first()
+  for (const time of ['first', 'second']) {
+    await choose.evaluate((element) => element.scrollIntoView({ block: 'start' }))
+    await expect(form, `before the ${time} click`).not.toBeInViewport()
+    await choose.click()
+    await expect(form, `after the ${time} click`).toBeInViewport({ timeout: 5000 })
+  }
+  await expect(page).toHaveURL(/slug=starter-licence/)
+  await expect(form.locator('select').first()).toHaveValue('starter-licence')
+})

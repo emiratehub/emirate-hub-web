@@ -169,3 +169,20 @@ body {
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }
+/* #203: the scroll-in fade (components/common/Reveal.tsx), plain CSS instead of framer-motion. */
+.reveal {
+  opacity: 0;
+  transform: translateY(var(--reveal-from, 24px));
+  transition: opacity 0.5s ease-out var(--reveal-delay, 0s), transform 0.5s ease-out var(--reveal-delay, 0s);
+}
+.reveal[data-shown] {
+  opacity: 1;
+  transform: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}

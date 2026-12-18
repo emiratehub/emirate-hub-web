@@ -19,6 +19,7 @@
     "import:snapshot": "tsx scripts/import/snapshot.ts",
     "import:fields": "tsx scripts/import/fields.ts",
     "map:picture": "tsx scripts/map-picture.ts",
+    "pictures:sizes": "tsx scripts/picture-sizes.ts",
     "import": "tsx scripts/import/run.ts",
     "import:check": "tsx scripts/import/check.ts",
     "move:authors": "tsx scripts/move-authors.ts",

@@ -1,8 +1,5 @@
-"use client";
-
-import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { motion, Variants } from "framer-motion";
+import EnquiryLink from "@/components/common/EnquiryLink";
+import Reveal from "@/components/common/Reveal";
 import {
   LuGlobe,
   LuBuilding2,
@@ -17,7 +14,6 @@ import {
   LuZap,
 } from "react-icons/lu";
 import { PricingData } from "@/types/home/pricing";
-import { ENQUIRY_SECTION } from "@/src/web/enquiry";
 
 // Dynamic icon mapping helper
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
@@ -32,82 +28,12 @@ const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   trending: LuTrendingUp,
 };
 
-// Lightweight GPU-accelerated entrance variants
-const containerVariants: Variants = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.12,
-      delayChildren: 0.05,
-    },
-  },
-};
-
-const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 24 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.45,
-      ease: "easeOut",
-    },
-  },
-};
-
-const headerVariants: Variants = {
-  hidden: { opacity: 0, y: -16 },
-  visible: {
-    opacity: 1,
-    y: 0,
-    transition: {
-      duration: 0.5,
-      ease: "easeOut",
-    },
-  },
-};
-
 interface PriceCardsProps {
   data: PricingData;
 }
 
 export default function PriceCards({ data: propData }: PriceCardsProps) {
-  const router = useRouter();
-  const [clickedId, setClickedId] = useState<number | string | null>(null);
   const data = propData;
-
-
-  const handleEnquire = (
-    href: string,
-    id?: number | string,
-    title?: string,
-    serviceSlug?: string
-  ) => {
-    if (id !== undefined) setClickedId(id);
-    // Only use an explicit CMS slug — never invent one from the card title
-    // (title-slugify often does not match Sanity/CRM catalog slugs).
-    const slug = (serviceSlug || "").trim();
-
-    if (title || slug) {
-      window.dispatchEvent(
-        new CustomEvent("select-contact-service", {
-          detail: {
-            ...(slug ? { slug } : {}),
-            ...(title ? { title } : {}),
-          },
-        })
-      );
-    }
-    setTimeout(() => {
-      setClickedId(null);
-      router.push(href, { scroll: false });
-      const contactSection = document.getElementById(ENQUIRY_SECTION);
-      if (contactSection) {
-        contactSection.scrollIntoView({ behavior: "smooth" });
-      }
-    }, 250);
-  };
 
   return (
     <section
@@ -115,11 +41,8 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
     >
       <div className="site-container">
         {/* Subtitle Header Section */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-50px" }}
-          variants={headerVariants}
+        <Reveal
+          from={-16}
           className="flex flex-col items-center text-center max-w-3xl mx-auto mb-12 md:mb-16 px-4"
         >
           {data.badge && (
@@ -146,21 +69,16 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
               {data.description}
             </p>
           )}
-        </motion.div>
+        </Reveal>
 
         {/* Pricing Cards Grid */}
-        <motion.div
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-40px" }}
-          variants={containerVariants}
+        <div
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch"
         >
           {data.cards.map((card, index) => {
             // #199: the icon the editor chose (Services → Price card); one is needed with a price.
             const IconComponent = ICON_MAP[card.icon];
             const isLastCard = index === data.cards.length - 1;
-            const isClicked = clickedId === card.id;
             const isCenterOrPopular =
               card.isPopular === true ||
               index === 1;
@@ -175,9 +93,9 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
               (isCenterOrPopular ? "var(--brand-darkBackground)" : "var(--brand-darkBackground)");
 
             return (
-              <motion.div
+              <Reveal
                 key={card.id || index}
-                variants={itemVariants}
+                delay={0.05 + index * 0.12}
                 style={{
                   backgroundColor: cardBg,
                   borderColor: isCenterOrPopular ? cardBg : undefined,
@@ -301,16 +219,8 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
 
                 {/* Enquire Now CTA Button */}
                 <div className="pt-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      handleEnquire(
-                        card.buttonHref,
-                        card.id,
-                        card.title,
-                        card.serviceSlug || card.slug
-                      )
-                    }
+                  <EnquiryLink
+                    href={card.buttonHref}
                     style={{
                       "--card-btn-bg": btnBg,
                       "--card-btn-text": btnText,
@@ -320,16 +230,16 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                       isCenterOrPopular
                         ? "bg-[var(--card-btn-bg)] text-[var(--card-btn-text)] border-[var(--card-btn-border)] hover:bg-white/90 hover:text-primary font-bold"
                         : "bg-[var(--card-btn-bg)] text-[var(--card-btn-text)] border-[var(--card-btn-border)] hover:bg-secondary hover:text-secondary-foreground"
-                    } ${isClicked ? "opacity-75 scale-95" : ""}`}
+                    }`}
                   >
                     <span>{card.buttonText}</span>
                     <LuArrowRight className="w-4 h-4 group-hover/btn:translate-x-1.5 transition-transform duration-300 ease-in-out" />
-                  </button>
+                  </EnquiryLink>
                 </div>
-              </motion.div>
+              </Reveal>
             );
           })}
-        </motion.div>
+        </div>
       </div>
     </section>
   );
