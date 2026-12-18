@@ -35,15 +35,15 @@ The import stops if Sanity has a field that isn't listed here (REQ-020, ADR-0025
 | `title` | `home.pricing.title` | |
 | `highlightedTitle` | `home.pricing.highlight` | |
 | `description` | `home.pricing.text` | |
-| `cards[].title` | `home.pricing.cards[].title` | |
-| `cards[].tagline` | `home.pricing.cards[].tagline` | |
-| `cards[].badge` | `home.pricing.cards[].badge` | |
-| `cards[].icon` | `home.pricing.cards[].icon` | |
-| `cards[].startingAt` | `home.pricing.cards[].priceLabel` | |
-| `cards[].price` | `home.pricing.cards[].price` | |
+| `cards[].title` | `services.title` | |
+| `cards[].tagline` | `services.card.tagline` | |
+| `cards[].badge` | `services.card.badge` | |
+| `cards[].icon` | `services.card.icon` | |
+| `cards[].startingAt` | `services.card.priceLabel` | |
+| `cards[].price` | `services.card.price` | |
 | `cards[].currency` | | Prices are in AED, as every card says today |
-| `cards[].features` | `home.pricing.cards[].features[].text` | |
-| `cards[].isPopular` | `home.pricing.cards[].popular` | |
+| `cards[].features` | `services.card.features[].text` | |
+| `cards[].isPopular` | `services.card.popular` | |
 | `cards[].featuresHeading` | `home.pricing.featuresHeading` | |
 | `cards[].buttonText` | `home.pricing.buttonText` | |
 | `cards[].buttonHref` | | Always goes to the enquiry form, so the address is fixed |

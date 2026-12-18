@@ -7,20 +7,6 @@ import { seo } from '../fields/seo'
 import { line, lines } from '../fields/text'
 import { pageWithDrafts } from '../publishing'
 
-/** The icons the design has for price cards. */
-const ICONS = [
-  { label: 'Briefcase', value: 'briefcase' },
-  { label: 'Building', value: 'building' },
-  { label: 'Tick badge', value: 'badge-check' },
-  { label: 'Globe', value: 'globe' },
-  { label: 'Sparkles', value: 'sparkles' },
-  { label: 'Shield', value: 'shield' },
-  { label: 'Landmark', value: 'landmark' },
-  { label: 'Document', value: 'file' },
-  { label: 'Lightning', value: 'zap' },
-  { label: 'Rising line', value: 'trending' },
-]
-
 export const home: GlobalConfig = pageWithDrafts({
   slug: 'home',
   label: 'Home page',
@@ -55,34 +41,13 @@ export const home: GlobalConfig = pageWithDrafts({
       line('title', 'Heading (first part)'),
       line('highlight', 'Heading (coloured part)'),
       lines('text', 'Text'),
-      {
-        name: 'cards',
-        label: 'Price cards',
-        labels: { singular: 'Card', plural: 'Cards' },
-        type: 'array',
-        required: true,
-        minRows: 1,
-        maxRows: 6,
-        fields: [
-          line('title', 'Title'),
-          enquiryService(),
-          line('tagline', 'Line under the title'),
-          line('badge', 'Badge', { optional: true, help: 'For example: BEST VALUE.' }),
-          { name: 'icon', label: 'Icon', type: 'select', required: true, options: ICONS },
-          line('priceLabel', 'Words before the price', { help: 'For example: Starting at.' }),
-          { name: 'price', label: 'Price in AED', type: 'number', required: true, min: 0 },
-          {
-            name: 'features',
-            label: "What's included",
-            labels: { singular: 'Line', plural: 'Lines' },
-            type: 'array',
-            required: true,
-            minRows: 1,
-            fields: [line('text', 'Text')],
-          },
-          { name: 'popular', label: 'Highlight as most popular', type: 'checkbox', defaultValue: false },
-        ],
-      },
+      // REQ-011 (#168, ADR-0029 Q57): each card's details live on its offer in the Services list.
+      pickServices(
+        'offers',
+        'Offers to show',
+        { most: 6, help: "Each card's price, features and badge come from the offer in the Services list. Only offers with a price can be picked." },
+        { and: [{ type: { equals: 'offer' } }, { 'card.price': { greater_than_equal: 0 } }] },
+      ),
       line('featuresHeading', "Words above what's included"),
       line('buttonText', 'Button text'),
       line('currency', 'Currency', { help: 'Shown with every price, for example AED.' }),

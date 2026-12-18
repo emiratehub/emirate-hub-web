@@ -58,6 +58,8 @@ const main = async () => {
   const visas = await service('Visas', 'visas', 'main', 2)
   await service('Accounting Help', 'accounting-help', 'additional', 3)
   const offer = await service('Starter Licence', 'starter-licence', 'offer', 4)
+  // #168: the price card's details live on the offer.
+  await payload.update({ user, collection: 'services', id: offer.id, data: { card: { tagline: 'For new firms', icon: 'briefcase', priceLabel: 'From', price: 1000, features: [{ text: 'A licence' }], popular: true } } })
 
   const category = await payload.create({ user, collection: 'categories', data: { title: ARABIC_60, webName: 'guides', position: 1 } })
   // REQ-082: a made-up author, with every box filled.
@@ -105,7 +107,7 @@ const main = async () => {
       hero: { swipeHint: 'Sample swipe hint', before: 'Your business.', highlight: 'Made', subheading: 'A sample subheading.', text: 'Sample banner text.', images: [pics[1], pics[2]], imagesPhone: [heroPhone], imagesTablet: [heroTablet], buttonText: 'Get a quote', service: setup.id },
       pricing: {
         currency: 'SAMPLE-AED', badge: 'Prices', title: 'Sample', highlight: 'prices', text: 'Made-up prices.', featuresHeading: 'Includes', buttonText: 'Choose',
-        cards: [{ title: 'Starter', service: offer.id, tagline: 'For new firms', icon: 'briefcase', priceLabel: 'From', price: 1000, features: [{ text: 'A licence' }], popular: true }],
+        offers: [offer.id],
       },
       services: { dotLabel: 'Sample service dot', badge: 'Services', before: 'What we', highlight: 'do', text: 'Sample services.', services: [setup.id, visas.id], cardButtonText: 'Read more', buttonText: 'All services' },
       contact: { badge: 'Contact', title: 'Talk to', highlight: 'us', text: 'Sample text.', formTitle: 'Send a message', formText: 'We answer soon.', picture: pics[3], statusText: 'Online', calloutText: 'Call us', privacyText: 'We keep your details private.', responseText: 'Answer within a day' },

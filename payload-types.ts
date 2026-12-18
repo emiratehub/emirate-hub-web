@@ -175,6 +175,42 @@ export interface Service {
       }[]
     | null;
   /**
+   * Fill this in to show the offer as a price card on the home page. Leave the price empty if it has no card.
+   */
+  card?: {
+    price?: number | null;
+    /**
+     * For example: Starting at.
+     */
+    priceLabel?: string | null;
+    tagline?: string | null;
+    icon?:
+      | (
+          | 'briefcase'
+          | 'building'
+          | 'badge-check'
+          | 'globe'
+          | 'sparkles'
+          | 'shield'
+          | 'landmark'
+          | 'file'
+          | 'zap'
+          | 'trending'
+        )
+      | null;
+    features?:
+      | {
+          text: string;
+          id?: string | null;
+        }[]
+      | null;
+    /**
+     * Optional. For example: BEST VALUE.
+     */
+    badge?: string | null;
+    popular?: boolean | null;
+  };
+  /**
    * What people see on Google and in shared links. Empty boxes use the text on the page.
    */
   seo?: {
@@ -829,6 +865,22 @@ export interface ServicesSelect<T extends boolean = true> {
         description?: T;
         id?: T;
       };
+  card?:
+    | T
+    | {
+        price?: T;
+        priceLabel?: T;
+        tagline?: T;
+        icon?: T;
+        features?:
+          | T
+          | {
+              text?: T;
+              id?: T;
+            };
+        badge?: T;
+        popular?: T;
+      };
   seo?:
     | T
     | {
@@ -1238,42 +1290,10 @@ export interface Home {
     title?: string | null;
     highlight?: string | null;
     text?: string | null;
-    cards?:
-      | {
-          title: string;
-          /**
-           * The CRM shows this name on enquiries from this button.
-           */
-          service: string | Service;
-          tagline: string;
-          /**
-           * For example: BEST VALUE.
-           */
-          badge?: string | null;
-          icon:
-            | 'briefcase'
-            | 'building'
-            | 'badge-check'
-            | 'globe'
-            | 'sparkles'
-            | 'shield'
-            | 'landmark'
-            | 'file'
-            | 'zap'
-            | 'trending';
-          /**
-           * For example: Starting at.
-           */
-          priceLabel: string;
-          price: number;
-          features: {
-            text: string;
-            id?: string | null;
-          }[];
-          popular?: boolean | null;
-          id?: string | null;
-        }[]
-      | null;
+    /**
+     * Each card's price, features and badge come from the offer in the Services list. Only offers with a price can be picked.
+     */
+    offers?: (string | Service)[] | null;
     featuresHeading?: string | null;
     buttonText?: string | null;
     /**
@@ -2044,25 +2064,7 @@ export interface HomeSelect<T extends boolean = true> {
         title?: T;
         highlight?: T;
         text?: T;
-        cards?:
-          | T
-          | {
-              title?: T;
-              service?: T;
-              tagline?: T;
-              badge?: T;
-              icon?: T;
-              priceLabel?: T;
-              price?: T;
-              features?:
-                | T
-                | {
-                    text?: T;
-                    id?: T;
-                  };
-              popular?: T;
-              id?: T;
-            };
+        offers?: T;
         featuresHeading?: T;
         buttonText?: T;
         currency?: T;

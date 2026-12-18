@@ -29,7 +29,7 @@ const fill = (fields: Field[]): Data =>
         if (field.type === 'number') return 3999
         if (field.type === 'select') return (field.options[0] as { value: string }).value
         if (field.type === 'upload') return image
-        if (field.type === 'relationship') return field.name === 'service' ? offer : service
+        if (field.type === 'relationship') return field.name === 'service' || field.name === 'offers' ? offer : service
         return `A ${field.name}`
       }
       const many = field.type === 'array' || ('hasMany' in field && field.hasMany)
@@ -42,6 +42,11 @@ const publish = (page: string, changes: Data = {}) =>
 const seen = async (page: string) => (await cms.call('GET', `/globals/${page}?depth=2`)).body
 const sectionsOf = (page: string) =>
   fieldsOf(page).filter((f) => f.type === 'group' && f.fields.some((s) => 'name' in s && s.name === 'shown'))
+
+/** #168: an offer's own price card details. */
+const priceCard = (changes: Data = {}) => ({
+  tagline: 'For new firms', icon: 'briefcase', priceLabel: 'Starting at', price: 3999, features: [{ text: 'A licence' }], ...changes,
+})
 
 const serviceData = () => ({
   title: 'Visa Services',
@@ -66,7 +71,7 @@ afterAll(() => cms?.stop())
 beforeEach(async () => {
   await cms.payload.db.deleteMany({ collection: 'services', where: {} })
   service = (await boss('POST', '/services', serviceData())).body.doc.id
-  const deal = { title: 'Freezone & Lifetime Visa', type: 'offer', position: 1, _status: 'published' }
+  const deal = { title: 'Freezone & Lifetime Visa', type: 'offer', position: 1, card: priceCard(), _status: 'published' }
   offer = (await boss('POST', '/services', deal)).body.doc.id
 })
 
@@ -132,16 +137,35 @@ it('REQ-011: the home page cannot hold its own copy of a service text', async ()
   expect(JSON.stringify(await seen('home'))).not.toContain('Own copy')
 })
 
-it('a price card or the top banner cannot be published without a service', async () => {
-  const home = fill(fieldsOf('home')) as { hero: Data; pricing: { cards: Data[] } }
-  for (const changes of [
-    { hero: { ...home.hero, service: null } },
-    { pricing: { ...home.pricing, cards: [{ ...home.pricing.cards[0], service: null }] } },
-  ]) {
+it('the top banner cannot be published without a service, nor the prices without an offer', async () => {
+  const home = fill(fieldsOf('home')) as { hero: Data; pricing: Data }
+  for (const [changes, box] of [
+    [{ hero: { ...home.hero, service: null } }, 'Service or offer'],
+    [{ pricing: { ...home.pricing, offers: [] } }, 'Offers to show'],
+  ] as const) {
     const res = await publish('home', changes)
     expect(res.status).toBe(400)
-    expect(res.body.errors[0].message).toContain('Service or offer')
+    expect(JSON.stringify(res.body.errors)).toContain(box)
   }
+})
+
+it('REQ-011 (#168): the prices section shows only offers that have a price', async () => {
+  const home = fill(fieldsOf('home')) as { pricing: Data }
+  const noPrice = (await boss('POST', '/services', { title: 'Banner deal', type: 'offer', position: 2, _status: 'published' })).body.doc.id
+  for (const picked of [noPrice, service]) {
+    expect((await publish('home', { pricing: { ...home.pricing, offers: [picked] } })).status).toBe(400)
+  }
+  expect((await publish('home', { pricing: { ...home.pricing, offers: [offer] } })).status).toBe(200)
+  expect((await seen('home')).pricing.offers[0]).toMatchObject({ title: 'Freezone & Lifetime Visa', card: { price: 3999, features: [{ text: 'A licence' }] } })
+})
+
+it('REQ-011 (#168): an offer with a price needs the rest of its price card', async () => {
+  const add = (card: Data) => boss('POST', '/services', { title: 'Mainland deal', type: 'offer', position: 3, card, _status: 'published' })
+  for (const missing of ['tagline', 'icon', 'priceLabel', 'features']) {
+    const res = await add(priceCard({ [missing]: missing === 'features' ? [] : null }))
+    expect(res.status, missing).toBe(400)
+  }
+  expect((await add(priceCard({ badge: 'BEST VALUE', popular: true }))).status).toBe(201)
 })
 
 it('a page cannot be published with a service that visitors cannot see', async () => {
