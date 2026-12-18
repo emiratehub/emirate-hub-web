@@ -1,4 +1,5 @@
 import { FIELDS } from './fields'
+import { copyrightText } from './pages'
 import type { SanityDoc } from './snapshot'
 
 /**
@@ -31,6 +32,12 @@ export const RESHAPED: Record<string, string> = {
   'emirateBlogSettings.categories[].label': '"All Articles" is a filter, not a category',
 }
 
+/** Fields the import tidies on purpose: their text is checked as the import keeps it. */
+const TIDIED: Record<string, (text: string) => string> = {
+  // #174 (ADR-0029 Q59): the website adds "©" and the year.
+  'emirateFooter.copyrightText': copyrightText,
+}
+
 /** The copied Sanity texts that appear nowhere in `payloadContent`, such as `emirateHomeHero.subheading`. */
 export const missingTexts = (docs: SanityDoc[], payloadContent: unknown[]) => {
   const everything = JSON.stringify(payloadContent)
@@ -40,7 +47,8 @@ export const missingTexts = (docs: SanityDoc[], payloadContent: unknown[]) => {
     if (!rules || typeof rules.dropped === 'string') continue
     const texts: { path: string; text: string }[] = []
     textsIn(doc, '', texts)
-    for (const { path, text } of texts) {
+    for (const { path, text: sanityText } of texts) {
+      const text = TIDIED[`${doc._type}.${path}`]?.(sanityText) ?? sanityText
       const rule = (rules as Record<string, { to?: string }>)[path]
       if (!rule?.to) continue
       if (`${doc._type}.${path}` in RESHAPED && (path !== 'categories[].label' || text === 'All Articles')) continue

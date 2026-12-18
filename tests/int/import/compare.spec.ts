@@ -14,3 +14,9 @@ it('leaves out fields the import reshapes on purpose, but not other categories',
   const navbar = { _id: 'n', _type: 'emirateNavbar', whatsappUrl: 'https://wa.me/1', ctaText: 'Call' }
   expect(missingTexts([blog, navbar], [])).toEqual(['emirateBlogSettings.categories[].label: Tax', 'emirateNavbar.ctaText: Call'])
 })
+
+it('REQ-020 (#178): the copyright line is checked without its "©" and year, as the import keeps it', () => {
+  const footer = { _id: 'f', _type: 'emirateFooter', copyrightText: '© 2026 Emirate Hub. All rights reserved.' }
+  expect(missingTexts([footer], [{ copyright: 'Emirate Hub. All rights reserved.' }])).toEqual([])
+  expect(missingTexts([footer], [{ copyright: 'Someone else.' }])).toEqual(['emirateFooter.copyrightText: Emirate Hub. All rights reserved.'])
+})
