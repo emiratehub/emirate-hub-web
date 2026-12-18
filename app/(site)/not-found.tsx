@@ -2,6 +2,10 @@ import Link from "next/link";
 import { FiArrowLeft, FiArrowRight, FiCompass } from "react-icons/fi";
 
 import { getSettings } from "@/src/web/content";
+import { NOT_FOUND_METADATA } from "@/src/web/seo";
+
+// #201: kept out of search, with no address of its own.
+export const metadata = NOT_FOUND_METADATA;
 
 // REQ-066: every word comes from Site text.
 export default async function NotFound() {

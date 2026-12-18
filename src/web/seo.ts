@@ -58,12 +58,25 @@ export const globalSeoFrom = ({ company, searchTracking }: Pick<Settings, 'compa
   socialLinks: (company?.social ?? []).map((link) => ({ platform: link.platform, url: link.link })),
 })
 
+/**
+ * #201: Google shows about 155 characters of a description. Text made from a service or post (when its
+ * own search description is empty) is cut at a word before that, with "…". An editor's own
+ * description is used as written; its box warns above 160 (REQ-081).
+ */
+export const shortDescription = (text?: string | null, max = 155): string | undefined => {
+  const flat = text?.replace(/\s+/g, ' ').trim()
+  if (!flat || flat.length <= max) return flat || undefined
+  const cut = flat.slice(0, max - 1)
+  const space = cut.lastIndexOf(' ')
+  return `${(space > max * 0.6 ? cut.slice(0, space) : cut).replace(/[\s,;:.\-–—]+$/, '')}…`
+}
+
 type Fallback = { path: string; title: string; description?: string | null; image?: string | Media | null; shareTitle?: string; home?: boolean }
 
 const pageSeoFrom = (seo: Seo | null | undefined, fallback: Fallback, ending?: string): PageSeoData => ({
   seoTitle: pageTitle(seo?.title || fallback.title, { home: fallback.home, ending }),
   canonicalUrl: seo?.canonical || undefined,
-  metaDescription: seo?.description || fallback.description || undefined,
+  metaDescription: seo?.description || shortDescription(fallback.description),
   ogTitle: seo?.shareTitle || fallback.shareTitle || undefined,
   ogDescription: seo?.shareDescription || undefined,
   ogImage: pictureOf(seo?.shareImage)?.url || pictureOf(fallback.image)?.url || undefined,
@@ -193,3 +206,12 @@ export const sitemapFor = (
   ...posts.filter(visible).map((p) => entry(`${site}/blog/${p.webName}`, p.updatedAt, 'weekly', 0.7)),
   ...legalPages.filter(visible).map((l) => entry(`${site}/${l.webName}`, l.updatedAt, 'monthly', 0.3)),
 ]
+
+/**
+ * #201: a page that isn't there asks search engines to leave it out, and names no address of its own
+ * (pointing at the home page told Google it was a copy of it).
+ */
+export const NOT_FOUND_METADATA = {
+  robots: { index: false, follow: true },
+  alternates: { canonical: null },
+} satisfies Metadata
