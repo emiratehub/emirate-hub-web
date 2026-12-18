@@ -1367,9 +1367,6 @@ export interface Home {
     shown?: boolean | null;
     title?: string | null;
     subtitle?: string | null;
-    picture?: (string | null) | Media;
-    picturePhone?: (string | null) | Media;
-    pictureTablet?: (string | null) | Media;
     questions?:
       | {
           question: string;
@@ -2114,9 +2111,6 @@ export interface HomeSelect<T extends boolean = true> {
         shown?: T;
         title?: T;
         subtitle?: T;
-        picture?: T;
-        picturePhone?: T;
-        pictureTablet?: T;
         questions?:
           | T
           | {

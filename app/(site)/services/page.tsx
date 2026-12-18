@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import ServicesHero from "@/components/services/ServicesHero";
 import ServicesList from "@/components/services/ServicesList";
 import AdditionalServices from "@/components/services/AdditionalServices";
-import ServicesFaq from "@/components/services/Faq";
+import Questions from "@/components/common/Questions";
 import ServicesCta from "@/components/services/ServicesCta";
 import StructuredData from "@/components/seo/StructuredData";
 import { notFound } from "next/navigation";
@@ -57,7 +57,7 @@ export default async function ServicesPage() {
       {sections.hero && <ServicesHero data={sections.hero} />}
       <ServicesList services={sections.list} enquireButton={page.words.enquireButton} />
       {sections.additional && <AdditionalServices data={sections.additional} />}
-      {sections.faq && <ServicesFaq data={sections.faq} />}
+      {sections.faq && <Questions data={sections.faq} />}
       {sections.cta && <ServicesCta data={sections.cta} />}
     </main>
   );

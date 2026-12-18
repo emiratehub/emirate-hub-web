@@ -114,7 +114,7 @@ const main = async () => {
       contact: { badge: 'Contact', title: 'Talk to', highlight: 'us', text: 'Sample text.', formTitle: 'Send a message', formText: 'We answer soon.', picture: pics[3], statusText: 'Online', calloutText: 'Call us', privacyText: 'We keep your details private.', responseText: 'Answer within a day' },
       testimonials: { previous: 'Sample previous', next: 'Sample next', title: 'Kind words', text: 'Made-up reviews.', buttonText: 'Contact us' },
       blog: { title: 'Latest posts', subtitle: 'Sample posts.', posts: [post.id], buttonText: 'All posts' },
-      faq: { title: 'Questions', subtitle: 'Sample answers.', picture: pics[4], questions: [{ question: 'Is this real?', answer: 'No, it is made up.' }] },
+      faq: { title: 'Questions', subtitle: 'Sample answers.', questions: [{ question: 'Is this real?', answer: 'No, it is made up.' }] },
     },
   })
   await payload.updateGlobal({ user,

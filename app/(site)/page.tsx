@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import BlogsAndNews from "@/components/home/BlogsAndNews";
 import ContactUs from "@/components/home/ContactUs";
-import Faq from "@/components/home/Faq";
+import Questions from "@/components/common/Questions";
 import Hero from "@/components/home/Hero";
 import PriceCards from "@/components/home/PriceCards";
 import Service from "@/components/home/Service";
@@ -57,7 +57,7 @@ export default async function Home() {
       {sections.contact && <ContactUs data={sections.contact} serviceOptions={formChoices(services)} />}
       {sections.testimonials && <Testimonials data={sections.testimonials} />}
       {sections.blog && <BlogsAndNews data={sections.blog} />}
-      {sections.faq && <Faq data={sections.faq} />}
+      {sections.faq && <Questions data={sections.faq} />}
     </main>
   );
 }

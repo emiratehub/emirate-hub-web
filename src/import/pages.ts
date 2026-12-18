@@ -126,7 +126,6 @@ const home = (copy: Copy): Item => {
         shown: shown(faq),
         title: faq.title,
         subtitle: faq.subtitle,
-        picture: picture(faq.image),
         questions: mergeQuestions(list(faq.faqs) as unknown as { question: string; answer: string }[]),
       },
       seo: PAGE_SEO.home,

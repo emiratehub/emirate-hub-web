@@ -98,10 +98,10 @@ export const home: GlobalConfig = pageWithDrafts({
       }),
       line('buttonText', 'Button text'),
     ]),
+    // #192 (ADR-0029 Q76): the Services page look. The small label and heading keep their saved names.
     section('faq', 'Questions', [
-      line('title', 'Heading'),
-      line('subtitle', 'Line under the heading'),
-      ...pictures('picture', 'Picture'),
+      line('title', 'Small label'),
+      line('subtitle', 'Heading'),
       {
         name: 'questions',
         label: 'Questions',
