@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { FiArrowRight, FiCheck } from "react-icons/fi";
-import { LuSparkles } from "react-icons/lu";
 import { AdditionalServicesData } from "@/types/service/additionalServices";
 
 interface AdditionalServicesProps {
@@ -28,7 +27,6 @@ export default function AdditionalServices({ data }: AdditionalServicesProps) {
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-12 sm:mb-16 px-4">
           {sectionHeader.badge && (
             <span className="text-xs md:text-sm font-semibold tracking-[0.25em] text-primary uppercase mb-3 flex items-center gap-1.5">
-              <LuSparkles className="w-3.5 h-3.5" />
               <span>{sectionHeader.badge}</span>
             </span>
           )}

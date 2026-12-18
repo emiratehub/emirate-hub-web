@@ -5,7 +5,6 @@ import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 import { FiSearch, FiX, FiPlus, FiMinus, FiArrowRight, FiHelpCircle } from "react-icons/fi";
 import { FaWhatsapp } from "react-icons/fa";
-import { LuSparkles } from "react-icons/lu";
 import { FaqData } from "@/types/service/faq";
 
 interface ServicesFaqProps {
@@ -56,7 +55,6 @@ export default function ServicesFaq({ data }: ServicesFaqProps) {
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-10 sm:mb-12 px-4">
           {sectionHeader.badge && (
             <span className="text-xs md:text-sm font-semibold tracking-[0.25em] text-primary uppercase mb-3.5 inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-primary/10 border border-primary/20">
-              <LuSparkles className="w-4 h-4" />
               <span>{sectionHeader.badge}</span>
             </span>
           )}

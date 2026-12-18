@@ -26,7 +26,6 @@ const ICONS = [
   { label: 'Building', value: 'building' },
   { label: 'Tick badge', value: 'badge-check' },
   { label: 'Globe', value: 'globe' },
-  { label: 'Sparkles', value: 'sparkles' },
   { label: 'Shield', value: 'shield' },
   { label: 'Landmark', value: 'landmark' },
   { label: 'Document', value: 'file' },
