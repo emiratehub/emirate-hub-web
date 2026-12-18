@@ -31,6 +31,22 @@ export default function ConsentBanner() {
   // Shown once the browser knows there is no answer yet, or when "Cookie settings" asks.
   const open = consent === null || reopened;
   const first = useRef<HTMLButtonElement>(null);
+  const box = useRef<HTMLElement>(null);
+
+  // #202 (ADR-0029 Q83): while the banner is open, the WhatsApp and Call buttons sit above it on phones.
+  useEffect(() => {
+    const root = document.documentElement;
+    const banner = box.current;
+    if (!open || !banner) return;
+    const measure = () => root.style.setProperty("--consent-height", `${banner.offsetHeight + 12}px`);
+    measure();
+    const watch = new ResizeObserver(measure);
+    watch.observe(banner);
+    return () => {
+      watch.disconnect();
+      root.style.removeProperty("--consent-height");
+    };
+  }, [open]);
 
   useEffect(() => {
     const show = () => setOpen(true);
@@ -52,6 +68,7 @@ export default function ConsentBanner() {
   if (!open) return null;
   return (
     <section
+      ref={box}
       role="dialog"
       aria-labelledby="consent-title"
       aria-describedby="consent-text"

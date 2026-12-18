@@ -319,7 +319,7 @@ export default function Navbar({ data }: NavbarProps) {
       {/* Sticky Quick Contact Icons - WhatsApp & Mobile (Phone) in 2 rows at bottom right */}
       <aside
         aria-label={t?.quickContact}
-        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px))] right-5 sm:bottom-6 sm:right-6 z-30 flex flex-col gap-3 items-end pointer-events-auto"
+        className="fixed bottom-[calc(1.25rem+env(safe-area-inset-bottom,0px)+var(--consent-height,0px))] right-5 sm:bottom-6 sm:right-6 z-30 transition-[bottom] duration-300 flex flex-col gap-3 items-end pointer-events-auto"
       >
         {/* Row 1: WhatsApp */}
         <a

@@ -59,3 +59,16 @@ test('REQ-053: on a phone, the cookie banner leaves the enquiry form\'s send but
   const onTop = await page.evaluate(({ x, y }) => document.elementFromPoint(x, y)?.closest('button[type="submit"]') !== null, { x: box.x + box.width / 2, y: box.y + box.height / 2 })
   expect(onTop).toBe(true)
 })
+
+test('REQ-053 (#202, Q83): on a phone, the WhatsApp and Call buttons sit above the open cookie banner', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 })
+  await page.goto('/')
+  const banner = page.getByRole('dialog', { name: 'Sample cookies' })
+  await expect(banner).toBeVisible()
+  const quick = page.getByRole('group', { name: 'Sample quick contact' }).or(page.locator('[aria-label="Sample quick contact"]')).first()
+  await expect(async () => {
+    const [q, b] = [await quick.boundingBox(), await banner.boundingBox()]
+    if (!q || !b) throw new Error('missing')
+    expect(q.y + q.height).toBeLessThanOrEqual(b.y)
+  }).toPass()
+})

@@ -153,6 +153,8 @@ const Hero = ({ data }: HeroProps) => {
               "linear-gradient(to right, black 0%, black 30%, rgba(0,0,0,0.55) 52%, rgba(0,0,0,0.15) 70%, transparent 86%)",
           }}
         />
+        {/* #202 (ADR-0029 Q82): on phones the text spans the picture, so a little more shade behind all of it. */}
+        <div className="absolute inset-0 bg-black/30 md:hidden" />
         {/* Black gradient overlay on top of blur */}
         <div
           className="absolute inset-0"
