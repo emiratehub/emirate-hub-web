@@ -1,4 +1,4 @@
-import Link from "next/link";
+import EnquiryLink from "@/components/common/EnquiryLink";
 import Reveal from "@/components/common/Reveal";
 import {
   LuGlobe,
@@ -219,7 +219,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
 
                 {/* Enquire Now CTA Button */}
                 <div className="pt-2">
-                  <Link
+                  <EnquiryLink
                     href={card.buttonHref}
                     style={{
                       "--card-btn-bg": btnBg,
@@ -234,7 +234,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                   >
                     <span>{card.buttonText}</span>
                     <LuArrowRight className="w-4 h-4 group-hover/btn:translate-x-1.5 transition-transform duration-300 ease-in-out" />
-                  </Link>
+                  </EnquiryLink>
                 </div>
               </Reveal>
             );
