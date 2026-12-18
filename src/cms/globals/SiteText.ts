@@ -63,7 +63,8 @@ export const siteText: GlobalConfig = pageWithDrafts({
       lines('success', 'After sending'),
       lines('failed', 'When sending failed'),
     ]),
-    group('screenReader', 'Page path', [
+    // #186 (ADR-0029 Q73): named for what it is.
+    group('screenReader', 'Breadcrumb (the path at the top of a page)', [
       line('breadcrumb', 'The path to a page, read out', { help: 'Read out by screen readers for the "Home / Services / …" line at the top of a page.' }),
       line('home', 'Home in the path'),
       line('services', 'Services in the path'),

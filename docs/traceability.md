@@ -68,4 +68,4 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-082 | 0029 | #146 | #147 | – | `cms/authors.spec.ts` › REQ-082, `web/blog.spec.ts` › REQ-082, `site-text.spec.ts` › REQ-082 | Done |
 | REQ-083 | 0029 | #152 | #153 | – | `cms/legal-drafts.spec.ts` › REQ-083 | Done |
 | REQ-084 | 0029 | #77, #163 | #154, #164 | – | `import/leftovers.spec.ts` › REQ-084, `cms/in-use.spec.ts` › REQ-084 | Done |
-| REQ-085 | 0029 | #169, #172 | #171, #173 | – | `cms/admin-layout.spec.ts` › REQ-085 | Done |
+| REQ-085 | 0029 | #169, #172, #186 | #171, #173, #187 | – | `cms/admin-layout.spec.ts` › REQ-085 | Done |

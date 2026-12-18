@@ -1,5 +1,5 @@
 import type { CollapsibleField, Field } from 'payload'
-import { afterAll, beforeAll, expect, it } from 'vitest'
+import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 import { rowTitle } from '../../../src/cms/admin/row-title'
 import { addStaff, type Cms, startCms } from './helpers'
@@ -35,7 +35,13 @@ it('REQ-085: every collapsible section in the admin starts closed', () => {
 it('REQ-085: every section box (group) sits in its own collapsible that starts closed and carries its label', () => {
   const groups = everything().filter(({ field }) => field.type === 'group')
   expect(groups.length).toBeGreaterThan(20)
-  const loose = groups.filter(({ field, parent }) => parent?.type !== 'collapsible' || parent.fields.length !== 1 || !(parent as CollapsibleField).label || ('label' in field && field.label !== false))
+  // #186: a box with no label of its own that only holds closed sections is just a container for saved data.
+  const container = (field: Field) => field.type === 'group' && field.label === false && field.fields.every((f) => f.type === 'collapsible')
+  const loose = groups.filter(
+    ({ field, parent }) =>
+      !container(field) &&
+      (parent?.type !== 'collapsible' || parent.fields.length !== 1 || !(parent as CollapsibleField).label || ('label' in field && field.label !== false)),
+  )
   expect(loose.map(({ where }) => where)).toEqual([])
 })
 
@@ -75,4 +81,41 @@ it('REQ-050, REQ-085 (#172): the action log still names a changed section by its
   await boss('PATCH', `/services/${body.doc.id}`, { card: { ...card, price: 4999 }, _status: 'published' })
   const { docs } = await cms.payload.find({ collection: 'action-log', where: { itemId: { equals: body.doc.id } }, sort: '-createdAt', limit: 1 })
   expect(docs[0].fields).toEqual(['Price card'])
+})
+
+describe('long word lists in sections (#186)', () => {
+  const words = (slug: string) => {
+    const global = cms.payload.config.globals.find((g) => g.slug === slug)!
+    return global.fields.find((f) => 'name' in f && f.name === 'words') as Field & { label?: unknown; fields: Field[] }
+  }
+  const sections = (group: { fields: Field[] }) =>
+    group.fields.map((f) => (f.type === 'collapsible' ? { label: f.label, labels: f.fields.map((x) => ('label' in x ? x.label : '')) } : null))
+  const names = (group: { fields: Field[] }): string[] =>
+    group.fields.flatMap((f) => (f.type === 'collapsible' ? names(f) : 'name' in f ? [f.name] : []))
+
+  it('REQ-085 (#186, Q71): the Services page words sit in "On the services list" and "On each service page"', () => {
+    const group = words('services-page')
+    expect(group.label).toBe(false)
+    expect(sections(group).map((s) => s?.label)).toEqual(['On the services list', 'On each service page'])
+    expect(JSON.stringify(sections(group))).not.toMatch(/Services list:|Service page:/)
+    // Saved content keeps its shape.
+    expect(names(group).sort()).toEqual([
+      'additionalButtonText', 'additionalFeaturesHeading', 'allServices', 'backLink', 'consultNote', 'detailsLink', 'enquireButton',
+      'helpBadge', 'helpButton', 'helpText', 'helpTitle', 'includedLabel', 'mainButtonText', 'mainFeaturesHeading', 'moreBadge',
+      'moreHeading', 'overviewHeading', 'stepsHeading', 'stepsText',
+    ])
+  })
+
+  it('REQ-085 (#186, Q72): the Blog page words sit in "On the blog list", "On each post" and "Sharing"', () => {
+    const group = words('blog-page')
+    expect(group.label).toBe(false)
+    expect(sections(group).map((s) => s?.label)).toEqual(['On the blog list', 'On each post', 'Sharing'])
+    expect(JSON.stringify(sections(group))).not.toMatch(/Blog list:|Post:/)
+    expect(names(group)).toHaveLength(24)
+  })
+
+  it('REQ-085 (#186, Q73): Site text names the breadcrumb', () => {
+    const global = cms.payload.config.globals.find((g) => g.slug === 'site-text')!
+    expect(JSON.stringify(global.fields)).toContain('"label":"Breadcrumb (the path at the top of a page)"')
+  })
 })
