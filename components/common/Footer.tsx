@@ -4,6 +4,7 @@ import { useSiteText } from "@/components/common/SiteText";
 import SitePicture from "@/components/common/SitePicture";
 import CookieSettingsLink from "@/components/consent/CookieSettingsLink";
 import Link from "next/link";
+import { useSyncExternalStore } from "react";
 import {
   FaFacebookF,
   FaInstagram,
@@ -19,7 +20,11 @@ import {
   FiExternalLink,
 } from "react-icons/fi";
 import type { IconType } from "react-icons";
-import type { SiteData } from "@/src/web/site";
+import { copyrightLine, type SiteData } from "@/src/web/site";
+
+// #174 (ADR-0029 Q59): the year comes from the visitor's clock, so a page kept in the cache never shows last year.
+const noChanges = () => () => {};
+const thisYear = () => new Date().getFullYear();
 
 // The names read out come from Site text (REQ-066).
 const socialIcons: Record<string, { icon: IconType; label: "instagram" | "youtube" | "linkedin" | "facebook" | "twitter" }> = {
@@ -35,6 +40,7 @@ interface FooterProps {
 }
 
 export default function Footer({ data }: FooterProps) {
+  const year = useSyncExternalStore(noChanges, thisYear, () => data.year);
   const t = useSiteText()?.footer;
   const { quickLinks, footerServices: coreServices, legal, phone, phoneHref, email, hours } = data;
   const socialLinks = data.social.filter((link) => socialIcons[link.platform]);
@@ -258,7 +264,7 @@ export default function Footer({ data }: FooterProps) {
           {/* Copyright & Mobile Legal Links */}
           <div className="flex flex-col sm:flex-row items-center gap-2 sm:gap-4 text-center md:text-left">
             <p style={copyrightStyle} className="text-xs sm:text-sm font-light">
-              {data.copyright}
+              {copyrightLine(data.copyright, year)}
             </p>
             <CookieSettingsLink style={linkStyle} className="text-xs hover:opacity-80 transition-opacity underline-offset-2 hover:underline" />
             <div className="flex lg:hidden items-center gap-3 text-xs">

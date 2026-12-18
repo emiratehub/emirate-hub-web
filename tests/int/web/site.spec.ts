@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { siteData } from '../../../src/web/site'
+import { copyrightLine, siteData } from '../../../src/web/site'
 
 const picture = { url: '/pictures/logo.png', alt: 'Emirate Hub', width: 180, height: 60 }
 const company = {
@@ -23,7 +23,7 @@ const headerFooter = {
   footerText: 'About us & more',
   quickLinks: [{ label: 'Blogs', page: '/blog' }, { label: 'About Us', page: '/about' }],
   footerServices: [{ title: 'Banking', webName: 'banking' }, 'an-unpublished-id'],
-  copyright: '© 2026 Emirate Hub',
+  copyright: 'Emirate Hub Corporate Services. All rights reserved.',
 }
 const legal = [{ title: 'Privacy Policy', webName: 'privacy-policy' }]
 const site = (hasPosts = true) => siteData({ company, headerFooter, siteText: { footer: { closed: 'Closed' } } } as never, { legalPages: legal as never, hasPosts })
@@ -52,6 +52,27 @@ it('ADR-0021 C5: with no published post, the blog leaves the menu and quick link
   expect(site(false)?.menu.map((link) => link.href)).toEqual(['/'])
   expect(site(false)?.quickLinks.map((link) => link.href)).toEqual(['/about'])
   expect(site(true)?.menu.map((link) => link.href)).toEqual(['/', '/blog'])
+})
+
+it('REQ-010 (#174, Q59): the copyright line gets "©" and the current year in front', () => {
+  expect(site()?.copyright).toBe('Emirate Hub Corporate Services. All rights reserved.')
+  expect(copyrightLine('Emirate Hub Corporate Services. All rights reserved.', 2027)).toBe('© 2027 Emirate Hub Corporate Services. All rights reserved.')
+  expect(copyrightLine('', 2027)).toBe('© 2027')
+})
+
+it('REQ-010 (#174, Q63): quick links can be the same as the menu', () => {
+  const same = siteData({ company, headerFooter: { ...headerFooter, sameAsMenu: true } } as never, { legalPages: [], hasPosts: true })
+  expect(same?.quickLinks).toEqual([{ name: 'Home', href: '/' }, { name: 'Blogs', href: '/blog' }])
+  const own = siteData({ company, headerFooter: { ...headerFooter, sameAsMenu: false } } as never, { legalPages: [], hasPosts: true })
+  expect(own?.quickLinks.map((link) => link.href)).toEqual(['/blog', '/about'])
+})
+
+it('REQ-010 (#174, Q62): the footer logo comes from Brand, with its phone picture', () => {
+  const pic = (name: string) => ({ url: `http://localhost:3000/api/media/file/${name}`, filename: name, alt: name, width: 10, height: 10 })
+  const brand = { footerLogo: pic('footer.png'), footerLogoPhone: pic('footer-phone.png') }
+  const data = siteData({ company, headerFooter, brand } as never, { legalPages: [], hasPosts: true })
+  expect(data?.footerLogo).toMatchObject({ url: '/pictures/footer.png', phone: { url: '/pictures/footer-phone.png' } })
+  expect(siteData({ company, headerFooter } as never, { legalPages: [], hasPosts: true })?.footerLogo).toBeNull()
 })
 
 it('REQ-015: with no company details or header and footer saved, there is nothing to show, not old text', () => {

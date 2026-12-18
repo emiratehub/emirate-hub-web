@@ -37,8 +37,9 @@ export const pageTitle = (title: string, { home = false, ending = '' }: { home?:
 /** Company details and Search and tracking, in the shape the structured data and metadata builders use. */
 export const globalSeoFrom = ({ company, searchTracking }: Pick<Settings, 'company' | 'searchTracking'>, site = siteUrl()): GlobalSeoData => ({
   siteUrl: site,
-  siteName: searchTracking?.siteName ?? undefined,
-  titleEnding: searchTracking?.titleEnding ?? undefined,
+  // #174 (ADR-0029 Q60): left empty, they use Company details → Name.
+  siteName: searchTracking?.siteName || company?.name || undefined,
+  titleEnding: searchTracking?.titleEnding || company?.name || undefined,
   xAccount: searchTracking?.xAccount ?? undefined,
   googleCode: searchTracking?.googleCode ?? undefined,
   bingCode: searchTracking?.bingCode ?? undefined,

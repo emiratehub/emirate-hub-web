@@ -1837,6 +1837,14 @@ export interface CompanyDetail {
    * What you would type into Google Maps, like the building and area.
    */
   mapPlace: string;
+  /**
+   * Optional. For example: 25.1857.
+   */
+  latitude?: number | null;
+  /**
+   * Optional. For example: 55.2637.
+   */
+  longitude?: number | null;
   hours: {
     /**
      * For example: Mon – Fri.
@@ -1867,16 +1875,13 @@ export interface CompanyDetail {
   createdAt?: string | null;
 }
 /**
- * Phone, email, address and social links come from Company details; the header logo from Brand.
+ * Phone, email, address and social links come from Company details; both logos from Brand.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "header-footer".
  */
 export interface HeaderFooter {
   id: string;
-  footerLogo: string | Media;
-  footerLogoPhone?: (string | null) | Media;
-  footerLogoTablet?: (string | null) | Media;
   menu: {
     label: string;
     /**
@@ -1887,21 +1892,27 @@ export interface HeaderFooter {
   }[];
   buttonText: string;
   footerText: string;
-  quickLinks: {
-    label: string;
-    /**
-     * For example: /about.
-     */
-    page: string;
-    id?: string | null;
-  }[];
+  sameAsMenu?: boolean | null;
+  quickLinks?:
+    | {
+        label: string;
+        /**
+         * For example: /about.
+         */
+        page: string;
+        id?: string | null;
+      }[]
+    | null;
   footerServices: (string | Service)[];
+  /**
+   * The website adds "©" and the current year in front. For example: Emirate Hub Corporate Services. All rights reserved.
+   */
   copyright: string;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
- * The logo, the browser-tab icon and the colours of the whole website.
+ * The logos, the browser-tab icon and the colours of the whole website.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "brand".
@@ -1934,6 +1945,12 @@ export interface Brand {
   logoPhone?: (string | null) | Media;
   logoTablet?: (string | null) | Media;
   /**
+   * Often a white version, for the dark footer.
+   */
+  footerLogo?: (string | null) | Media;
+  footerLogoPhone?: (string | null) | Media;
+  footerLogoTablet?: (string | null) | Media;
+  /**
    * A square PNG, at least 512 × 512 pixels. Also used on phone home screens.
    */
   icon?: (string | null) | Media;
@@ -1948,26 +1965,21 @@ export interface Brand {
  */
 export interface SearchTracking {
   id: string;
-  siteName: string;
+  /**
+   * Leave empty to use the name in Company details.
+   */
+  siteName?: string | null;
+  /**
+   * Added once to every page title after " | ". Leave empty to use the name in Company details.
+   */
+  titleEnding?: string | null;
   defaultTitle: string;
   defaultDescription: string;
   defaultShareImage?: (string | null) | Media;
   /**
-   * Added once to every page title after " | ", for example: Emirate Hub.
-   */
-  titleEnding: string;
-  /**
    * Optional. For example: @emiratehub.
    */
   xAccount?: string | null;
-  /**
-   * Optional. For example: the code from the Google Search Console tag.
-   */
-  googleCode?: string | null;
-  /**
-   * Optional. For example: the code from the Bing Webmaster Tools tag.
-   */
-  bingCode?: string | null;
   business: {
     type: 'ProfessionalService' | 'AccountingService' | 'LegalService' | 'FinancialService' | 'LocalBusiness';
     /**
@@ -1979,14 +1991,6 @@ export interface SearchTracking {
           id?: string | null;
         }[]
       | null;
-    /**
-     * Optional. For example: 25.1857.
-     */
-    latitude?: number | null;
-    /**
-     * Optional. For example: 55.2637.
-     */
-    longitude?: number | null;
   };
   /**
    * Only on the live site. For example: /thank-you. The admin, the API and previews are always kept out.
@@ -1997,6 +2001,14 @@ export interface SearchTracking {
         id?: string | null;
       }[]
     | null;
+  /**
+   * Optional. For example: the code from the Google Search Console tag.
+   */
+  googleCode?: string | null;
+  /**
+   * Optional. For example: the code from the Bing Webmaster Tools tag.
+   */
+  bingCode?: string | null;
   tagManager?: {
     on?: boolean | null;
     /**
@@ -2496,6 +2508,8 @@ export interface CompanyDetailsSelect<T extends boolean = true> {
       };
   mapLink?: T;
   mapPlace?: T;
+  latitude?: T;
+  longitude?: T;
   hours?:
     | T
     | {
@@ -2521,9 +2535,6 @@ export interface CompanyDetailsSelect<T extends boolean = true> {
  * via the `definition` "header-footer_select".
  */
 export interface HeaderFooterSelect<T extends boolean = true> {
-  footerLogo?: T;
-  footerLogoPhone?: T;
-  footerLogoTablet?: T;
   menu?:
     | T
     | {
@@ -2533,6 +2544,7 @@ export interface HeaderFooterSelect<T extends boolean = true> {
       };
   buttonText?: T;
   footerText?: T;
+  sameAsMenu?: T;
   quickLinks?:
     | T
     | {
@@ -2564,6 +2576,9 @@ export interface BrandSelect<T extends boolean = true> {
   logo?: T;
   logoPhone?: T;
   logoTablet?: T;
+  footerLogo?: T;
+  footerLogoPhone?: T;
+  footerLogoTablet?: T;
   icon?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -2575,13 +2590,11 @@ export interface BrandSelect<T extends boolean = true> {
  */
 export interface SearchTrackingSelect<T extends boolean = true> {
   siteName?: T;
+  titleEnding?: T;
   defaultTitle?: T;
   defaultDescription?: T;
   defaultShareImage?: T;
-  titleEnding?: T;
   xAccount?: T;
-  googleCode?: T;
-  bingCode?: T;
   business?:
     | T
     | {
@@ -2592,8 +2605,6 @@ export interface SearchTrackingSelect<T extends boolean = true> {
               name?: T;
               id?: T;
             };
-        latitude?: T;
-        longitude?: T;
       };
   keepOut?:
     | T
@@ -2601,6 +2612,8 @@ export interface SearchTrackingSelect<T extends boolean = true> {
         address?: T;
         id?: T;
       };
+  googleCode?: T;
+  bingCode?: T;
   tagManager?:
     | T
     | {

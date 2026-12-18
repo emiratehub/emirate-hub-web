@@ -241,13 +241,13 @@ describe('with database', () => {
       context: { readsForWebsite: true },
       data: {
         logo: imageId,
-        footerLogo: imageId,
         menu: [{ label: 'Home', page: '/' }, { label: 'Blog', page: '/blog' }],
         buttonText: 'Contact',
         footerText: 'Footer',
+        sameAsMenu: false,
         quickLinks: [{ label: 'Blog', page: '/blog' }, { label: 'About', page: '/about' }],
         footerServices: [service.id],
-        copyright: '© 2026 Emirate Hub',
+        copyright: 'Emirate Hub',
       } as never,
     })
   })

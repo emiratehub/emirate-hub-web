@@ -27,12 +27,13 @@ beforeAll(async () => {
       social: [{ platform: 'linkedin', link: 'https://linkedin.example/x' }],
     },
     'header-footer': {
-      ...{ logo, footerLogo: logo, buttonText: 'Ask', footerText: 'Text', copyright: '© Example' },
+      ...{ buttonText: 'Ask', footerText: 'Text', copyright: 'Example LLC. All rights reserved.' },
       menu: [{ label: 'About', page: '/about' }, { label: 'Contact', page: '/#contact-us' }],
+      sameAsMenu: false,
       quickLinks: [{ label: 'Home', page: '/' }],
       footerServices: [id],
     },
-    brand: { primary: '#e02126' },
+    brand: { primary: '#e02126', logo, footerLogo: logo },
     'search-tracking': {
       ...{ siteName: 'Example', defaultTitle: 'Example', defaultDescription: 'Text' },
       tagManager: { on: true, code: ' GTM-ABC1234 ' },
@@ -65,6 +66,33 @@ it('REQ-003: an editor or stranger cannot read search and tracking', async () =>
     expect((await call('GET', '/globals/search-tracking')).status).toBe(403)
     expect((await call('GET', '/globals/brand')).status).toBe(200)
   }
+})
+
+it('REQ-010 (#174, Q59): the copyright line is typed without "©" or a year, because the site adds them', async () => {
+  for (const copyright of ['© 2026 Example LLC.', '2026 Example LLC.', '(c) 2026 Example LLC.']) {
+    const res = await save('header-footer', { copyright })
+    expect(res.status, copyright).toBe(400)
+    expect(JSON.stringify(res.body.errors), copyright).toContain('adds')
+  }
+})
+
+it('REQ-010 (#174, Q63): quick links are only needed when they are not the same as the menu', async () => {
+  expect((await save('header-footer', { sameAsMenu: true, quickLinks: [] })).status).toBe(200)
+  expect((await save('header-footer', { sameAsMenu: false, quickLinks: [] })).status).toBe(400)
+})
+
+it('REQ-075, REQ-076 (#174, Q60, Q61): the website name can be left empty, and the map position sits with the address', async () => {
+  expect((await save('search-tracking', { siteName: '', titleEnding: '' })).status).toBe(200)
+  const res = await save('company-details', { latitude: 25.1857, longitude: 55.2637 })
+  expect(res.status).toBe(200)
+  expect(res.body.result).toMatchObject({ latitude: 25.1857, longitude: 55.2637 })
+  expect((await save('company-details', { latitude: 95 })).status).toBe(400)
+})
+
+it('REQ-010 (#174, Q62): the footer logo is on Brand, with the header logo', async () => {
+  const fields = (slug: string) => JSON.stringify(cms.payload.config.globals.find((g) => g.slug === slug)!.fields)
+  expect(fields('brand')).toContain('"footerLogo"')
+  expect(fields('header-footer')).not.toContain('"footerLogo"')
 })
 
 it('tidies what is typed', async () => {

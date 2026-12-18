@@ -19,10 +19,13 @@ const settings = {
       { days: 'Sun', closed: true },
     ],
     social: [{ platform: 'linkedin', link: 'https://linkedin.example/sample' }],
+    // #174 (Q61): the map position sits with the address.
+    latitude: 25.1857,
+    longitude: 55.2637,
   },
   searchTracking: {
     siteName: 'Sample Site',
-    business: { type: 'AccountingService', areas: [{ name: 'Dubai' }, { name: 'Abu Dhabi' }], latitude: 25.1857, longitude: 55.2637 },
+    business: { type: 'AccountingService', areas: [{ name: 'Dubai' }, { name: 'Abu Dhabi' }] },
   },
   brand: { logo: picture('logo.png'), icon: picture('icon.png') },
 } as never
