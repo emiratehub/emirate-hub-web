@@ -43,9 +43,16 @@ const itemOf = (collection: SanitizedCollectionConfig, item: object) => {
   return { item: String(doc[collection.admin.useAsTitle ?? 'id'] ?? doc.id), itemId: String(doc.id) }
 }
 
-/** A linked item may arrive whole or as its ID. Both count as the same value. */
+/**
+ * A linked item may arrive whole or as its ID. Both count as the same value. A section's boxes are put in a
+ * fixed order, because the admin sends them in another order than the saved copy (#184).
+ */
 const comparable = (value: unknown) =>
-  JSON.stringify(value ?? null, (_, v) => (v?.id && v.createdAt ? v.id : v))
+  JSON.stringify(value ?? null, (_, v) => {
+    if (v?.id && v.createdAt) return v.id
+    if (v && typeof v === 'object' && !Array.isArray(v)) return Object.fromEntries(Object.entries(v).sort(([a], [b]) => a.localeCompare(b)))
+    return v
+  })
 
 /** Payload adds each size's address when it reads an image, so it isn't a change. */
 const withoutAddresses = (sizes: unknown) =>

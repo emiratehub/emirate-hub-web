@@ -66,3 +66,12 @@ it('REQ-050 (#182): automatic saves of a page are grouped the same way', async (
   expect(all).toHaveLength(1)
   expect(all[0]).toMatchObject({ action: 'draft saved', area: 'About page' })
 })
+
+it('REQ-050 (#184): boxes sent in another order are not counted as a change', async () => {
+  const card = { price: 100, priceLabel: 'From', tagline: 'Fast', icon: 'briefcase', features: [{ text: 'One' }] }
+  const offer = (await boss('POST', '/services?draft=true', { title: 'Deal', type: 'offer', position: 2, card, _status: 'draft' })).body.doc
+  await clear()
+  const reversed = Object.fromEntries(Object.entries(offer.card as object).reverse())
+  await boss('PATCH', `/services/${offer.id}?draft=true`, { title: 'Better deal', card: reversed })
+  expect((await entries())[0].fields).toEqual(['Title'])
+})
