@@ -10,11 +10,7 @@ interface ServicesCtaProps {
     title?: string;
     description?: string;
     buttonText?: string;
-    buttonHref?: string;
-    backgroundColor?: string;
-    titleColor?: string;
-    descriptionColor?: string;
-    tagColor?: string;
+    buttonHref: string;
   };
 }
 
@@ -23,11 +19,10 @@ export default function ServicesCta({ data }: ServicesCtaProps) {
   const finalTitle = data.title;
   const finalDesc = data.description;
   const finalBtnText = data.buttonText;
-  const finalBtnHref = data.buttonHref ?? "/#contact-us";
+  const finalBtnHref = data.buttonHref;
 
   return (
     <section
-      style={data?.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
       className="py-16 md:py-24 bg-black text-white relative overflow-hidden"
     >
       {/* Subtle background red glow */}
@@ -37,20 +32,17 @@ export default function ServicesCta({ data }: ServicesCtaProps) {
         <div className="max-w-4xl mx-auto text-center flex flex-col items-center">
           {finalTag && (
             <span
-              style={data?.tagColor ? { color: data.tagColor } : undefined}
               className="text-xs sm:text-sm font-semibold tracking-[0.25em] text-primary-on-dark uppercase mb-3"
             >
               {finalTag}
             </span>
           )}
           <h2
-            style={data?.titleColor ? { color: data.titleColor } : undefined}
             className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-white mb-6 leading-tight"
           >
             {finalTitle}
           </h2>
           <p
-            style={data?.descriptionColor ? { color: data.descriptionColor } : undefined}
             className="text-gray-300 text-sm sm:text-base md:text-lg font-light leading-relaxed max-w-2xl mb-8"
           >
             {finalDesc}

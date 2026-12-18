@@ -31,7 +31,7 @@ export default async function ServicesPage() {
     if (whenMissing() === "empty") return <main />;
     notFound();
   }
-  const sections = servicesSections(page, services, settings.company);
+  const sections = servicesSections(page, services, settings.company, settings.siteText?.screenReader);
 
   // REQ-076: breadcrumbs and the page, named as its title, with its list of services, for search engines.
   const siteUrl = siteAddress();

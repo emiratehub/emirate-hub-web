@@ -113,8 +113,10 @@ The owner decided every question, in seven rounds recorded in #113 to #119. Roun
 | Q82 | On a phone, the home banner's small white text was hard to read over a bright photo (#202) | A stronger dark shade behind the text on phones only | Move the phone picture's focus point; both |
 | Q83 | On a phone, the cookie banner covered the WhatsApp and Call buttons until answered (#202) | The buttons sit above the banner while it is open | Leave it |
 | Q84 | The no-fixed-text check accepted any word found anywhere in the content (#198) | A test reads every component and page, and fails on written-in text, screen-reader labels, hover titles or word stand-ins; the try-again pages are the only exception (the editors' preview bar is outside it, like the admin) | Tighten the browser check; both |
+| Q85 | The enquiry form's phone-code flags loaded from an outside site (flagcdn.com) as the page opened, before any cookie choice (#199) | The 198 flags are kept on our own site (52 KB), downloaded once from the same source | Flag emoji; no flags |
+| Q86 | The rule that every picture comes from the admin (REQ-066) and the flags kept on our own site | Flags count like the form's icons: kept with the code in `assets/flags` and served at `/flags/…`. `public/` stays empty | Upload them to Media; no flags |
 
-Q78 to Q84 came from the audit (#167) and were chosen by the owner on 18 December 2026, who picked every finding of the report.
+Q78 to Q86 came from the audit (#167) and were chosen by the owner on 18 December 2026, who picked every finding of the report.
 
 Q41 to Q50 were asked with the plan, and the owner's answer ("go on") was taken as the recommended option for each (#121).
 

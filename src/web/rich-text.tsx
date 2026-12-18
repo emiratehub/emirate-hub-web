@@ -129,7 +129,7 @@ const renderUpload = (node: SerializedUploadNode): JSX.Element | null => {
   if (doc.mimeType && !doc.mimeType.startsWith('image/')) {
     return (
       <a href={pic.url} rel="noopener noreferrer" className={LINK_CLASS}>
-        {doc.filename || pic.alt || 'Download file'}
+        {doc.filename || pic.alt}
       </a>
     )
   }

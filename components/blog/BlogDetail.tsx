@@ -18,6 +18,7 @@ import BlogShare from "@/components/blog/BlogShare";
 import { RichTextBody, richTextHeadings, type RichTextData } from "@/src/web/rich-text";
 import { formatDate } from "@/src/web/shape";
 import { BlogItem } from "@/types/blog/blog";
+import { enquiryHref } from "@/src/web/enquiry";
 
 interface BlogDetailProps {
   blog: BlogItem;
@@ -301,7 +302,7 @@ export default function BlogDetail({ blog, content, relatedBlogs, words, path, l
               </ul>
 
               <Link
-                href="/#contact-us"
+                href={enquiryHref()}
                 className="w-full py-3 rounded-full bg-primary hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] text-white text-xs font-bold uppercase tracking-wider transition-all shadow-md flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>{words?.helpButton}</span>

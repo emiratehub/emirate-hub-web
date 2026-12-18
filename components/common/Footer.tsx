@@ -16,7 +16,6 @@ import {
   FiMapPin,
   FiPhone,
   FiMail,
-  FiClock,
   FiExternalLink,
 } from "react-icons/fi";
 import type { IconType } from "react-icons";

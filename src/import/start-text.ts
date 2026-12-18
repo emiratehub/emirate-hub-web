@@ -62,7 +62,7 @@ export const SITE_TEXT = {
       nameLong: 'Please use a shorter name.',
     },
   },
-  screenReader: { breadcrumb: 'Breadcrumb', home: 'Home', services: 'Services', blog: 'Blog' },
+  screenReader: { breadcrumb: 'Breadcrumb', home: 'Home', services: 'Services', blog: 'Blog', about: 'About Us' },
   readOut: { zoomIn: 'Zoom in', zoomOut: 'Zoom out', resetZoom: 'Reset zoom', loading: 'Loading' },
   notFound: {
     badge: 'ERROR 404 • PAGE NOT FOUND',

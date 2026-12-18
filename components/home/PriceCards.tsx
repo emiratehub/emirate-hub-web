@@ -17,27 +17,19 @@ import {
   LuZap,
 } from "react-icons/lu";
 import { PricingData } from "@/types/home/pricing";
+import { ENQUIRY_SECTION } from "@/src/web/enquiry";
 
 // Dynamic icon mapping helper
 const ICON_MAP: Record<string, React.ComponentType<{ className?: string }>> = {
   briefcase: LuBriefcaseBusiness,
-  LuBriefcaseBusiness: LuBriefcaseBusiness,
   building: LuBuilding2,
-  LuBuilding2: LuBuilding2,
   "badge-check": LuBadgeCheck,
-  LuBadgeCheck: LuBadgeCheck,
   globe: LuGlobe,
-  LuGlobe: LuGlobe,
   shield: LuShieldCheck,
-  LuShieldCheck: LuShieldCheck,
   landmark: LuLandmark,
-  LuLandmark: LuLandmark,
   file: LuFileText,
-  LuFileText: LuFileText,
   zap: LuZap,
-  LuZap: LuZap,
   trending: LuTrendingUp,
-  LuTrendingUp: LuTrendingUp,
 };
 
 // Lightweight GPU-accelerated entrance variants
@@ -87,7 +79,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
 
 
   const handleEnquire = (
-    href?: string,
+    href: string,
     id?: number | string,
     title?: string,
     serviceSlug?: string
@@ -109,14 +101,8 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
     }
     setTimeout(() => {
       setClickedId(null);
-      const params = new URLSearchParams();
-      if (slug) params.set("slug", slug);
-      if (title) params.set("service", title);
-      const targetHref = params.toString()
-        ? `/?${params.toString()}#contact-us`
-        : href || "/#contact-us";
-      router.push(targetHref, { scroll: false });
-      const contactSection = document.getElementById("contact-us");
+      router.push(href, { scroll: false });
+      const contactSection = document.getElementById(ENQUIRY_SECTION);
       if (contactSection) {
         contactSection.scrollIntoView({ behavior: "smooth" });
       }
@@ -126,7 +112,6 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
   return (
     <section
       className="py-16 md:py-24 bg-(--brand-coolBackground) overflow-hidden"
-      style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
     >
       <div className="site-container">
         {/* Subtitle Header Section */}
@@ -144,13 +129,11 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
           )}
           <h3
             className="text-3xl md:text-4xl lg:text-5xl font-bold text-gray-900 tracking-tight leading-tight mb-4"
-            style={data.titleColor ? { color: data.titleColor } : undefined}
           >
             {data.title}{" "}
             {data.highlightedTitle && (
               <span
                 className="text-primary"
-                style={data.highlightColor ? { color: data.highlightColor } : undefined}
               >
                 {data.highlightedTitle}
               </span>
@@ -159,7 +142,6 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
           {data.description && (
             <p
               className="text-gray-500 text-sm md:text-base leading-relaxed max-w-2xl font-light"
-              style={data.descriptionColor ? { color: data.descriptionColor } : undefined}
             >
               {data.description}
             </p>
@@ -175,28 +157,26 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 lg:gap-8 items-stretch"
         >
           {data.cards.map((card, index) => {
-            const cleanIcon = (card.icon || "").trim();
-            const IconComponent =
-              ICON_MAP[cleanIcon] || ICON_MAP[card.icon] || LuBriefcaseBusiness;
+            // #199: the icon the editor chose (Services → Price card); one is needed with a price.
+            const IconComponent = ICON_MAP[card.icon];
             const isLastCard = index === data.cards.length - 1;
             const isClicked = clickedId === card.id;
             const isCenterOrPopular =
               card.isPopular === true ||
-              index === 1 ||
-              Boolean(card.badge?.toLowerCase().includes("popular"));
+              index === 1;
 
             const cardBg =
-              card.cardBackgroundColor || (isCenterOrPopular ? "var(--brand-primary)" : "var(--brand-white)");
+              (isCenterOrPopular ? "var(--brand-primary)" : "var(--brand-white)");
             const btnBg =
-              card.buttonBackgroundColor || (isCenterOrPopular ? "var(--brand-white)" : "transparent");
+              (isCenterOrPopular ? "var(--brand-white)" : "transparent");
             const btnText =
-              card.buttonTextColor || (isCenterOrPopular ? "var(--brand-primary)" : "var(--brand-darkBackground)");
+              (isCenterOrPopular ? "var(--brand-primary)" : "var(--brand-darkBackground)");
             const btnBorder =
-              card.buttonBorderColor || (isCenterOrPopular ? "var(--brand-darkBackground)" : "var(--brand-darkBackground)");
+              (isCenterOrPopular ? "var(--brand-darkBackground)" : "var(--brand-darkBackground)");
 
             return (
               <motion.div
-                key={card.id || card._key || index}
+                key={card.id || index}
                 variants={itemVariants}
                 style={{
                   backgroundColor: cardBg,
@@ -225,7 +205,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                           : "bg-secondary/10 text-secondary group-hover:bg-secondary group-hover:text-secondary-foreground"
                       }`}
                     >
-                      <IconComponent className="w-7 h-7" />
+                      {IconComponent && <IconComponent className="w-7 h-7" />}
                     </div>
 
                     {!isCenterOrPopular && (
@@ -237,7 +217,6 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
 
                   {/* Title (Guaranteed Single Line) */}
                   <h4
-                    style={card.cardTitleColor ? { color: card.cardTitleColor } : undefined}
                     className={`text-lg sm:text-xl lg:text-[17px] xl:text-xl font-bold tracking-tight truncate whitespace-nowrap mb-2 ${
                       isCenterOrPopular ? "text-white" : "text-gray-900"
                     }`}
@@ -248,7 +227,6 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
 
                   {/* Short Tagline */}
                   <p
-                    style={card.cardTextColor ? { color: card.cardTextColor } : undefined}
                     className={`text-xs sm:text-[13px] leading-relaxed font-normal mb-6 min-h-9.5 ${
                       isCenterOrPopular ? "text-white" : "text-gray-500"
                     }`}
@@ -280,7 +258,6 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                         {card.currency}
                       </span>
                       <span
-                        style={card.priceColor ? { color: card.priceColor } : undefined}
                         className={`text-3xl sm:text-4xl font-extrabold tracking-tight ${
                           isCenterOrPopular ? "text-white" : "text-gray-900"
                         }`}
@@ -311,7 +288,6 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                           <LuCheck className="w-2.5 h-2.5 stroke-3 text-current" />
                         </div>
                         <span
-                          style={card.featuresTextColor ? { color: card.featuresTextColor } : undefined}
                           className={`text-xs sm:text-sm font-normal leading-tight ${
                             isCenterOrPopular ? "text-white" : "text-gray-600"
                           }`}
@@ -330,7 +306,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                     onClick={() =>
                       handleEnquire(
                         card.buttonHref,
-                        card.id || card._key,
+                        card.id,
                         card.title,
                         card.serviceSlug || card.slug
                       )

@@ -147,7 +147,7 @@ const main = async () => {
     cookieBanner: { title: 'Sample cookies', text: 'A sample cookie question.', reject: 'Reject', accept: 'Accept', settings: 'Sample cookie settings' },
     enquiryForm: { intro: 'A sample form introduction.', service: 'Sample service list', chooseService: 'Sample choose a service', otherBusiness: 'Sample other', name: 'Sample name', email: 'Sample email', countryCode: 'Sample country code', countrySearch: 'Sample country search', noCountry: 'Sample no country', request: 'Sample request', notRobot: 'Sample tick box', submit: ARABIC_60, submitting: 'Sample sending', success: 'Sample sent.', failed: 'Sample failed.',
       problems: { retry: 'Sample retry.', tooMany: 'Sample too many.', duplicate: 'Sample duplicate.', badService: 'Sample bad service.', serviceNeeded: 'Sample service needed.', emailNeeded: 'Sample email needed.', badEmail: 'Sample bad email.', phoneLong: 'Sample phone long.', messageLong: 'Sample message long.', nameLong: 'Sample name long.' } },
-    screenReader: { breadcrumb: 'Sample path', home: 'Sample path home', services: 'Sample path services', blog: 'Sample path blog' },
+    screenReader: { breadcrumb: 'Sample path', home: 'Sample path home', services: 'Sample path services', blog: 'Sample path blog', about: 'Sample path about' },
     readOut: { zoomIn: 'Sample zoom in', zoomOut: 'Sample zoom out', resetZoom: 'Sample reset zoom', loading: 'Sample loading' },
     notFound: { badge: 'Sample badge', titleStart: 'Sample lost', titleEnd: 'Sample page.', text: 'A sample not-found text.', home: 'Sample home', services: 'Sample services', help: 'Sample help?', helpLink: 'Sample help link' },
   } })

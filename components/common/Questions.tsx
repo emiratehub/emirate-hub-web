@@ -47,7 +47,6 @@ export default function Questions({ data }: QuestionsProps) {
 
   return (
     <section
-      style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
       className="py-20 md:py-28 bg-(--brand-warmBackground) relative overflow-hidden"
     >
       {/* Decorative Radial Background Lights */}
@@ -64,7 +63,6 @@ export default function Questions({ data }: QuestionsProps) {
           )}
 
           <h2
-            style={data.titleColor ? { color: data.titleColor } : undefined}
             className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-gray-900 leading-tight mb-4"
           >
             {sectionHeader.titlePrefix}
@@ -72,7 +70,6 @@ export default function Questions({ data }: QuestionsProps) {
               <>
                 {" "}
                 <span
-                  style={data.highlightColor ? { color: data.highlightColor } : undefined}
                   className="text-primary"
                 >
                   {sectionHeader.highlightedTitle}
@@ -83,7 +80,6 @@ export default function Questions({ data }: QuestionsProps) {
 
           {sectionHeader.description && (
             <p
-              style={data.descriptionColor ? { color: data.descriptionColor } : undefined}
               className="text-gray-600 text-sm sm:text-base md:text-lg font-light leading-relaxed max-w-2xl mb-8"
             >
               {sectionHeader.description}
@@ -120,7 +116,7 @@ export default function Questions({ data }: QuestionsProps) {
         {filteredItems.length > 0 ? (
           <div className={`grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5 items-start ${helpBox ? "mb-14 md:mb-16" : ""}`}>
             {filteredItems.map((item, index) => {
-              const itemId = item.id ?? item._key ?? index;
+              const itemId = item.id ?? index;
               const isOpen = openId === itemId;
 
               return (
@@ -144,7 +140,6 @@ export default function Questions({ data }: QuestionsProps) {
                         </span>
                       )}
                       <h3
-                        style={data.questionColor ? { color: data.questionColor } : undefined}
                         className="text-base sm:text-lg font-bold text-gray-900 leading-snug group-hover:text-primary transition-colors"
                       >
                         {item.question}

@@ -6,21 +6,10 @@ export interface HomeBlogCard {
   excerpt: string;
   image: Picture | null;
   active?: boolean;
-  cardTitleColor?: string;
-  cardTextColor?: string;
 }
 
 export interface HomeBlogData {
   active: boolean;
-  backgroundColor?: string;
-  titleColor?: string;
-  subtitleColor?: string;
-  cardTitleColor?: string;
-  cardTextColor?: string;
-  buttonColor?: string;
-  buttonTextColor?: string;
-  buttonArrowColor?: string;
-  buttonHoverTextColor?: string;
   title: string;
   titleHref?: string;
   subtitle: string;

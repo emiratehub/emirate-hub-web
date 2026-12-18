@@ -6,6 +6,7 @@ import { LuClock, LuShieldCheck } from "react-icons/lu";
 import ContactForm from "@/components/common/ContactForm";
 import { HomeContactData } from "@/types/home/contact";
 import type { SelectOption } from "@/types/common/contactForm";
+import { ENQUIRY_SECTION } from "@/src/web/enquiry";
 
 const headerVariants: Variants = {
   hidden: { opacity: 0, y: -20 },
@@ -44,8 +45,7 @@ export default function ContactUs({ data, serviceOptions }: ContactUsProps) {
 
   return (
     <section
-      id="contact-us"
-      style={data?.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
+      id={ENQUIRY_SECTION}
       className="py-16 md:py-24 bg-linear-to-b from-(--brand-coolBackground) via-white to-(--brand-coolBackground) overflow-hidden scroll-mt-20 md:scroll-mt-24"
     >
       <div className="site-container px-4 sm:px-6 md:px-8">
@@ -65,12 +65,10 @@ export default function ContactUs({ data, serviceOptions }: ContactUsProps) {
           {/* Main Title */}
           <h2
             className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-gray-900 leading-tight mb-4"
-            style={data?.titleColor ? { color: data.titleColor } : undefined}
           >
             {titlePrefix}
             <span
               className="text-primary"
-              style={data?.highlightColor ? { color: data.highlightColor } : undefined}
             >
               {highlightedTitle}
             </span>
@@ -79,7 +77,6 @@ export default function ContactUs({ data, serviceOptions }: ContactUsProps) {
           {/* Descriptive Subtitle */}
           <p
             className="text-gray-500 text-sm sm:text-base md:text-lg font-light leading-relaxed max-w-2xl"
-            style={data?.descriptionColor ? { color: data.descriptionColor } : undefined}
           >
             {description}
           </p>
@@ -89,28 +86,15 @@ export default function ContactUs({ data, serviceOptions }: ContactUsProps) {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-stretch max-w-6xl mx-auto">
           {/* Form Column (First on mobile, Right side on desktop) */}
           <div
-            style={
-              data?.formBackgroundColor
-                ? { backgroundColor: data.formBackgroundColor }
-                : undefined
-            }
             className="order-1 lg:order-2 lg:col-span-7 bg-white rounded-3xl p-6 sm:p-8 md:p-10 lg:p-12 shadow-[0_8px_30px_rgba(0,0,0,0.04)] border border-gray-100/90 flex flex-col justify-center"
           >
             <div className="mb-6">
               <h3
-                style={
-                  data?.formTitleColor
-                    ? { color: data.formTitleColor }
-                    : undefined
-                }
                 className="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight mb-2"
               >
                 {formTitle}
               </h3>
               <p
-                style={
-                  data?.formTextColor ? { color: data.formTextColor } : undefined
-                }
                 className="text-xs sm:text-sm text-gray-500 font-light"
               >
                 {formDescription}

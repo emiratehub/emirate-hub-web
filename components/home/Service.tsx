@@ -65,7 +65,6 @@ export default function Service({ data: propData }: ServiceProps) {
   return (
     <section
       className="py-16 md:py-24 lg:py-28 bg-(--brand-warmBackground)/50 overflow-hidden"
-      style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
     >
       <div className="site-container">
         {/* Subtitle Header Section */}
@@ -80,12 +79,10 @@ export default function Service({ data: propData }: ServiceProps) {
           {/* Main Title with Emirate Hub in Red */}
           <h2
             className="text-3xl sm:text-4xl md:text-5xl font-bold text-gray-900 tracking-tight leading-tight mb-4"
-            style={data.titleColor ? { color: data.titleColor } : undefined}
           >
             {data.titlePrefix}
             <span
               className="text-primary"
-              style={data.highlightColor ? { color: data.highlightColor } : undefined}
             >
               {data.highlightedTitle}
             </span>
@@ -95,7 +92,6 @@ export default function Service({ data: propData }: ServiceProps) {
           {/* Descriptive Subtitle Text */}
           <p
             className="text-gray-500 text-sm md:text-base leading-relaxed max-w-2xl font-light"
-            style={data.descriptionColor ? { color: data.descriptionColor } : undefined}
           >
             {data.description}
           </p>
@@ -157,7 +153,6 @@ export default function Service({ data: propData }: ServiceProps) {
                       <span className="h-px w-8 bg-primary/40" />
                       <span
                         className="text-xs font-semibold uppercase tracking-widest text-gray-400"
-                        style={service.cardTagColor ? { color: service.cardTagColor } : undefined}
                       >
                         {service.tag}
                       </span>
@@ -166,7 +161,7 @@ export default function Service({ data: propData }: ServiceProps) {
                     <Link href={`/services/${service.slug}`}>
                       <h3
                         style={{
-                          "--service-title-color": service.cardTitleColor || "var(--brand-heading)",
+                          "--service-title-color": "var(--brand-heading)",
                         } as React.CSSProperties}
                         className="text-4xl font-bold text-[var(--service-title-color)] tracking-tight leading-tight mb-4 hover:text-primary transition-colors cursor-pointer"
                       >
@@ -176,7 +171,6 @@ export default function Service({ data: propData }: ServiceProps) {
 
                     <p
                       className="text-gray-600 text-lg leading-relaxed font-light mb-6 max-w-xl"
-                      style={service.cardTextColor ? { color: service.cardTextColor } : undefined}
                     >
                       {service.description}
                     </p>
@@ -249,7 +243,6 @@ export default function Service({ data: propData }: ServiceProps) {
                       <span className="h-px w-8 bg-primary/40" />
                       <span
                         className="text-xs font-semibold uppercase tracking-widest text-gray-400"
-                        style={service.cardTagColor ? { color: service.cardTagColor } : undefined}
                       >
                         {service.tag}
                       </span>
@@ -258,7 +251,7 @@ export default function Service({ data: propData }: ServiceProps) {
                     <Link href={`/services/${service.slug}`}>
                       <h3
                         style={{
-                          "--service-title-color": service.cardTitleColor || "var(--brand-heading)",
+                          "--service-title-color": "var(--brand-heading)",
                         } as React.CSSProperties}
                         className="text-2xl sm:text-3xl font-bold text-[var(--service-title-color)] tracking-tight leading-tight mb-3 hover:text-primary transition-colors cursor-pointer"
                       >
@@ -268,7 +261,6 @@ export default function Service({ data: propData }: ServiceProps) {
 
                     <p
                       className="text-gray-600 text-sm sm:text-base leading-relaxed font-light mb-5"
-                      style={service.cardTextColor ? { color: service.cardTextColor } : undefined}
                     >
                       {service.description}
                     </p>

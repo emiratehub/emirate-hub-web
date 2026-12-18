@@ -2,7 +2,7 @@
 
 import SitePicture from "@/components/common/SitePicture";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { LuChevronLeft, LuChevronRight, LuStar } from "react-icons/lu";
 import { useRouter } from "next/navigation";
@@ -52,13 +52,13 @@ function TestimonialsContent({
   const safeIndex = activeIndex >= testimonials.length ? 0 : activeIndex;
   const activeTestimonial = testimonials[safeIndex];
 
-  const handlePrev = () => {
+  const handlePrev = useCallback(() => {
     setActiveIndex((prev) => (prev - 1 + testimonials.length) % testimonials.length);
-  };
+  }, [testimonials.length]);
 
-  const handleNext = () => {
+  const handleNext = useCallback(() => {
     setActiveIndex((prev) => (prev + 1) % testimonials.length);
-  };
+  }, [testimonials.length]);
 
   // Keyboard navigation
   useEffect(() => {
@@ -68,10 +68,10 @@ function TestimonialsContent({
     };
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [testimonials.length]);
+  }, [handlePrev, handleNext]);
 
   // Center the active avatar in the mobile viewport
-  const scrollToActiveAvatar = (smooth: boolean = true) => {
+  const scrollToActiveAvatar = useCallback((smooth: boolean = true) => {
     const container = scrollContainerRef.current;
     const activeEl = avatarRefs.current[safeIndex];
     if (!container || !activeEl) return;
@@ -98,7 +98,7 @@ function TestimonialsContent({
     scrollTimeoutRef.current = setTimeout(() => {
       isProgrammaticScroll.current = false;
     }, 450);
-  };
+  }, [safeIndex]);
 
   // Center active item on mount and on active index change
   useEffect(() => {
@@ -126,7 +126,7 @@ function TestimonialsContent({
     } else {
       scrollToActiveAvatar(true);
     }
-  }, [safeIndex]);
+  }, [scrollToActiveAvatar]);
 
   // Handle window resize or orientation changes
   useEffect(() => {
@@ -137,7 +137,7 @@ function TestimonialsContent({
     };
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
-  }, [safeIndex]);
+  }, [scrollToActiveAvatar]);
 
   // Sync active testimonial when user manually swipes/scrolls on mobile
   useEffect(() => {
@@ -181,25 +181,22 @@ function TestimonialsContent({
       if (scrollTimeoutRef.current) clearTimeout(scrollTimeoutRef.current);
       container.removeEventListener("scroll", handleScroll);
     };
-  }, [safeIndex, testimonials.length]);
+  }, [safeIndex, scrollToActiveAvatar]);
 
   return (
     <section
-      style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
       className="py-16 md:py-24 lg:py-28 bg-white overflow-hidden select-none"
     >
       {/* Section Header */}
       <div className="site-container px-4 sm:px-6 md:px-8">
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-8 sm:mb-12 md:mb-16">
           <h2
-            style={data.titleColor ? { color: data.titleColor } : undefined}
             className="text-3xl sm:text-4xl md:text-5xl font-bold tracking-tight text-gray-900 leading-tight mb-3 sm:mb-4"
           >
             {data.title}
           </h2>
           {data.description && (
             <p
-              style={data.descriptionColor ? { color: data.descriptionColor } : undefined}
               className="text-gray-500 text-sm sm:text-base md:text-lg font-light leading-relaxed max-w-xl mb-6 px-2"
             >
               {data.description}
@@ -212,8 +209,8 @@ function TestimonialsContent({
               type="button"
               onClick={() => {
                 // #190: like the other enquiry buttons, scroll there ourselves. When the address already ends in
-                // #contact-us, the browser treats it as the same address and doesn't move.
-                const href = data.buttonHref || "/#contact-us";
+                // the form's own address, the browser treats it as the same address and doesn't move.
+                const href = data.buttonHref;
                 const target = href.startsWith("/#") ? document.getElementById(href.slice(2)) : null;
                 if (!target) return router.push(href);
                 router.push(href, { scroll: false });
@@ -266,7 +263,7 @@ function TestimonialsContent({
 
               return (
                 <div
-                  key={item.id || item._key || index}
+                  key={item.id || index}
                   ref={(el) => {
                     avatarRefs.current[index] = el;
                   }}
@@ -301,7 +298,7 @@ function TestimonialsContent({
 
                     <div
                       className={`relative overflow-hidden rounded-full aspect-square bg-gray-100 ${
-                        item.sizeClass || "w-16 h-16 sm:w-18 sm:h-18 md:w-22 md:h-22 lg:w-26 lg:h-26"
+                        "w-16 h-16 sm:w-18 sm:h-18 md:w-22 md:h-22 lg:w-26 lg:h-26"
                       }`}
                     >
                       <SitePicture picture={item.image}
@@ -356,7 +353,7 @@ function TestimonialsContent({
             <div className="flex-1 text-center min-h-25 sm:min-h-28.75 flex items-center justify-center px-2">
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={activeTestimonial.id || activeTestimonial._key || safeIndex}
+                  key={activeTestimonial.id || safeIndex}
                   initial={{ opacity: 0, y: 10, scale: 0.98 }}
                   animate={{ opacity: 1, y: 0, scale: 1 }}
                   exit={{ opacity: 0, y: -10, scale: 0.98 }}

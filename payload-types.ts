@@ -1814,6 +1814,7 @@ export interface SiteText {
     home: string;
     services: string;
     blog: string;
+    about: string;
   };
   readOut: {
     /**
@@ -2544,6 +2545,7 @@ export interface SiteTextSelect<T extends boolean = true> {
         home?: T;
         services?: T;
         blog?: T;
+        about?: T;
       };
   readOut?:
     | T

@@ -17,7 +17,6 @@ export default function BlogHero({ data }: BlogHeroProps = {}) {
 
   return (
     <section
-      style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
       className="relative w-full overflow-hidden bg-(--brand-darkBackground) text-white pt-28 sm:pt-36 md:pt-40 pb-16 sm:pb-20 md:pb-24"
     >
       {/* Dynamic Ambient Background Glows */}
@@ -74,7 +73,6 @@ export default function BlogHero({ data }: BlogHeroProps = {}) {
           {/* Main Heading */}
           {data.title && (
             <h1
-              style={data.titleColor ? { color: data.titleColor } : undefined}
               className="text-3xl sm:text-5xl md:text-6xl font-extrabold text-white tracking-tight leading-[1.12] mb-5"
             >
               {data.title}{" "}
@@ -89,7 +87,6 @@ export default function BlogHero({ data }: BlogHeroProps = {}) {
           {/* Subtitle */}
           {data.subtitle && (
             <p
-              style={data.subtitleColor ? { color: data.subtitleColor } : undefined}
               className="text-gray-200 text-base sm:text-lg md:text-xl font-medium max-w-2xl mx-auto mb-3 leading-snug"
             >
               {data.subtitle}
@@ -99,7 +96,6 @@ export default function BlogHero({ data }: BlogHeroProps = {}) {
           {/* Description */}
           {data.description && (
             <p
-              style={data.descriptionColor ? { color: data.descriptionColor } : undefined}
               className="text-gray-400 text-xs sm:text-sm md:text-base leading-relaxed max-w-2xl mx-auto font-light"
             >
               {data.description}

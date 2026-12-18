@@ -21,7 +21,6 @@ export default function OurVision({ data }: OurVisionProps) {
 
   return (
     <section
-      style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
       className="py-16 md:py-24 bg-linear-to-b from-(--brand-coolBackground) via-white to-(--brand-coolBackground) overflow-hidden"
     >
       <div className="site-container">
@@ -30,14 +29,12 @@ export default function OurVision({ data }: OurVisionProps) {
           <div className="flex items-center gap-3 sm:gap-4 mb-3">
             <span className="w-1.5 h-7 sm:h-9 bg-primary rounded-full shrink-0" />
             <h2
-              style={data.titleColor ? { color: data.titleColor } : undefined}
               className="text-2xl sm:text-3xl md:text-4xl font-bold tracking-tight text-gray-900 leading-tight"
             >
               {header.title}
             </h2>
           </div>
           <p
-            style={data.subtitleColor ? { color: data.subtitleColor } : undefined}
             className="text-gray-500 text-sm sm:text-base md:text-lg font-light leading-relaxed pl-4.5 sm:pl-5.5"
           >
             {header.subtitle}
@@ -49,13 +46,11 @@ export default function OurVision({ data }: OurVisionProps) {
           {/* 1. Our Vision Text */}
           <div>
             <h3
-              style={data.cardTitleColor ? { color: data.cardTitleColor } : undefined}
               className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight mb-2"
             >
               {vision.title}
             </h3>
             <p
-              style={data.cardTextColor ? { color: data.cardTextColor } : undefined}
               className="text-gray-600 text-sm sm:text-base leading-relaxed font-normal"
             >
               {vision.description}
@@ -103,13 +98,11 @@ export default function OurVision({ data }: OurVisionProps) {
           {/* 3. Our Mission Text */}
           <div>
             <h3
-              style={data.cardTitleColor ? { color: data.cardTitleColor } : undefined}
               className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight mb-2"
             >
               {mission.title}
             </h3>
             <p
-              style={data.cardTextColor ? { color: data.cardTextColor } : undefined}
               className="text-gray-600 text-sm sm:text-base leading-relaxed font-normal"
             >
               {mission.description}
@@ -130,13 +123,11 @@ export default function OurVision({ data }: OurVisionProps) {
             </div>
             <div className="pt-5 sm:pt-6">
               <h3
-                style={data.cardTitleColor ? { color: data.cardTitleColor } : undefined}
                 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight mb-2"
               >
                 {vision.title}
               </h3>
               <p
-                style={data.cardTextColor ? { color: data.cardTextColor } : undefined}
                 className="text-gray-600 text-xs sm:text-sm leading-relaxed font-normal"
               >
                 {vision.description}
@@ -159,13 +150,11 @@ export default function OurVision({ data }: OurVisionProps) {
           <div className="flex flex-col justify-between h-full">
             <div className="pb-5 sm:pb-6">
               <h3
-                style={data.cardTitleColor ? { color: data.cardTitleColor } : undefined}
                 className="text-xl sm:text-2xl font-bold text-gray-900 tracking-tight mb-2"
               >
                 {mission.title}
               </h3>
               <p
-                style={data.cardTextColor ? { color: data.cardTextColor } : undefined}
                 className="text-gray-600 text-xs sm:text-sm leading-relaxed font-normal"
               >
                 {mission.description}

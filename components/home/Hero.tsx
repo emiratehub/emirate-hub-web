@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { HeroData } from "@/types/home/hero";
 import HeroPanoramaBackground from "./HeroPanoramaBackground";
+import { ENQUIRY_SECTION } from "@/src/web/enquiry";
 
 interface HeroProps {
   data: HeroData & { serviceTitle?: string };
@@ -97,9 +98,8 @@ const Hero = ({ data }: HeroProps) => {
 
     setTimeout(() => {
       setIsClicked(false);
-      const targetHref = `/?slug=${encodeURIComponent(serviceSlug)}&service=${encodeURIComponent(serviceTopic)}#contact-us`;
-      router.push(targetHref, { scroll: false });
-      const contactSection = document.getElementById("contact-us");
+      router.push(data.buttonHref, { scroll: false });
+      const contactSection = document.getElementById(ENQUIRY_SECTION);
       if (contactSection) {
         contactSection.scrollIntoView({ behavior: "smooth" });
       }
@@ -107,13 +107,12 @@ const Hero = ({ data }: HeroProps) => {
   };
 
 
-  const buttonBg = data.buttonBackgroundColor || "var(--brand-primary)";
-  const buttonText = data.buttonTextColor || "var(--brand-white)";
+  const buttonBg = "var(--brand-primary)";
+  const buttonText = "var(--brand-white)";
 
   return (
     <section
       className="relative w-full overflow-hidden pt-[calc(5rem+env(safe-area-inset-top,0px))] md:pt-20 lg:pt-22"
-      style={data.backgroundColor ? { backgroundColor: data.backgroundColor } : undefined}
     >
       {/* Interactive Loop Panorama Background (Supports horizontal drag/swipe, scroll-driven parallax, and ambient drift) */}
       <HeroPanoramaBackground images={data.backgroundImages} swipeHint={data.swipeHint} />
@@ -172,64 +171,31 @@ const Hero = ({ data }: HeroProps) => {
           <div className="relative w-full max-w-full lg:max-w-5xl xl:max-w-6xl flex flex-col items-start text-start pointer-events-none">
             {/* Heading */}
             <h1 className="w-full text-[28px] font-normal leading-tight tracking-[-0.5px] lg:max-w-5xl xl:max-w-6xl text-white md:text-[38px] md:leading-[1.15] md:tracking-[-1px] lg:text-[44px] lg:leading-[1.15] lg:tracking-[-1.5px]">
-              {data.heading?.boldKeyword ? (
-                <>
-                  <span className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]" style={data.headingColor ? { color: data.headingColor } : undefined}>
-                    {data.heading.prefix?.trim()}
-                  </span>{" "}
-                  <span
-                    className="font-extrabold italic text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]"
-                    style={data.headingColor ? { color: data.headingColor } : undefined}
-                  >
-                    {data.heading.boldKeyword.trim()}
-                  </span>
-                  {data.heading.middle ? (
-                    <>
-                      {" "}
-                      <span className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]" style={data.headingColor ? { color: data.headingColor } : undefined}>
-                        {data.heading.middle.trim()}
-                      </span>
-                    </>
-                  ) : null}
-                </>
-              ) : (
-                <span className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]" style={data.headingColor ? { color: data.headingColor } : undefined}>
-                  {data.heading?.prefix}
-                </span>
-              )}
+              <span className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]">
+                {data.heading?.prefix}
+              </span>
               <span className="hidden lg:inline"> </span>
               <br className="block lg:hidden" />
               <span
                 className="text-(--brand-primary)"
-                style={data.highlightColor ? { color: data.highlightColor } : undefined}
               >
                 {renderHighlightedText(
                   data.heading?.highlightedText,
-                  data.highlightColor || "var(--brand-primary)",
+                  "var(--brand-primary)",
                   data.heading?.highlightedBoldKeyword
                 )}
               </span>{" "}
-              {data.heading?.suffix ? (
-                <>
-                  <br className="block md:hidden lg:hidden " />
-                  <span className="drop-shadow-[0_1px_2px_rgba(0,0,0,0.15)]" style={data.headingColor ? { color: data.headingColor } : undefined}>
-                    {data.heading.suffix}
-                  </span>
-                </>
-              ) : null}
             </h1>
 
             {/* Sub Heading & Description */}
             <div className="mt-4 max-w-[95%] sm:max-w-[90%] md:mt-5 md:max-w-[85%] lg:mt-6 lg:max-w-212.5 space-y-3">
               <p
                 className="text-[14px] sm:text-[16px] md:text-[18px] lg:text-[19px] font-normal lg:font-medium text-white/90 leading-snug"
-                style={data.subheadingColor ? { color: data.subheadingColor } : undefined}
               >
                 {data.subheading}
               </p>
               <p
                 className="text-[12px] sm:text-[14px] md:text-[15px] lg:text-[16px] leading-[1.6] text-white/75 font-medium lg:font-light"
-                style={data.descriptionColor ? { color: data.descriptionColor } : undefined}
               >
                 {data.description}
               </p>
