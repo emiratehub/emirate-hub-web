@@ -3,6 +3,7 @@ import { readdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { getPayload } from 'payload'
 
+import { pictureStorageFrom, picturesUp } from '@/src/cms/picture-storage'
 import { copyDirFrom } from '@/src/web/copy'
 import { errorsSince, healthOf } from '@/src/web/health'
 
@@ -32,8 +33,8 @@ const copyAgeMinutes = async () => {
 export async function GET() {
   const { status, body } = await healthOf({
     pingDb,
-    // #225 (Q98) checks S3 here once pictures move there.
-    pictures: async () => 'disk',
+    // #225 (Q98): S3 answering, or 'disk' when pictures are on the disk.
+    pictures: () => picturesUp(pictureStorageFrom()),
     copyAgeMinutes,
     errors15m: () => errorsSince(15 * 60_000),
     version: await version,
