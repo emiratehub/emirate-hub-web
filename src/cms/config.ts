@@ -1,5 +1,6 @@
 import path from 'node:path'
 
+import { s3Storage } from '@payloadcms/storage-s3'
 import { buildConfig, type Config } from 'payload'
 import sharp from 'sharp'
 
@@ -31,6 +32,7 @@ import { withAtOnce } from './at-once'
 import { withPreview } from './preview'
 import { copyDirFrom } from '../web/copy'
 import { mediaDirFrom } from './media-dir'
+import { type PictureStorage, pictureStorageFrom } from './picture-storage'
 import { withRefresh } from './refresh'
 import { withTidyAdmin } from './tidy-admin'
 import { writingBox } from './writing-box'
@@ -44,7 +46,14 @@ export const cmsConfig = (
     copyDir = copyDirFrom(),
     extend = (config) => config,
     runSchedules = true,
-  }: { mediaDir?: string; copyDir?: string; extend?: (config: Config) => Config; runSchedules?: boolean } = {},
+    pictures = pictureStorageFrom(),
+  }: {
+    mediaDir?: string
+    copyDir?: string
+    extend?: (config: Config) => Config
+    runSchedules?: boolean
+    pictures?: PictureStorage | null
+  } = {},
 ) => {
   const config: Config = {
     serverURL: siteUrl,
@@ -99,6 +108,18 @@ export const cmsConfig = (
     // REQ-079 (P3): due schedules run once a minute. One that fell due while the server was down runs
     // at the first minute after it starts again.
     jobs: { autoRun: [{ cron: '* * * * *', queue: 'default' }], shouldAutoRun: () => runSchedules },
+    // REQ-069 (#225, ADR-0030 Q98): with S3_BUCKET set, picture files live in that private bucket, read through
+    // Payload's own access rules in the admin. Without it, on the disk. No keys: the EC2 role gives access.
+    // Always added, switched off without a bucket, so the Images list has the same fields everywhere.
+    plugins: [
+      s3Storage({
+        enabled: Boolean(pictures),
+        alwaysInsertFields: true,
+        bucket: pictures?.bucket ?? '',
+        config: { region: pictures?.region },
+        collections: { media: true },
+      }),
+    ],
     typescript: { outputFile: path.resolve(root, 'payload-types.ts') },
   }
   return buildConfig(withTidyAdmin(withActionLog(withRefresh({ copyDir, siteUrl })(withPreview(siteUrl)(withAtOnce(withInUseCheck(extend(config))))))))

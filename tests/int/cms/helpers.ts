@@ -7,19 +7,20 @@ import { type Config, getPayload, handleEndpoints } from 'payload'
 import sharp from 'sharp'
 
 import { cmsConfig } from '../../../src/cms/config'
+import type { PictureStorage } from '../../../src/cms/picture-storage'
 import { refreshed } from '../../../src/cms/refresh'
 
 const SITE = 'http://localhost:3000'
 const SERVER = process.env.TEST_DATABASE_SERVER ?? 'mongodb://127.0.0.1:27018'
 
 /** Starts Payload on its own new database and image folder. `stop` deletes both.
- * `extend` adds collections that exist only in a test. */
-export const startCms = async (extend?: (config: Config) => Config) => {
+ * `extend` adds collections that exist only in a test. Pictures stay on the disk unless `pictures` names a bucket. */
+export const startCms = async (extend?: (config: Config) => Config, { pictures = null }: { pictures?: PictureStorage | null } = {}) => {
   const name = `test-${randomUUID()}`
   const databaseUrl = `${SERVER}/${name}?replicaSet=rs0&directConnection=true`
   const mediaDir = await mkdtemp(path.join(tmpdir(), 'cms-media-'))
   const copyDir = await mkdtemp(path.join(tmpdir(), 'cms-copy-'))
-  const config = cmsConfig({ databaseUrl, secret: randomUUID(), siteUrl: SITE }, { mediaDir, copyDir, extend, runSchedules: false })
+  const config = cmsConfig({ databaseUrl, secret: randomUUID(), siteUrl: SITE }, { mediaDir, copyDir, extend, runSchedules: false, pictures })
   // Without a `key`, this is the same Payload that answers `request` below.
   const payload = await getPayload({ config })
 
