@@ -6,6 +6,7 @@
 # Settings for an owner's step, read only when given:
 #   EHW_PREVIEW_PASSWORD  the password for new.emiratehub.ae (user: preview)
 #   EHW_DEPLOY_PUBKEY     GitHub's deploy key (one line), allowed to run gate.sh only
+#   EHW_COPY_PUBKEY       GitHub's build key (one line), allowed to fetch the saved copy only
 set -euo pipefail
 
 YES=0
@@ -147,23 +148,26 @@ step_logs() {
   did "pm2 log rotation (10 MB, keep 5)"
 }
 
-step_deploy_key() {
-  local keys="$SSH_DIR/authorized_keys" line
-  if [ -z "${EHW_DEPLOY_PUBKEY:-}" ]; then
-    if grep -q 'emirate-hub-web/bin/gate.sh' "$keys" 2>/dev/null; then ok "GitHub deploy key (gate.sh only)"; else owner "GitHub deploy key: run again with EHW_DEPLOY_PUBKEY set"; fi
+# Adds one of GitHub's keys to authorized_keys, forced to run gate.sh (with $3 as its argument) and nothing else.
+add_key() {
+  local label="$1" pubkey="$2" gate_args="$3" keys="$SSH_DIR/authorized_keys" line
+  if [ -z "$pubkey" ]; then
+    if grep -qF "emirate-hub-web/bin/gate.sh${gate_args:+ $gate_args}\"" "$keys" 2>/dev/null; then ok "$label"; else owner "$label: run again with ${4} set"; fi
     return
   fi
-  [[ "$EHW_DEPLOY_PUBKEY" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+(\ [^\ ]+)?$ ]] || { echo "EHW_DEPLOY_PUBKEY isn't one ssh-ed25519 key." >&2; return 1; }
-  line="command=\"$EHW_HOME/bin/gate.sh\",restrict $EHW_DEPLOY_PUBKEY"
-  if grep -qxF "$line" "$keys" 2>/dev/null; then ok "GitHub deploy key (gate.sh only)"; return; fi
-  [ "$YES" = 1 ] || { todo "GitHub deploy key (gate.sh only)"; return; }
+  [[ "$pubkey" =~ ^ssh-ed25519\ [A-Za-z0-9+/=]+(\ [^\ ]+)?$ ]] || { echo "${4} isn't one ssh-ed25519 key." >&2; return 1; }
+  line="command=\"$EHW_HOME/bin/gate.sh${gate_args:+ $gate_args}\",restrict $pubkey"
+  if grep -qxF "$line" "$keys" 2>/dev/null; then ok "$label"; return; fi
+  [ "$YES" = 1 ] || { todo "$label"; return; }
   mkdir -p "$SSH_DIR" && chmod 700 "$SSH_DIR"
   printf '%s\n' "$line" >>"$keys"
   chmod 600 "$keys"
-  did "GitHub deploy key, allowed to run gate.sh only"
+  did "$label"
 }
+step_deploy_key() { add_key "GitHub deploy key (gate.sh only)" "${EHW_DEPLOY_PUBKEY:-}" "" EHW_DEPLOY_PUBKEY; }
+step_copy_key() { add_key "GitHub build key (fetches the saved copy only)" "${EHW_COPY_PUBKEY:-}" "--copy-only" EHW_COPY_PUBKEY; }
 
 [ "$YES" = 1 ] && echo "Setting up the new site (changes are listed as 'added'):" || echo "Checking only; nothing is changed. Run with --yes to add what is missing:"
-for step in folders scripts settings node swap upstream password certificate site logs deploy_key; do "step_$step"; done
+for step in folders scripts settings node swap upstream password certificate site logs deploy_key copy_key; do "step_$step"; done
 if [ "$missing" = 0 ]; then echo "Everything is in place."; else echo "$missing to do (owner: needs a value or a step from the owner)."; fi
 [ "$missing" = 0 ]

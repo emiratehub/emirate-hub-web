@@ -22,6 +22,7 @@ const FAKES: Record<string, string> = {
   curl: 'echo "curl $*" >> "$FAKE_LOG"; exit 1',
 }
 const KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOnlyForTestsOnlyForTestsOnlyForTests1234 github-deploy'
+const COPY_KEY = 'ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAICopyKeyForTestsCopyKeyForTestsCopyKey12 github-build'
 
 const server = async ({ node = false } = {}) => {
   const root = await mkdtemp(path.join(tmpdir(), 'setup-'))
@@ -68,13 +69,13 @@ it('REQ-061 (#221): setup.sh without --yes changes nothing and lists each missin
   expect((await s.calls()).replace(/swapon --show\S*.*\n/g, '')).toBe('')
   for (const piece of ['folders in', 'deploy scripts', 'settings file', 'Node 24', '2 GB swap', 'nginx upstream', 'nginx site new.emiratehub.ae', 'pm2 log rotation'])
     expect(out).toMatch(new RegExp(`missing +${piece}`))
-  for (const piece of ['preview password', 'DNS: new.emiratehub.ae', 'GitHub deploy key']) expect(out).toMatch(new RegExp(`owner +${piece}`))
+  for (const piece of ['preview password', 'DNS: new.emiratehub.ae', 'GitHub deploy key', 'GitHub build key']) expect(out).toMatch(new RegExp(`owner +${piece}`))
   expect(out).toMatch(/Checking only; nothing is changed/)
 })
 
 it('REQ-061 (#221): setup.sh --yes adds each piece, keeps the settings private, and is safe to run twice', async () => {
   const s = await server({ node: true })
-  const extra = { FAKE_DNS: '0', EHW_PREVIEW_PASSWORD: 'only for tests', EHW_DEPLOY_PUBKEY: KEY }
+  const extra = { FAKE_DNS: '0', EHW_PREVIEW_PASSWORD: 'only for tests', EHW_DEPLOY_PUBKEY: KEY, EHW_COPY_PUBKEY: COPY_KEY }
   const first = s.run(['--yes'], extra)
   expect(first.out).not.toMatch(/missing/)
   expect(first.out).toMatch(/owner +settings to fill in, in .*: DATABASE_URL PAYLOAD_SECRET REFRESH_SECRET$/m)
@@ -102,7 +103,9 @@ it('REQ-061 (#221): setup.sh --yes adds each piece, keeps the settings private, 
   expect(second.out).not.toMatch(/^ +added/m)
   expect(second.out).toMatch(/Everything is in place/)
   const keys = (await readFile(path.join(s.home, '.ssh/authorized_keys'), 'utf8')).trim().split('\n')
-  expect(keys).toEqual([`command="${s.ehw}/bin/gate.sh",restrict ${KEY}`])
+  expect(keys).toEqual([`command="${s.ehw}/bin/gate.sh",restrict ${KEY}`, `command="${s.ehw}/bin/gate.sh --copy-only",restrict ${COPY_KEY}`])
+  // Without the keys given again, a check still finds both.
+  expect(s.run([]).out).toMatch(/ok +GitHub deploy key[\s\S]*ok +GitHub build key/)
   expect(await readFile(path.join(s.ehw, 'shared/.env'), 'utf8')).toMatch(/^DATABASE_URL=mongodb\+srv/)
 })
 
@@ -136,8 +139,8 @@ const gate = async () => {
     await writeFile(path.join(bin, name), `#!/usr/bin/env bash\necho "${name} $*" >> "${root}/calls.log"\nexit "\${FAKE_EXIT:-0}"\n`)
     await chmod(path.join(bin, name), 0o755)
   }
-  const run = (command: string, input = '', extra: Record<string, string> = {}) => {
-    const result = spawnSync('bash', [path.join(bin, 'gate.sh')], { env: { ...process.env, EHW_HOME: ehw, SSH_ORIGINAL_COMMAND: command, ...extra }, input })
+  const run = (command: string, input = '', extra: Record<string, string> = {}, args: string[] = []) => {
+    const result = spawnSync('bash', [path.join(bin, 'gate.sh'), ...args], { env: { ...process.env, EHW_HOME: ehw, SSH_ORIGINAL_COMMAND: command, ...extra }, input })
     return { code: result.status, out: result.stdout, err: result.stderr.toString() }
   }
   const calls = async () => (existsSync(path.join(root, 'calls.log')) ? await readFile(path.join(root, 'calls.log'), 'utf8') : '')
@@ -149,6 +152,18 @@ it('REQ-060 (#221, P9): the deploy key runs only copy, receive, deploy and rollb
   for (const command of ['', 'bash', 'rm -rf /', 'copy ../..', 'receive latest', 'receive ../../x', 'deploy v2026.12.22-1; id', 'deploy v2026.12.22-1 extra', 'rollback v1'])
     expect(g.run(command).code, command).not.toBe(0)
   expect(await g.calls()).toBe('')
+})
+
+it("REQ-060 (#221, #224): the build's key may only fetch the copy", async () => {
+  const g = await gate()
+  expect(g.run('copy', '', {}, ['--copy-only']).code).toBe(0)
+  for (const command of ['receive v2026.12.22-1', 'deploy v2026.12.22-1', 'rollback']) {
+    const { code, err } = g.run(command, 'x', {}, ['--copy-only'])
+    expect(code, command).toBe(1)
+    expect(err).toMatch(/may only fetch the copy/)
+  }
+  expect(await g.calls()).toBe('')
+  expect(existsSync(path.join(g.ehw, 'incoming'))).toBe(false)
 })
 
 it('REQ-060 (#221, Q96): copy sends the saved copy as a tar.gz', async () => {
