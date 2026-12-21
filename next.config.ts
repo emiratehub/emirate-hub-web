@@ -1,6 +1,8 @@
 import { withPayload } from "@payloadcms/next/withPayload";
 import type { NextConfig } from "next";
 
+import { SECURITY_HEADERS } from "./src/web/security-headers";
+
 const nextConfig: NextConfig = {
   // Each build keeps its own copy of the content, so new code never reads data saved by old code.
   env: { CONTENT_BUILD: String(Date.now()) },
@@ -31,13 +33,15 @@ const nextConfig: NextConfig = {
   ],
 };
 
-const withCms = withPayload(nextConfig, { devBundleServerPackages: false });
+const withCms = withPayload({ ...nextConfig, poweredByHeader: false }, { devBundleServerPackages: false });
 
 export default {
   ...withCms,
   // Payload adds its headers to every page, and one can make Chrome ask for a page twice.
   // Only its own admin pages need them.
-  headers: async () =>
-    ((await withCms.headers?.()) ?? []).map((rule) => ({ ...rule, source: "/admin/:path*" })),
+  headers: async () => [
+    { source: "/:path*", headers: SECURITY_HEADERS },
+    ...((await withCms.headers?.()) ?? []).map((rule) => ({ ...rule, source: "/admin/:path*" })),
+  ],
 } satisfies NextConfig;
 
