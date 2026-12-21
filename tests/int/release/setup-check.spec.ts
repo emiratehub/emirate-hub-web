@@ -1,6 +1,6 @@
 import { spawnSync } from 'node:child_process'
 import { existsSync } from 'node:fs'
-import { chmod, copyFile, lstat, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { chmod, copyFile, mkdir, mkdtemp, readdir, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, expect, it } from 'vitest'
@@ -14,8 +14,7 @@ const FAKES: Record<string, string> = {
   swapon: 'echo "swapon $*" >> "$FAKE_LOG"; if [[ "$*" == *--show* ]]; then cat "$FAKE_SWAPS" 2>/dev/null; else echo "$1" >> "$FAKE_SWAPS"; fi',
   fallocate: 'echo "fallocate $*" >> "$FAKE_LOG"; touch "${@: -1}"',
   mkswap: 'echo "mkswap $*" >> "$FAKE_LOG"',
-  getent: 'exit "${FAKE_DNS:-2}"',
-  certbot: 'echo "certbot $*" >> "$FAKE_LOG"; mkdir -p "$EHW_ETC/letsencrypt/live/new.emiratehub.ae"; touch "$EHW_ETC/letsencrypt/live/new.emiratehub.ae/fullchain.pem"',
+  certbot: 'echo "certbot $*" >> "$FAKE_LOG"',
   nginx: 'echo "nginx $*" >> "$FAKE_LOG"; exit "${FAKE_NGINX_T:-0}"',
   systemctl: 'echo "systemctl $*" >> "$FAKE_LOG"',
   pm2: 'echo "pm2 $*" >> "$FAKE_LOG"; [ "$1" = install ] && mkdir -p "$HOME/.pm2/modules/$2"; exit 0',
@@ -67,15 +66,16 @@ it('REQ-061 (#221): setup.sh without --yes changes nothing and lists each missin
   expect(code).toBe(1)
   expect(await s.files()).toEqual(before)
   expect((await s.calls()).replace(/swapon --show\S*.*\n/g, '')).toBe('')
-  for (const piece of ['folders in', 'deploy scripts', 'settings file', 'Node 24', '2 GB swap', 'nginx upstream', 'nginx site new.emiratehub.ae', 'pm2 log rotation'])
+  for (const piece of ['folders in', 'deploy scripts', 'settings file', 'Node 24', '2 GB swap', 'nginx upstream', 'nginx tunnel address 127.0.0.1:3009', 'pm2 log rotation'])
     expect(out).toMatch(new RegExp(`missing +${piece}`))
-  for (const piece of ['preview password', 'DNS: new.emiratehub.ae', 'GitHub deploy key', 'GitHub build key']) expect(out).toMatch(new RegExp(`owner +${piece}`))
+  expect(out).not.toMatch(/new\.emiratehub\.ae|password|certificate/)
+  for (const piece of ['GitHub deploy key', 'GitHub build key']) expect(out).toMatch(new RegExp(`owner +${piece}`))
   expect(out).toMatch(/Checking only; nothing is changed/)
 })
 
 it('REQ-061 (#221): setup.sh --yes adds each piece, keeps the settings private, and is safe to run twice', async () => {
   const s = await server({ node: true })
-  const extra = { FAKE_DNS: '0', EHW_PREVIEW_PASSWORD: 'only for tests', EHW_DEPLOY_PUBKEY: KEY, EHW_COPY_PUBKEY: COPY_KEY }
+  const extra = { EHW_DEPLOY_PUBKEY: KEY, EHW_COPY_PUBKEY: COPY_KEY }
   const first = s.run(['--yes'], extra)
   expect(first.out).not.toMatch(/missing/)
   expect(first.out).toMatch(/owner +settings to fill in, in .*: DATABASE_URL PAYLOAD_SECRET REFRESH_SECRET$/m)
@@ -86,18 +86,21 @@ it('REQ-061 (#221): setup.sh --yes adds each piece, keeps the settings private, 
   expect(((await stat(path.join(s.ehw, 'shared/.env'))).mode & 0o777).toString(8)).toBe('600')
   expect(((await stat(path.join(s.ehw, 'shared'))).mode & 0o777).toString(8)).toBe('700')
   expect(await readFile(path.join(s.etc, 'nginx/conf.d/ehw-upstream.conf'), 'utf8')).toBe('upstream ehw_upstream { server 127.0.0.1:3010; }\n')
-  expect(await readFile(path.join(s.etc, 'nginx/ehw-preview.htpasswd'), 'utf8')).toMatch(/^preview:\$apr1\$/)
-  expect(await readFile(path.join(s.etc, 'nginx/sites-available/new.emiratehub.ae'), 'utf8')).toBe(await readFile(path.join(SCRIPTS, 'nginx-new-site.conf'), 'utf8'))
-  expect((await lstat(path.join(s.etc, 'nginx/sites-enabled/new.emiratehub.ae'))).isSymbolicLink()).toBe(true)
+  const tunnel = await readFile(path.join(s.etc, 'nginx/conf.d/ehw-tunnel.conf'), 'utf8')
+  expect(tunnel).toBe(await readFile(path.join(SCRIPTS, 'nginx-tunnel.conf'), 'utf8'))
+  // Q97 (#236): only inside the server, reached through an SSH tunnel; never on a public address.
+  expect(tunnel).toMatch(/listen 127\.0\.0\.1:3009;/)
+  expect(tunnel).not.toMatch(/listen (80|443|3009)\b|listen \[::\]|0\.0\.0\.0/)
+  expect(tunnel).toMatch(/proxy_pass http:\/\/ehw_upstream;/)
   expect(await readFile(path.join(s.etc, 'fstab'), 'utf8')).toMatch(/swapfile none swap sw 0 0/)
   const calls = await s.calls()
-  expect(calls).toMatch(/certbot certonly --nginx .*--cert-name new\.emiratehub\.ae -d new\.emiratehub\.ae/)
+  expect(calls).not.toMatch(/certbot/)
   expect(calls).toMatch(/nginx -t[\s\S]*systemctl reload nginx/)
   expect(calls).toMatch(/pm2 set pm2-logrotate:max_size 10M/)
   expect(calls).not.toMatch(/curl/)
 
   // The owner fills in the settings; a second run changes nothing and finds everything.
-  await writeFile(path.join(s.ehw, 'shared/.env'), 'DATABASE_URL=mongodb+srv://u:p@h.example/db\nPAYLOAD_SECRET=x\nREFRESH_SECRET=y\nSITE_URL=https://new.emiratehub.ae\n')
+  await writeFile(path.join(s.ehw, 'shared/.env'), 'DATABASE_URL=mongodb+srv://u:p@h.example/db\nPAYLOAD_SECRET=x\nREFRESH_SECRET=y\nSITE_URL=http://localhost:3009\n')
   const second = s.run(['--yes'], extra)
   expect(second.code).toBe(0)
   expect(second.out).not.toMatch(/^ +added/m)
@@ -109,12 +112,12 @@ it('REQ-061 (#221): setup.sh --yes adds each piece, keeps the settings private, 
   expect(await readFile(path.join(s.ehw, 'shared/.env'), 'utf8')).toMatch(/^DATABASE_URL=mongodb\+srv/)
 })
 
-it('REQ-061 (#221): if nginx refuses the new site, it is switched off again', async () => {
+it('REQ-061 (#221, #236): if nginx refuses the tunnel address, it is taken out again and nginx is not reloaded', async () => {
   const s = await server({ node: true })
-  const { code, out } = s.run(['--yes'], { FAKE_DNS: '0', EHW_PREVIEW_PASSWORD: 'only for tests', FAKE_NGINX_T: '1' })
+  const { code, out } = s.run(['--yes'], { FAKE_NGINX_T: '1' })
   expect(code).not.toBe(0)
-  expect(out).toMatch(/switched off again/)
-  expect(existsSync(path.join(s.etc, 'nginx/sites-enabled/new.emiratehub.ae'))).toBe(false)
+  expect(out).toMatch(/taken out again/)
+  expect(existsSync(path.join(s.etc, 'nginx/conf.d/ehw-tunnel.conf'))).toBe(false)
   expect(await s.calls()).not.toMatch(/systemctl reload/)
 })
 
