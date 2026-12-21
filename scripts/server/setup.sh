@@ -4,7 +4,6 @@
 # and is safe to run again. It never touches the live apps (frontend, crm-fe, crm-be) or their nginx sites.
 #
 # Settings for an owner's step, read only when given:
-#   EHW_PREVIEW_PASSWORD  the password for new.emiratehub.ae (user: preview)
 #   EHW_DEPLOY_PUBKEY     GitHub's deploy key (one line), allowed to run gate.sh only
 #   EHW_COPY_PUBKEY       GitHub's build key (one line), allowed to fetch the saved copy only
 set -euo pipefail
@@ -18,11 +17,8 @@ SWAPFILE="${EHW_SWAPFILE:-/swapfile}"
 NODE_DIR="${EHW_NODE_DIR:-$HOME/.local/node-24}"
 SSH_DIR="${EHW_SSH_DIR:-$HOME/.ssh}"
 SUDO="${EHW_SUDO-sudo -n}"
-DOMAIN=new.emiratehub.ae
-SITE="$ETC/nginx/sites-available/$DOMAIN"
 UPSTREAM="$ETC/nginx/conf.d/ehw-upstream.conf"
-HTPASSWD="$ETC/nginx/ehw-preview.htpasswd"
-CERT="$ETC/letsencrypt/live/$DOMAIN/fullchain.pem"
+TUNNEL="$ETC/nginx/conf.d/ehw-tunnel.conf"
 
 missing=0
 ok() { printf '  ok       %s\n' "$1"; }
@@ -103,40 +99,19 @@ step_upstream() {
   did "nginx upstream $UPSTREAM (port 3010)"
 }
 
-step_password() {
-  if [ -s "$HTPASSWD" ]; then ok "preview password $HTPASSWD"; return; fi
-  if [ "$YES" = 1 ] && [ -n "${EHW_PREVIEW_PASSWORD:-}" ]; then
-    printf 'preview:%s\n' "$(openssl passwd -apr1 -stdin <<<"$EHW_PREVIEW_PASSWORD")" | $SUDO tee "$HTPASSWD" >/dev/null
-    $SUDO chmod 640 "$HTPASSWD"
-    $SUDO chgrp www-data "$HTPASSWD" 2>/dev/null || true
-    did "preview password $HTPASSWD (user: preview)"
-    return
-  fi
-  owner "preview password: run again with EHW_PREVIEW_PASSWORD set"
-}
-
-step_certificate() {
-  if $SUDO test -f "$CERT"; then ok "certificate for $DOMAIN"; return; fi
-  if ! getent hosts "$DOMAIN" >/dev/null; then owner "DNS: $DOMAIN must point at this server before its certificate"; return; fi
-  [ "$YES" = 1 ] || { todo "certificate for $DOMAIN"; return; }
-  # certonly: gets the certificate without changing any nginx file. Its own name, so the live one is untouched.
-  $SUDO certbot certonly --nginx --non-interactive --keep-until-expiring --cert-name "$DOMAIN" -d "$DOMAIN"
-  did "certificate for $DOMAIN (Certbot renews it with the others)"
-}
-
-step_site() {
-  if cmp -s "$HERE/nginx-new-site.conf" "$SITE" && [ -L "$ETC/nginx/sites-enabled/$DOMAIN" ]; then ok "nginx site $DOMAIN"; return; fi
-  if ! $SUDO test -f "$CERT" || [ ! -s "$HTPASSWD" ] || [ ! -f "$UPSTREAM" ]; then todo "nginx site $DOMAIN (after the certificate, password and upstream)"; return; fi
-  [ "$YES" = 1 ] || { todo "nginx site $DOMAIN"; return; }
-  $SUDO install -m 644 "$HERE/nginx-new-site.conf" "$SITE"
-  $SUDO ln -sfn "$SITE" "$ETC/nginx/sites-enabled/$DOMAIN"
+# Q97 (#236): before launch the site is seen only through an SSH tunnel, at 127.0.0.1:3009 inside the server.
+step_tunnel() {
+  if cmp -s "$HERE/nginx-tunnel.conf" "$TUNNEL"; then ok "nginx tunnel address 127.0.0.1:3009"; return; fi
+  if [ ! -f "$UPSTREAM" ]; then todo "nginx tunnel address 127.0.0.1:3009 (after the upstream)"; return; fi
+  [ "$YES" = 1 ] || { todo "nginx tunnel address 127.0.0.1:3009"; return; }
+  $SUDO install -m 644 "$HERE/nginx-tunnel.conf" "$TUNNEL"
   if ! $SUDO nginx -t >/dev/null 2>&1; then
-    $SUDO rm -f "$ETC/nginx/sites-enabled/$DOMAIN"
-    echo "nginx refused the new site, so it was switched off again. The live sites are unchanged." >&2
+    $SUDO rm -f "$TUNNEL"
+    echo "nginx refused the tunnel address, so it was taken out again. The live sites are unchanged." >&2
     return 1
   fi
   $SUDO systemctl reload nginx
-  did "nginx site $DOMAIN"
+  did "nginx tunnel address 127.0.0.1:3009 (inside the server only)"
 }
 
 step_logs() {
@@ -168,6 +143,6 @@ step_deploy_key() { add_key "GitHub deploy key (gate.sh only)" "${EHW_DEPLOY_PUB
 step_copy_key() { add_key "GitHub build key (fetches the saved copy only)" "${EHW_COPY_PUBKEY:-}" "--copy-only" EHW_COPY_PUBKEY; }
 
 [ "$YES" = 1 ] && echo "Setting up the new site (changes are listed as 'added'):" || echo "Checking only; nothing is changed. Run with --yes to add what is missing:"
-for step in folders scripts settings node swap upstream password certificate site logs deploy_key copy_key; do "step_$step"; done
+for step in folders scripts settings node swap upstream tunnel logs deploy_key copy_key; do "step_$step"; done
 if [ "$missing" = 0 ]; then echo "Everything is in place."; else echo "$missing to do (owner: needs a value or a step from the owner)."; fi
 [ "$missing" = 0 ]
