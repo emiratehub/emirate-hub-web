@@ -1,3 +1,5 @@
+import type { Instrumentation } from 'next'
+
 /** Next runs `register` once when the server starts (node_modules/next/dist/docs/app/guides/instrumentation.md). */
 export async function register() {
   if (process.env.NEXT_RUNTIME !== 'nodejs' || process.env.NEXT_PHASE === 'phase-production-build') return
@@ -16,4 +18,10 @@ export async function register() {
     writeCopy: (payload) => saveCopy(payload, copyDirFrom()),
     log: console,
   })
+}
+
+/** REQ-063 (#223): each server error counts towards the health check's limit (src/web/health.ts). */
+export const onRequestError: Instrumentation.onRequestError = async () => {
+  const { recordServerError } = await import('./src/web/health')
+  recordServerError()
 }
