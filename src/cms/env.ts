@@ -10,10 +10,10 @@ export const readCmsEnv = (env: Record<string, string | undefined>): CmsEnv => {
   const siteUrl = env.SITE_URL?.trim().replace(/\/+$/, '') ?? ''
 
   if (!databaseUrl) throw new Error('DATABASE_URL is not set. See .env.example.')
-  // Payload's MongoDB driver can be sent to a false server through this kind of address
-  // (GHSA-qmhq-mh7j-xr7c), and no fixed version works with Payload yet. See ADR-0023.
-  if (/^mongodb\+srv:/i.test(databaseUrl)) {
-    throw new Error('DATABASE_URL must start with mongodb://, not mongodb+srv://. See .env.example.')
+  // REQ-055 (ADR-0030 Q101): Atlas gives mongodb+srv:// addresses. The driver hole that made ADR-0023 refuse
+  // them (GHSA-qmhq-mh7j-xr7c) is fixed in the driver Payload 3.97 uses (#161).
+  if (!/^mongodb(\+srv)?:\/\//i.test(databaseUrl)) {
+    throw new Error('DATABASE_URL must start with mongodb:// or mongodb+srv://. See .env.example.')
   }
   if (secret.length < MIN_SECRET_LENGTH) {
     throw new Error(
