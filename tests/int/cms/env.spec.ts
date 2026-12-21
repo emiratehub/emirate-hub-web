@@ -23,12 +23,18 @@ describe('readCmsEnv', () => {
   it('refuses to run without a database address', () => {
     expect(() => readCmsEnv({ ...good, DATABASE_URL: '' })).toThrow(/DATABASE_URL/)
   })
-  it('refuses a mongodb+srv address, which the database driver cannot check safely', () => {
+  it('REQ-055 (Q101): a mongodb+srv address is accepted, now that the database driver checks it safely', () => {
     const DATABASE_URL = 'mongodb+srv://user:hunter2@cluster.example.com/site'
-    const read = () => readCmsEnv({ ...good, DATABASE_URL })
-    expect(read).toThrow(/mongodb\+srv/)
-    expect(read).not.toThrow(/hunter2/)
+    expect(readCmsEnv({ ...good, DATABASE_URL }).databaseUrl).toBe(DATABASE_URL)
   })
+  it.each(['postgres://user:hunter2@db.example.com/site', 'http://db.example.com', 'cluster.example.com'])(
+    'REQ-055 (Q101): a non-mongodb address "%s" is still refused, without repeating it',
+    (DATABASE_URL) => {
+      const read = () => readCmsEnv({ ...good, DATABASE_URL })
+      expect(read).toThrow(/DATABASE_URL must start with mongodb:\/\/ or mongodb\+srv:\/\//)
+      expect(read).not.toThrow(/hunter2|db\.example|cluster\.example/)
+    },
+  )
   it('refuses to run in production without a site address', () => {
     expect(() => readCmsEnv({ ...good, SITE_URL: '' })).toThrow(/SITE_URL/)
   })
