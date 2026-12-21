@@ -1,5 +1,4 @@
 import { phoneNumber, webAddress } from '../fields/checked-text'
-import { picture } from '../fields/links-to'
 import { line, lines } from '../fields/text'
 import { adminSettings, everyone } from './admin-settings'
 
@@ -45,11 +44,6 @@ export const companyDetails = adminSettings({
         { name: 'longitude', label: 'Map position: longitude', type: 'number', min: -180, max: 180, admin: { description: 'Optional. For example: 55.2637.' } },
       ],
     },
-    // #193 (ADR-0029 Q77): shown on the About page until a visitor opens the live map.
-    picture('mapPicture', 'Map picture', {
-      optional: true,
-      help: 'A still picture of the map, shown on the About page until a visitor opens the live map, so Google gets nothing first. Make it with "npm run map:picture" and keep the OpenStreetMap credit on it. Empty: a "Show map" button on a plain box.',
-    }),
     {
       name: 'hours',
       label: 'Opening hours',

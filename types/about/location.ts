@@ -1,5 +1,3 @@
-import type { Picture } from "@/src/web/site";
-
 export interface LocationScheduleItem {
   days: string;
   hours: string;
@@ -44,10 +42,7 @@ export interface LocationData {
   minZoom: number;
   maxZoom: number;
   buttonText: string;
-  /** REQ-066 (ADR-0026 W15): the note and button shown before the map loads. */
+  /** REQ-066 (ADR-0029 Q94): the small note under the map. */
   mapNote: string;
-  showMap: string;
-  /** #193 (ADR-0029 Q77): a still map picture, shown until the live map loads. */
-  mapPicture: Picture | null;
   cards: LocationCards;
 }

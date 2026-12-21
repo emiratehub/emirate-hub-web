@@ -29,7 +29,7 @@ export const SITE_TEXT = {
   },
   cookieBanner: {
     title: 'Cookies',
-    text: "We'd like to use cookies from Google and Meta to count visits and improve our adverts. Nothing is used until you choose.",
+    text: "We'd like to use cookies from Google and Meta to count visits and improve our adverts. Nothing is used until you choose, except the Google map on the About page.",
     reject: 'Reject',
     accept: 'Accept',
     settings: 'Cookie settings',
@@ -88,8 +88,7 @@ export const HOME_TEXT = {
 
 /** REQ-066 (Q41): today's wording on the About page that the code held. */
 export const ABOUT_TEXT = {
-  mapNote: 'The map comes from Google, which may set its own cookies when it loads.',
-  showMap: 'Show map',
+  mapNote: 'The map comes from Google, which may set its own cookies.',
 }
 
 /** REQ-066 (Q41): today's wording on the services list and service pages that the code held. */

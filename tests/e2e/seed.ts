@@ -94,7 +94,7 @@ const main = async () => {
   // REQ-076, REQ-077: made-up business details, logo and icon.
   await payload.updateGlobal({ user, slug: 'brand', data: { logo: pics[0], footerLogo: pics[0], icon: pics[1] } })
   await payload.updateGlobal({ user, slug: 'search-tracking', data: { business: { type: 'AccountingService', areas: [{ name: 'Sample City' }] } } })
-  await payload.updateGlobal({ user, slug: 'company-details', data: { latitude: 25.1, longitude: 55.2, mapPicture: pics[6] } })
+  await payload.updateGlobal({ user, slug: 'company-details', data: { latitude: 25.1, longitude: 55.2 } })
   await payload.updateGlobal({ user,
     slug: 'header-footer',
     data: {
@@ -125,7 +125,7 @@ const main = async () => {
       ...published,
       hero: { title: 'About', highlight: 'Sample', text: 'Sample about text.', cardTitle: 'A card', cardText: 'Card text.', topLeft: pics[1], bottomLeft: pics[2], topRight: pics[3], bottomRight: pics[4] },
       vision: { title: 'Vision', subtitle: 'Sample.', visionTitle: 'Our vision', visionText: 'Sample vision.', missionTitle: 'Our mission', missionText: 'Sample mission.', first: pics[5], second: pics[6], third: pics[7], fourth: pics[1] },
-      location: { mapNote: 'A sample map note.', showMap: 'Sample show map', badge: 'Office', title: 'Find', highlight: 'us', text: 'Sample text.', buttonText: 'Open the map', addressLabel: 'Address', hoursLabel: 'Hours', accessLabel: 'Getting here', accessTitle: 'By metro', accessText: 'Sample directions.' },
+      location: { mapNote: 'A sample map note.', badge: 'Office', title: 'Find', highlight: 'us', text: 'Sample text.', buttonText: 'Open the map', addressLabel: 'Address', hoursLabel: 'Hours', accessLabel: 'Getting here', accessTitle: 'By metro', accessText: 'Sample directions.' },
     },
   })
   await payload.updateGlobal({ user,

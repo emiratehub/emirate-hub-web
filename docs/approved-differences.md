@@ -20,7 +20,6 @@ The new website should look and read like the old one. This page lists every dif
 | Home page blog cards | No link | Link to the post | Phase 4 review |
 | Blog breadcrumb | "Blogs & Insights" | "Blog" | Phase 4 review |
 | Small red text, quiet grey numbers, the green badge, and faded white text on the red price card | Too faint for WCAG AA (#104) | A slightly darker red for small text on light backgrounds, a lighter one on dark, full white on the red card | ADR-0026 W14 (#104) |
-| Google map on the About page | Loads as soon as the page opens | A "Show map" button until the visitor clicks it or accepts tracking | ADR-0026 W15 (#107) |
 
 ## For the owner
 
