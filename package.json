@@ -29,7 +29,8 @@
     "e2e": "playwright test",
     "warm": "tsx scripts/warm.ts",
     "release:pack": "tsx scripts/release/pack.ts",
-    "release:check-copy": "tsx scripts/release/check-copy.ts"
+    "release:check-copy": "tsx scripts/release/check-copy.ts",
+    "release:notes": "tsx scripts/release/notes.ts"
   },
   "dependencies": {
     "@payloadcms/db-mongodb": "3.97.0",
