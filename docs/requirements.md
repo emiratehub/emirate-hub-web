@@ -44,7 +44,7 @@ Each requirement has a permanent ID that is never reused.
 | REQ-056 | A security review is done before launch and serious findings are fixed | Spec | 6 | Accepted |
 | REQ-060 | Nothing goes live without the owner's approval of that release | Spec | 6 | Accepted |
 | REQ-061 | A release that doesn't start properly is undone automatically | Spec | 6 | Accepted |
-| REQ-062 | Both databases are backed up daily, away from the server, and a restore has been practised | Spec | 6 | Accepted |
+| REQ-062 | Both databases are backed up daily, away from the server, and a restore has been practised | Spec | Later (ADR-0030 Q99) | Accepted |
 | REQ-063 | A named person is alerted when the website, CRM or API is down, or errors rise | Spec | 6 | Accepted |
 | REQ-064 | Pages meet the agreed speed and accessibility targets | Spec | 4 | Done |
 | REQ-065 | There is an editor guide, plus runbooks for releasing, rolling back, restoring and launching | Spec | 6 | Accepted |

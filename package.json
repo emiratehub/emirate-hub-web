@@ -27,7 +27,9 @@
     "e2e:seed": "tsx tests/e2e/seed.ts",
     "e2e:build": "tsx tests/e2e/build.ts",
     "e2e": "playwright test",
-    "warm": "tsx scripts/warm.ts"
+    "warm": "tsx scripts/warm.ts",
+    "release:pack": "tsx scripts/release/pack.ts",
+    "release:check-copy": "tsx scripts/release/check-copy.ts"
   },
   "dependencies": {
     "@payloadcms/db-mongodb": "3.97.0",

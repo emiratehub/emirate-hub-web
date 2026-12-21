@@ -4,6 +4,8 @@ import type { NextConfig } from "next";
 import { SECURITY_HEADERS } from "./src/web/security-headers";
 
 const nextConfig: NextConfig = {
+  // REQ-060 (#220, ADR-0030): one self-contained server folder, built once on GitHub and shipped as is.
+  output: "standalone",
   // Each build keeps its own copy of the content, so new code never reads data saved by old code.
   env: { CONTENT_BUILD: String(Date.now()) },
   experimental: {
@@ -35,7 +37,7 @@ const nextConfig: NextConfig = {
 
 const withCms = withPayload({ ...nextConfig, poweredByHeader: false }, { devBundleServerPackages: false });
 
-export default {
+const config = {
   ...withCms,
   // Payload adds its headers to every page, and one can make Chrome ask for a page twice.
   // Only its own admin pages need them.
@@ -44,4 +46,6 @@ export default {
     ...((await withCms.headers?.()) ?? []).map((rule) => ({ ...rule, source: "/admin/:path*" })),
   ],
 } satisfies NextConfig;
+
+export default config;
 
