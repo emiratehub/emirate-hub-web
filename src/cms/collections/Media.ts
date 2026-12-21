@@ -32,7 +32,7 @@ export const media = ({ mediaDir }: { mediaDir: string }): CollectionConfig => (
     delete: binOrDelete({ bin: isStaff, forGood: isAdmin }), // ADR-0023 P8
   },
   upload: {
-    staticDir: mediaDir, // Moves to S3 in Phase 6 (ADR-0015).
+    staticDir: mediaDir, // On the disk unless S3_BUCKET is set (ADR-0030 Q98, see config.ts).
     mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/avif'],
     pasteURL: false, // So nobody can make the server fetch other addresses.
     // REQ-072 (Q24, Q25): smaller WebP copies for each screen, and nothing wider than 2560 pixels.
