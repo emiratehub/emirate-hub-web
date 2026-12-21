@@ -3,7 +3,7 @@ import type { AboutHeroData } from '../../types/about/aboutHero'
 import type { LocationData } from '../../types/about/location'
 import type { VisionData } from '../../types/about/vision'
 import { shown, text } from './shape'
-import { pictureOf, screensOf } from './site'
+import { screensOf } from './site'
 
 /** #199: the breadcrumb's words, from Site text. */
 type Path = SiteText['screenReader']
@@ -50,8 +50,6 @@ export const aboutSections = (about: About, company: CompanyDetail | null, close
             maxZoom: 19,
             buttonText: text(location.buttonText),
             mapNote: text(location.mapNote),
-            showMap: text(location.showMap),
-            mapPicture: pictureOf(company.mapPicture),
             cards: {
               headOffice: { badge: text(location.addressLabel), unit: company.address.unit, building: company.address.building, location: joined(company.address.area, company.address.country) },
               accessibility: { badge: text(location.accessLabel), title: text(location.accessTitle), description: text(location.accessText) },

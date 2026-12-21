@@ -11,11 +11,8 @@ import {
 } from "react-icons/fi";
 import { LuBuilding2 } from "react-icons/lu";
 import { LocationData } from "@/types/about/location";
-import SitePicture from "@/components/common/SitePicture";
-import { useConsent } from "@/components/consent/useConsent";
 import { useSiteText } from "@/components/common/SiteText";
 
-// Choosing in the cookie banner reloads the page, so the answer never changes while the page is open.
 interface OfficeLocationMapProps {
   data: LocationData;
 }
@@ -24,10 +21,6 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
   // #198 (Q78): the map buttons' words, from Site text.
   const readOut = useSiteText()?.readOut;
   const [zoom, setZoom] = useState(data.defaultZoom || 16);
-  // ADR-0026 W15 (#107): the Google map loads after a click on "Show map", or once tracking is accepted.
-  const accepted = useConsent() === "yes";
-  const [clicked, setClicked] = useState(false);
-  const showMap = accepted || clicked;
 
   const handleZoomIn = () => {
     setZoom((prev) => Math.min(prev + 1, data.maxZoom || 19));
@@ -193,72 +186,52 @@ export default function OfficeLocationMap({ data }: OfficeLocationMapProps) {
           {/* Right Column: Clean Interactive Google Map */}
           <div className="lg:col-span-8 flex flex-col">
             <div className="relative w-full h-[420px] sm:h-[480px] lg:h-full min-h-[420px] rounded-3xl overflow-hidden border border-gray-200/90 shadow-[0_12px_36px_rgba(0,0,0,0.06)] bg-gray-100">
-              {showMap ? (
-                <>
-                {/* Embedded Google Map */}
-                <iframe
-                  title={[data.cards.headOffice.building, data.cards.headOffice.location].filter(Boolean).join(", ")}
-                  src={mapSrc}
-                  className="w-full h-full border-0 absolute inset-0"
-                  loading="lazy"
-                  allowFullScreen
-                  referrerPolicy="no-referrer-when-downgrade"
-                />
+              {/* ADR-0029 Q94 (#216): the Google map loads straight away, whatever the cookie choice. */}
+              {/* Embedded Google Map */}
+              <iframe
+                title={[data.cards.headOffice.building, data.cards.headOffice.location].filter(Boolean).join(", ")}
+                src={mapSrc}
+                className="w-full h-full border-0 absolute inset-0"
+                loading="lazy"
+                allowFullScreen
+                referrerPolicy="no-referrer-when-downgrade"
+              />
 
-                {/* Custom Interactive Zoom & Control Panel (Top Right) */}
-                <div className="absolute top-4 right-4 z-10 flex flex-col gap-1.5 shadow-lg rounded-xl overflow-hidden bg-white/95 backdrop-blur-md border border-gray-200/80 p-1">
-                  <button
-                    type="button"
-                    onClick={handleZoomIn}
-                    aria-label={readOut?.zoomIn}
-                    title={readOut?.zoomIn}
-                    className="w-9 h-9 flex items-center justify-center text-gray-700 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
-                  >
-                    <FiPlus className="w-4 h-4" />
-                  </button>
-                  <div className="w-full h-px bg-gray-200" />
-                  <button
-                    type="button"
-                    onClick={handleZoomOut}
-                    aria-label={readOut?.zoomOut}
-                    title={readOut?.zoomOut}
-                    className="w-9 h-9 flex items-center justify-center text-gray-700 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
-                  >
-                    <FiMinus className="w-4 h-4" />
-                  </button>
-                  <div className="w-full h-px bg-gray-200" />
-                  <button
-                    type="button"
-                    onClick={handleResetZoom}
-                    aria-label={readOut?.resetZoom}
-                    title={readOut?.resetZoom}
-                    className="w-9 h-9 flex items-center justify-center text-gray-500 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors cursor-pointer text-xs font-semibold"
-                  >
-                    <FiRotateCcw className="w-3.5 h-3.5" />
-                  </button>
-                </div>
-                </>
-              ) : (
-                <div className={`absolute inset-0 flex flex-col items-center gap-4 p-6 text-center ${data.mapPicture ? "justify-end pb-12" : "justify-center"}`}>
-                  {/* #193 (ADR-0029 Q77): a still picture of the map, from our own site, until the live map is opened. */}
-                  {data.mapPicture && (
-                    <SitePicture picture={data.mapPicture} fill sizes="(min-width: 1024px) 66vw, 100vw" className="object-cover object-bottom" />
-                  )}
-                  {!data.mapPicture && <FiMapPin className="w-8 h-8 text-primary" aria-hidden="true" />}
-                  <p className={`relative max-w-sm text-sm text-gray-600 ${data.mapPicture ? "rounded-xl bg-white/95 px-4 py-3 shadow-md" : ""}`}>
-                    {data.mapNote}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={() => setClicked(true)}
-                    className="relative inline-flex items-center gap-2 px-5 py-3 rounded-xl bg-primary text-white font-medium text-sm hover:bg-[color-mix(in_srgb,_var(--brand-primary)_88%,_black)] transition-all shadow-md cursor-pointer"
-                  >
-                    <FiMapPin className="w-4 h-4" aria-hidden="true" />
-                    {data.showMap}
-                  </button>
-                </div>
-              )}
+              {/* Custom Interactive Zoom & Control Panel (Top Right) */}
+              <div className="absolute top-4 right-4 z-10 flex flex-col gap-1.5 shadow-lg rounded-xl overflow-hidden bg-white/95 backdrop-blur-md border border-gray-200/80 p-1">
+                <button
+                  type="button"
+                  onClick={handleZoomIn}
+                  aria-label={readOut?.zoomIn}
+                  title={readOut?.zoomIn}
+                  className="w-9 h-9 flex items-center justify-center text-gray-700 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                >
+                  <FiPlus className="w-4 h-4" />
+                </button>
+                <div className="w-full h-px bg-gray-200" />
+                <button
+                  type="button"
+                  onClick={handleZoomOut}
+                  aria-label={readOut?.zoomOut}
+                  title={readOut?.zoomOut}
+                  className="w-9 h-9 flex items-center justify-center text-gray-700 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors cursor-pointer"
+                >
+                  <FiMinus className="w-4 h-4" />
+                </button>
+                <div className="w-full h-px bg-gray-200" />
+                <button
+                  type="button"
+                  onClick={handleResetZoom}
+                  aria-label={readOut?.resetZoom}
+                  title={readOut?.resetZoom}
+                  className="w-9 h-9 flex items-center justify-center text-gray-500 hover:text-primary hover:bg-gray-100 rounded-lg transition-colors cursor-pointer text-xs font-semibold"
+                >
+                  <FiRotateCcw className="w-3.5 h-3.5" />
+                </button>
+              </div>
             </div>
+            {/* Q94-C: says the map comes from Google, which may set cookies. */}
+            {data.mapNote && <p className="mt-3 text-xs text-gray-500">{data.mapNote}</p>}
           </div>
         </div>
       </div>

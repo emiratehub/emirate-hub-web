@@ -176,7 +176,6 @@ const about = (copy: Copy): Item => {
       },
       location: {
         mapNote: ABOUT_TEXT.mapNote,
-        showMap: ABOUT_TEXT.showMap,
         shown: shown(location),
         badge: location.badge,
         title: location.header?.titlePrefix,

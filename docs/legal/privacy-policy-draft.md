@@ -19,7 +19,7 @@ This website is run by {{legalName}} ("we", "us"), {{address}}. For anything abo
 
 If you choose "Reject", none of these tools load.
 
-**The office map** on the About page comes from Google Maps. It only loads after you ask for it, and Google may then set its own cookies.
+**The office map** on the About page comes from Google Maps and loads when you open that page, whatever you choose on the cookie banner. It shows only our office. To show it, your browser fetches it from Google, so Google sees your internet address and browser, and may set or read its own cookies.
 
 ## Why we use it
 
@@ -32,7 +32,7 @@ We do not sell your personal details, and we do not use them for decisions made 
 ## Who we share it with
 
 - **Our own customer records system**, which holds enquiries so our team can reply.
-- **Google and Meta**, as described above, only with your consent. They may handle the details outside the United Arab Emirates.
+- **Google and Meta**, as described above, only with your consent, except the office map, which comes from Google when you open the About page. They may handle the details outside the United Arab Emirates.
 - **Authorities**, when the law requires it.
 - **Service providers** who host our website and systems for us, under contract, and only to provide that service.
 
@@ -58,6 +58,7 @@ Email {{email}}. You can change your cookie choice at any time with "Cookie sett
 - **eh-consent:** remembers your cookie choice, for about six months.
 - **Google Analytics and Tag Manager cookies:** measure how the website is used, only after "Accept". Kept for up to two years.
 - **Meta Pixel cookies:** measure our adverts, only after "Accept". Kept for up to three months.
+- **Google Maps cookies:** set by Google when the office map on the About page loads, whatever you choose on the cookie banner. Google decides how long they are kept; see Google's own privacy policy.
 
 ## Changes
 
