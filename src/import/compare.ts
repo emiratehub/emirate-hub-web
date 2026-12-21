@@ -1,5 +1,5 @@
 import { FIELDS } from './fields'
-import { copyrightText } from './pages'
+import { copyrightText, noSpaceBeforeMark } from './pages'
 import type { SanityDoc } from './snapshot'
 
 /**
@@ -36,6 +36,8 @@ export const RESHAPED: Record<string, string> = {
 const TIDIED: Record<string, (text: string) => string> = {
   // #174 (ADR-0029 Q59): the website adds "©" and the year.
   'emirateFooter.copyrightText': copyrightText,
+  // #214 (ADR-0029 Q88): no space before "?".
+  'emirateHomeFaq.subtitle': noSpaceBeforeMark,
 }
 
 /** The copied Sanity texts that appear nowhere in `payloadContent`, such as `emirateHomeHero.subheading`. */

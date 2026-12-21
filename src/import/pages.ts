@@ -35,6 +35,12 @@ const serviceRef = (copy: Copy, webName: string) => {
   throw new Error(`No service has the web name "${webName}".`)
 }
 
+/** #214 (ADR-0029 Q88): "Questions ? Look here." becomes "Questions? Look here." */
+export const noSpaceBeforeMark = (text: string) => text.replace(/\s+([?!.,:;])/g, '$1')
+
+/** #214 (ADR-0029 Q89): Iris Bay Tower's position in OpenStreetMap (way 532828984). The client can change it. */
+export const OFFICE_POSITION = { latitude: 25.1859, longitude: 55.2601 }
+
 /** ADR-0025 R2: a question asked twice becomes one, with both answers. */
 export const mergeQuestions = (questions: { question: string; answer: string }[]) => {
   const merged = new Map<string, { question: string; answer: string }>()
@@ -125,7 +131,7 @@ const home = (copy: Copy): Item => {
       faq: {
         shown: shown(faq),
         title: faq.title,
-        subtitle: faq.subtitle,
+        subtitle: typeof faq.subtitle === 'string' ? noSpaceBeforeMark(faq.subtitle) : faq.subtitle,
         questions: mergeQuestions(list(faq.faqs) as unknown as { question: string; answer: string }[]),
       },
       seo: PAGE_SEO.home,
@@ -317,6 +323,7 @@ const companyDetails = (copy: Copy): Item => {
       address: { unit: office.unit, building: office.building, area: seo.addressLocality, country: seo.addressCountry },
       mapLink: location.googleMapsUrl,
       mapPlace: mapPlace(String(location.mapEmbedUrl)),
+      ...OFFICE_POSITION,
       hours: schedule.map((line) => {
         const [opens, closes] = String(line.hours).split(/\s+[–-]\s+/)
         return line.isClosed ? { days: line.days, closed: true } : { days: line.days, closed: false, opens, closes }

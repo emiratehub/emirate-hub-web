@@ -3,7 +3,7 @@ import { afterAll, beforeAll, expect, it } from 'vitest'
 import { buildItems } from '../../../src/import/build'
 import { PAGE_SEO } from '../../../src/import/code-texts'
 import type { Copy } from '../../../src/import/copy'
-import { copyrightText, mergeQuestions } from '../../../src/import/pages'
+import { copyrightText, mergeQuestions, noSpaceBeforeMark } from '../../../src/import/pages'
 import { importItems, ref } from '../../../src/import/run'
 import { addPicture, type Cms, startCms } from '../cms/helpers'
 
@@ -58,7 +58,7 @@ const SETTINGS = [
     },
   },
   {
-    _id: 'q', _type: 'emirateHomeFaq',
+    _id: 'q', _type: 'emirateHomeFaq', subtitle: 'Questions ? Look here.',
     faqs: [
       { question: 'How much?', answer: 'From AED 12,500.' },
       { question: 'Own 100%?', answer: 'Yes.' },
@@ -82,6 +82,13 @@ it('company details take the email visitors see (ADR-0025 R1), and the formats P
     ],
     social: [{ platform: 'twitter', link: 'https://x.com/emiratehub' }],
   })
+})
+
+it('REQ-020 (#214, Q88, Q89): the home Questions subtitle has no space before "?", and the office has its map position', () => {
+  expect(noSpaceBeforeMark('Questions ? Look here .')).toBe('Questions? Look here.')
+  expect(noSpaceBeforeMark('No change, here.')).toBe('No change, here.')
+  expect(built('page:home')).toMatchObject({ faq: { subtitle: 'Questions? Look here.' } })
+  expect(built('settings:company-details')).toMatchObject({ latitude: 25.1859, longitude: 55.2601 })
 })
 
 it("the footer's service links follow the site's own redirects", () => {
