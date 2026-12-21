@@ -43,7 +43,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-054 | 0018, 0021 | – | – | – | – | Accepted |
 | REQ-055 | 0007, 0008 | #3, #6, #28 | #9, #21, #36 | – | `no-secrets.spec.ts` › REQ-055, `cms/accounts.spec.ts` › REQ-055 | Accepted |
 | REQ-056 | 0018, 0029 | #218 | – | – | `cms/headers.spec.ts` › REQ-056, `security-headers.spec.ts` › REQ-056 | Accepted |
-| REQ-060 | 0016 | – | – | – | – | Accepted |
+| REQ-060 | 0016, 0030 | #220 | – | – | `release/pack.spec.ts` › REQ-060, `release/check-copy.spec.ts` › REQ-060 | Accepted |
 | REQ-061 | 0016 | – | – | – | – | Accepted |
 | REQ-062 | 0014, 0018 | – | – | – | – | Accepted |
 | REQ-063 | 0018, 0021 | – | – | – | – | Accepted |

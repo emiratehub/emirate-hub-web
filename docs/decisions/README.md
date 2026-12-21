@@ -36,3 +36,4 @@ How GitHub enforces ADR-0006 and ADR-0007: [repo rules](../runbooks/repo-rules.m
 | [0027](0027-antigravity-builds-claude-reviews.md) | Antigravity builds, Claude reviews | Superseded by 0028 | 2026-12-16 |
 | [0028](0028-claude-builds-again.md) | Go back to Claude building | Accepted | 2026-12-16 |
 | [0029](0029-cms-and-website-improvements.md) | Choose how the CMS and website improve in Phase 4B | Accepted | 2026-12-17 |
+| [0030](0030-releases-and-running-the-site.md) | Choose how releases are built, shipped and watched (Phase 6) | Accepted | 2026-12-21 |
