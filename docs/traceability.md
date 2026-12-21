@@ -46,7 +46,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-060 | 0016, 0030 | #220 | – | – | `release/pack.spec.ts` › REQ-060, `release/check-copy.spec.ts` › REQ-060 | Accepted |
 | REQ-061 | 0016, 0030 | #222 | – | – | `release/deploy.spec.ts` › REQ-061 | Accepted |
 | REQ-062 | 0014, 0018 | – | – | – | – | Accepted |
-| REQ-063 | 0018, 0021 | – | – | – | – | Accepted |
+| REQ-063 | 0018, 0021, 0030 | #223 | – | – | `web/health.spec.ts` › REQ-063 | Accepted |
 | REQ-064 | 0018, 0021, 0026 | #88, #89, #104, #200, #205 | #105 | – | `web/test-dirs-and-try-again.spec.ts` › REQ-064, `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
 | REQ-065 | 0018 | – | – | – | – | Accepted |
 | REQ-066 | 0029 | #132, #134, #136, #138, #155, #165, #190, #191, #192, #198, #199, #205 | #133, #135, #137, #139, #156, #166, #194, #195, #196 | – | `web/service-choice.spec.ts` › REQ-066, `web/post-filter.spec.ts` › REQ-066, `site-text.spec.ts` › REQ-066, `no-fixed-text.spec.ts` › REQ-066, `web/rich-text.spec.ts` › REQ-066, `web/no-fixed-text-code.spec.ts` › REQ-066, `web/lead-problems.spec.ts` › REQ-066, `web/ui-layer.spec.ts` › REQ-066 | Done |
