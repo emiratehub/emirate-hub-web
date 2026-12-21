@@ -56,3 +56,6 @@ next-env.d.ts
 
 # #205: the browser tests' own saved copy and pictures
 /.e2e/
+
+# REQ-060 (ADR-0030): release packages are built on GitHub, never committed.
+release-*.tar.gz
