@@ -1,0 +1,116 @@
+# REQ-060 (#224, ADR-0016, ADR-0030): every change on main that passes CI is built once here and waits for the
+# owner's approval before it goes on the server. Approve or reject it under Actions > Release > Review deployments.
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+# One release at a time, so release numbers never repeat. A newer change waiting replaces an older one waiting.
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+env:
+  SSH_TARGET: ubuntu@${{ vars.DEPLOY_HOST }}
+
+jobs:
+  build:
+    name: Build
+    # Skipped until the server is set up (the DEPLOY_HOST variable is set), so merges stay green before then.
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && vars.DEPLOY_HOST != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0 # The tags, for the release number and notes.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: SSH to the server (a key that can only fetch the saved copy)
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/copy && chmod 600 ~/.ssh/copy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+        env:
+          KEY: ${{ secrets.RELEASE_COPY_SSH_KEY }}
+          KNOWN: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+      # Q96: the build reads published content from the live site's saved copy, never the database.
+      - name: Fetch the saved copy of published content
+        run: |
+          mkdir content-copy
+          ssh -i ~/.ssh/copy -o BatchMode=yes "$SSH_TARGET" copy | tar -xzf - -C content-copy
+          npm run release:check-copy -- --dir content-copy
+      - id: version
+        run: npm run -s release:notes -- --notes notes.md >> "$GITHUB_OUTPUT"
+      - name: Build
+        run: npm run build
+        env:
+          CONTENT_SOURCE: copy
+          CONTENT_COPY_DIR: content-copy
+          # The build needs no database (Q96); this address answers nothing.
+          DATABASE_URL: mongodb://127.0.0.1:1/nothing?serverSelectionTimeoutMS=2000
+          PAYLOAD_SECRET: only-for-the-release-build-and-not-a-real-secret
+          # Pages built ahead of time keep these: change them in the repository's variables at launch.
+          SITE_URL: ${{ vars.SITE_URL }}
+          SITE_ENV: ${{ vars.SITE_ENV }}
+      - run: npm run release:pack -- --version "$VERSION" --commit "$COMMIT"
+        env:
+          VERSION: ${{ steps.version.outputs.version }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: |
+            release-${{ steps.version.outputs.version }}.tar.gz
+            notes.md
+          retention-days: 30
+          if-no-files-found: error
+
+  deploy:
+    name: Deploy
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # The owner approves here (ADR-0016). The deploy key exists only in this environment.
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    permissions:
+      contents: write # The release and its tag.
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: release
+      - name: SSH to the server (a key that can only run gate.sh)
+        run: |
+          install -d -m 700 ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ vars.DEPLOY_KNOWN_HOSTS }}
+      # deploy.sh switches only to a healthy release; anything but exit 0 leaves the old one serving and fails here.
+      - name: Send and deploy
+        run: |
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "$SSH_TARGET" "receive $VERSION" < "release-$VERSION.tar.gz"
+          ssh -i ~/.ssh/deploy -o BatchMode=yes "$SSH_TARGET" "deploy $VERSION"
+        env:
+          VERSION: ${{ needs.build.outputs.version }}
+      - name: Record the release
+        run: gh release create "$VERSION" "release-$VERSION.tar.gz" --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title "$VERSION" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.build.outputs.version }}
+          COMMIT: ${{ github.event.workflow_run.head_sha }}
