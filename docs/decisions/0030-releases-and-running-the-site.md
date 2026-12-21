@@ -37,6 +37,7 @@ Technical calls approved with the plan:
 - **P11.** `/api/health` answers 200 or 503 with what is up and the version, and no secrets.
 - **P12.** Server changes are made only by scripts in the repo (`scripts/server/`), safe to run twice, which only check unless given `--yes`.
 - **P13 (#220).** The release is Next.js's `standalone` server plus static and public files and `release.json`, about 20 MB. The packing step leaves out settings, the saved copy, pictures, test files and import data, which Next's file tracing would otherwise copy in.
+- **P14 (#225).** Pictures are named in the bucket exactly as on the disk, with no folder: the bucket holds nothing else, and pictures saved before the move have no folder recorded. Payload's S3 plugin is always on the Images list, switched off without `S3_BUCKET`, so the list has the same fields everywhere. If S3 doesn't answer, `/pictures/<file>` answers 503 and is never kept, and `/api/health` reports pictures as down.
 
 ## What this changes from earlier decisions
 

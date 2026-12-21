@@ -44,7 +44,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-055 | 0007, 0008 | #3, #6, #28 | #9, #21, #36 | – | `no-secrets.spec.ts` › REQ-055, `cms/accounts.spec.ts` › REQ-055 | Accepted |
 | REQ-056 | 0018, 0029 | #218 | – | – | `cms/headers.spec.ts` › REQ-056, `security-headers.spec.ts` › REQ-056 | Accepted |
 | REQ-060 | 0016, 0030 | #220, #224 | – | – | `release/pack.spec.ts` › REQ-060, `release/check-copy.spec.ts` › REQ-060, `release/notes.spec.ts` › REQ-060 | Accepted |
-| REQ-061 | 0016 | – | – | – | – | Accepted |
+| REQ-061 | 0016, 0030 | #222 | – | – | `release/deploy.spec.ts` › REQ-061 | Accepted |
 | REQ-062 | 0014, 0018 | – | – | – | – | Accepted |
 | REQ-063 | 0018, 0021, 0030 | #223 | – | – | `web/health.spec.ts` › REQ-063 | Accepted |
 | REQ-064 | 0018, 0021, 0026 | #88, #89, #104, #200, #205 | #105 | – | `web/test-dirs-and-try-again.spec.ts` › REQ-064, `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
@@ -52,7 +52,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-066 | 0029 | #132, #134, #136, #138, #155, #165, #190, #191, #192, #198, #199, #205 | #133, #135, #137, #139, #156, #166, #194, #195, #196 | – | `web/service-choice.spec.ts` › REQ-066, `web/post-filter.spec.ts` › REQ-066, `site-text.spec.ts` › REQ-066, `no-fixed-text.spec.ts` › REQ-066, `web/rich-text.spec.ts` › REQ-066, `web/no-fixed-text-code.spec.ts` › REQ-066, `web/lead-problems.spec.ts` › REQ-066, `web/ui-layer.spec.ts` › REQ-066 | Done |
 | REQ-067 | 0029 | #122, #155, #163, #199 | #123, #156, #164 | – | `web/source.spec.ts` › REQ-067, `web/ui-layer.spec.ts` › REQ-067 | Done |
 | REQ-068 | 0029 | #124, #157, #163 | #125, #158, #164 | – | `web/copy.spec.ts` › REQ-068, `web/site-refresh.spec.ts` › REQ-068, `import/run.spec.ts` › REQ-068, `web/server-start.spec.ts` › REQ-068 | Done |
-| REQ-069 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-069 | Done |
+| REQ-069 | 0029, 0030 | #126, #225 | #127 | – | `web/pictures.spec.ts` › REQ-069, `cms/s3-storage.spec.ts` › REQ-069, `cms/s3-off.spec.ts` › REQ-069 | Done |
 | REQ-070 | 0029 | #130, #155, #157 | #131, #156, #158 | – | `web/warm.spec.ts` › REQ-070, `ready-made.spec.ts` › REQ-070, `web/known.spec.ts` › REQ-070 | Done |
 | REQ-071 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-071 | Done |
 | REQ-072 | 0029 | #128, #203 | #129 | – | `cms/picture-sizes.spec.ts` › REQ-072, `cms/missing-sizes.spec.ts` › REQ-072, `web/picture-sources.spec.ts` › REQ-072, `pictures.spec.ts` › REQ-072 | Done |
