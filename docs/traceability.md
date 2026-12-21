@@ -44,7 +44,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-055 | 0007, 0008 | #3, #6, #28 | #9, #21, #36 | – | `no-secrets.spec.ts` › REQ-055, `cms/accounts.spec.ts` › REQ-055 | Accepted |
 | REQ-056 | 0018, 0029 | #218 | – | – | `cms/headers.spec.ts` › REQ-056, `security-headers.spec.ts` › REQ-056 | Accepted |
 | REQ-060 | 0016 | – | – | – | – | Accepted |
-| REQ-061 | 0016 | – | – | – | – | Accepted |
+| REQ-061 | 0016, 0030 | #222 | – | – | `release/deploy.spec.ts` › REQ-061 | Accepted |
 | REQ-062 | 0014, 0018 | – | – | – | – | Accepted |
 | REQ-063 | 0018, 0021 | – | – | – | – | Accepted |
 | REQ-064 | 0018, 0021, 0026 | #88, #89, #104, #200, #205 | #105 | – | `web/test-dirs-and-try-again.spec.ts` › REQ-064, `accessibility.spec.ts` › REQ-064, `web/brand.spec.ts` › REQ-064 | Done |
