@@ -1,4 +1,4 @@
-import type { Config } from 'payload'
+import type { CollectionConfig, Config, GlobalConfig } from 'payload'
 
 /** ADR-0026 W2: lists and pages the website shows, so they get the Preview button and panel. */
 const COLLECTIONS = ['services', 'posts', 'legal-pages', 'testimonials', 'categories']
@@ -22,6 +22,27 @@ export const previewPath = (slug: string, doc: Record<string, unknown>) => {
 export const previewUrl = (siteUrl: string, slug: string, doc: Record<string, unknown>) =>
   `${siteUrl}/preview?path=${encodeURIComponent(previewPath(slug, doc))}`
 
+/** #214: keeps the preview panel in step after autosave and "Revert to published". */
+const REFRESH_PREVIEW = '/src/cms/admin/RefreshPreview#RefreshPreview'
+
+/** Adds the refresh part to a list's edit screen, keeping any parts it already has. */
+const listWithRefresh = (admin: CollectionConfig['admin']): CollectionConfig['admin'] => ({
+  ...admin,
+  components: {
+    ...admin?.components,
+    edit: { ...admin?.components?.edit, beforeDocumentControls: [...(admin?.components?.edit?.beforeDocumentControls ?? []), REFRESH_PREVIEW] },
+  },
+})
+
+/** The same for a page. Payload keeps a page's parts under `elements`. */
+const pageWithRefresh = (admin: GlobalConfig['admin']): GlobalConfig['admin'] => ({
+  ...admin,
+  components: {
+    ...admin?.components,
+    elements: { ...admin?.components?.elements, beforeDocumentControls: [...(admin?.components?.elements?.beforeDocumentControls ?? []), REFRESH_PREVIEW] },
+  },
+})
+
 /** REQ-007: adds the Preview button to each, and the preview panel at phone, tablet and desktop widths. */
 export const withPreview =
   (siteUrl: string) =>
@@ -42,10 +63,10 @@ export const withPreview =
     },
     collections: config.collections?.map((collection) =>
       COLLECTIONS.includes(collection.slug)
-        ? { ...collection, admin: { ...collection.admin, preview: (doc) => previewUrl(siteUrl, collection.slug, doc) } }
+        ? { ...collection, admin: { ...listWithRefresh(collection.admin), preview: (doc) => previewUrl(siteUrl, collection.slug, doc) } }
         : collection,
     ),
     globals: config.globals?.map((global) =>
-      GLOBALS.includes(global.slug) ? { ...global, admin: { ...global.admin, preview: (doc) => previewUrl(siteUrl, global.slug, doc) } } : global,
+      GLOBALS.includes(global.slug) ? { ...global, admin: { ...pageWithRefresh(global.admin), preview: (doc) => previewUrl(siteUrl, global.slug, doc) } } : global,
     ),
   })

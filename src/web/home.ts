@@ -160,9 +160,12 @@ export const homeSections = (home: Home, { posts, testimonials, blogWords }: { p
 
 export type HomeSections = ReturnType<typeof homeSections>
 
-/** The enquiry form's choices: published main services, then additional ones, each in order. */
+/**
+ * The enquiry form's choices: published main services, then additional ones, then offers (ADR-0029 Q87),
+ * each in order. Every enquiry button names one of these, so the form never makes up a choice.
+ */
 export const formChoices = (services: Pick<Service, 'title' | 'webName' | 'type' | 'position'>[]) =>
-  (['main', 'additional'] as const).flatMap((type) =>
+  (['main', 'additional', 'offer'] as const).flatMap((type) =>
     services
       .filter((service) => service.type === type)
       .sort((a, b) => a.position - b.position)
