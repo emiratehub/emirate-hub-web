@@ -29,19 +29,16 @@ lock() {
   trap 'rmdir "$EHW_HOME/deploy.lock" 2>/dev/null || true' EXIT
 }
 
-# Starts a release on the colour's port, with the shared settings. Bound to 127.0.0.1 only (P7).
+# Starts a release on the colour's port, bound to 127.0.0.1 only (P7). Node reads shared/.env itself
+# (--env-file), so values are taken literally: an Atlas address with & or ? in it is never run as shell.
 start_release() {
   local version="$1" color="$2" port
   port="$(port_of "$color")"
   pm2 delete "ehw-$color" >/dev/null 2>&1 || true
   (
-    set -a
-    # shellcheck disable=SC1091
-    . "$SHARED/.env"
-    set +a
     cd "$RELEASES/$version"
     PORT="$port" HOSTNAME=127.0.0.1 pm2 start "$RELEASES/$version/server.js" --name "ehw-$color" \
-      --interpreter "$NODE_BIN" --update-env --time >/dev/null
+      --interpreter "$NODE_BIN" --node-args="--env-file=$SHARED/.env" --update-env --time >/dev/null
   )
 }
 
@@ -76,7 +73,7 @@ switch_nginx() {
 # Clears the site's cache, so content published since the build shows, then opens every sitemap page once.
 refresh_and_warm() {
   local port="$1" secret
-  secret="$(grep -E '^REFRESH_SECRET=' "$SHARED/.env" | cut -d= -f2- || true)"
+  secret="$(grep -E '^REFRESH_SECRET=' "$SHARED/.env" | tail -1 | cut -d= -f2- | sed -E "s/^[\"']//; s/[\"']\$//" || true)"
   [ -n "$secret" ] && curl -s -o /dev/null -m 10 -X POST -H "x-refresh-secret: $secret" "http://127.0.0.1:$port/site-refresh" || true
   curl -s -m 10 "http://127.0.0.1:$port/sitemap.xml" | grep -o '<loc>[^<]*</loc>' | sed -E 's#<loc>https?://[^/]+##; s#</loc>##' |
     while read -r page; do status_of "http://127.0.0.1:$port${page:-/}" >/dev/null; done || true

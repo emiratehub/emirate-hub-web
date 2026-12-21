@@ -67,7 +67,7 @@ it('REQ-061 (#222): a healthy release starts on the spare port, nginx switches a
   expect(await s.active()).toBe('blue v2026.12.22-1')
   expect(await s.nginx()).toBe('upstream ehw_upstream { server 127.0.0.1:3010; }')
   let calls = await s.calls()
-  expect(calls).toMatch(/pm2 start .*v2026\.12\.22-1\/server\.js --name ehw-blue/)
+  expect(calls).toMatch(/pm2 start .*v2026\.12\.22-1\/server\.js --name ehw-blue .*--node-args=--env-file=.*\/shared\/\.env/)
   expect(calls).toMatch(/nginx -t/)
   expect(calls).toMatch(/systemctl reload nginx/)
   expect(calls).toMatch(/-X POST -H x-refresh-secret: only-for-tests http:\/\/127\.0\.0\.1:3010\/site-refresh/)
@@ -77,6 +77,15 @@ it('REQ-061 (#222): a healthy release starts on the spare port, nginx switches a
   expect(await s.nginx()).toBe('upstream ehw_upstream { server 127.0.0.1:3011; }')
   calls = await s.calls()
   expect(calls.indexOf('pm2 delete ehw-blue', calls.indexOf('--name ehw-green'))).toBeGreaterThan(0)
+})
+
+it('REQ-061 (#222): settings are never run as shell, so an Atlas address with & in it is safe', async () => {
+  const s = await server()
+  const mark = path.join(s.home, 'ran')
+  await writeFile(path.join(s.home, 'shared/.env'), `DATABASE_URL=mongodb+srv://u:p@h.example/db?retryWrites=true&touch ${mark}\nREFRESH_SECRET="only-for-tests"\n`)
+  expect((await s.deploy('v2026.12.22-1')).code).toBe(0)
+  expect(existsSync(mark)).toBe(false)
+  expect(await s.calls()).toMatch(/x-refresh-secret: only-for-tests http/)
 })
 
 it('REQ-061 (#222): a release whose / answers 500 is stopped and nginx is not touched (exit 2)', async () => {
