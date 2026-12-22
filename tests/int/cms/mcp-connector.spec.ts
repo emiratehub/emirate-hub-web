@@ -166,3 +166,47 @@ it('REQ-091: the sign-in lists are closed to the API, and the hashes never show'
   expect(rows.docs.length).toBeGreaterThan(0)
   for (const row of rows.docs) expect(row.accessHash ?? row.refreshHash ?? row.previousRefreshHash).toBeUndefined()
 })
+
+const userId = async (who: string) =>
+  (await cms.payload.find({ collection: 'users', where: { email: { equals: `${who}@example.com` } }, overrideAccess: true })).docs[0].id
+const setClaudeAccess = (id: string | number, on: boolean) => cms.payload.update({ collection: 'users', id, data: { claudeAccess: on }, overrideAccess: true })
+
+it('REQ-087: with Claude access off, the person keeps only the tool that explains why, and cannot connect again', async () => {
+  const { access_token } = await connect('ed')
+  const ed = await userId('ed')
+  await setClaudeAccess(ed, false)
+  try {
+    expect((await mcp(access_token, 'tools/list')).body.result.tools.map((t: { name: string }) => t.name)).toEqual(['myClaudeAccess'])
+    const why = await mcp(access_token, 'tools/call', { name: 'myClaudeAccess', arguments: {} })
+    expect(JSON.parse(why.body.result.content[0].text)).toMatchObject({ claudeAccess: 'off' })
+    const jwt = await signIn('ed')
+    const page = await (await cms.request(`/api/oauth/authorize?${authorizeQuery(await register())}`, { headers: { authorization: `JWT ${jwt}` } })).text()
+    expect(page).toContain('Claude access is off')
+  } finally {
+    await setClaudeAccess(ed, true)
+  }
+  expect((await mcp(access_token, 'tools/list')).status).toBe(200)
+})
+
+it('REQ-087: only an admin can switch Claude access, and it starts on', async () => {
+  const ed = await userId('ed')
+  expect((await cms.payload.findByID({ collection: 'users', id: ed, overrideAccess: true })).claudeAccess).toBe(true)
+  const jwt = await signIn('ed')
+  await cms.request(`/api/users/${ed}`, { method: 'PATCH', headers: { 'content-type': 'application/json', authorization: `JWT ${jwt}` }, body: JSON.stringify({ claudeAccess: false }) })
+  expect((await cms.payload.findByID({ collection: 'users', id: ed, overrideAccess: true })).claudeAccess).toBe(true)
+  const boss = await signIn('boss')
+  await cms.request(`/api/users/${ed}`, { method: 'PATCH', headers: { 'content-type': 'application/json', authorization: `JWT ${boss}` }, body: JSON.stringify({ claudeAccess: false }) })
+  expect((await cms.payload.findByID({ collection: 'users', id: ed, overrideAccess: true })).claudeAccess).toBe(false)
+  await setClaudeAccess(ed, true)
+})
+
+it('REQ-091: editors see their own Claude connections, admins see everyone’s', async () => {
+  await connect('ed')
+  await connect('boss')
+  const ed = await userId('ed')
+  const list = async (who: string) => (await (await cms.request('/api/oauth-tokens?limit=100', { headers: { authorization: `JWT ${await signIn(who)}` } })).json()).docs
+  const own = await list('ed')
+  expect(own.length).toBeGreaterThan(0)
+  expect(own.every((row: { user: { id: string } | string }) => (typeof row.user === 'object' ? row.user.id : row.user) === ed)).toBe(true)
+  expect((await list('boss')).length).toBeGreaterThan(own.length)
+})
