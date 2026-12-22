@@ -103,4 +103,6 @@ it('REQ-022: the database name is read from the address before connecting', () =
   expect(databaseNameIn('mongodb://127.0.0.1:27018/emirate-hub?replicaSet=rs0')).toBe('emirate-hub')
   expect(databaseNameIn('mongodb://a:1,b:2/emirate-hub-rehearsal')).toBe('emirate-hub-rehearsal')
   expect(databaseNameIn('mongodb://127.0.0.1:27018')).toBe('')
+  expect(databaseNameIn('mongodb+srv://user:pass@emirate-hub.flwaime.mongodb.net/emirate-hub-web?retryWrites=true')).toBe('emirate-hub-web')
+  expect(databaseNameIn('mongodb+srv://user:pass@emirate-hub.flwaime.mongodb.net/?retryWrites=true')).toBe('')
 })

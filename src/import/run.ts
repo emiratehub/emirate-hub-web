@@ -339,7 +339,7 @@ export const importItems = async (payload: Payload, items: Item[], { write: writ
 }
 
 /** The database a `mongodb://` address names, read without connecting, or '' if it names none. */
-export const databaseNameIn = (url: string) => /^mongodb:\/\/[^/]*\/([^?]*)/.exec(url.trim())?.[1] ?? ''
+export const databaseNameIn = (url: string) => /^mongodb(?:\+srv)?:\/\/[^/]*\/([^?]*)/.exec(url.trim())?.[1] ?? ''
 
 /** REQ-022: the database's name, typed by the person, must match the one Payload is connected to. */
 export const checkDatabase = (payload: Payload, name: string) => {
