@@ -42,7 +42,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-053 | 0018, 0021, 0026, 0029 | #86, #89, #107, #193, #216, #252 | #101, #105, #197, #254 | – | `web/consent.spec.ts` › REQ-053, `accessibility.spec.ts` › REQ-053, `office-map.spec.ts` › REQ-053, `consent-banner.spec.ts` › REQ-053 | Done |
 | REQ-054 | 0018, 0021 | – | – | – | – | Accepted |
 | REQ-055 | 0007, 0008, 0030 | #3, #6, #28, #221 | #9, #21, #36 | – | `no-secrets.spec.ts` › REQ-055, `cms/accounts.spec.ts` › REQ-055, `cms/env.spec.ts` › REQ-055 | Accepted |
-| REQ-056 | 0018, 0029 | #218 | – | – | `cms/headers.spec.ts` › REQ-056, `security-headers.spec.ts` › REQ-056 | Accepted |
+| REQ-056 | 0018, 0029 | #218, #227 | #256 | – | `cms/headers.spec.ts` › REQ-056, `security-headers.spec.ts` › REQ-056, Manual: `docs/security-review.md` (#256) | Accepted |
 | REQ-060 | 0016, 0030 | #220, #221, #224 | – | – | `release/pack.spec.ts` › REQ-060, `release/check-copy.spec.ts` › REQ-060, `release/notes.spec.ts` › REQ-060, `release/setup-check.spec.ts` › REQ-060 | Accepted |
 | REQ-061 | 0016, 0030 | #221, #222, #236 | – | – | `release/deploy.spec.ts` › REQ-061, `release/setup-check.spec.ts` › REQ-061 | Accepted |
 | REQ-062 | 0014, 0018 | – | – | – | – | Accepted |
