@@ -11,7 +11,7 @@ import { hashedName } from '../../../src/cms/picture-name'
 import { pictureOf } from '../../../src/web/site'
 import { addPicture, type Cms, startCms } from '../cms/helpers'
 
-vi.mock('next/cache', () => ({ revalidateTag: () => {} }))
+vi.mock('next/cache', () => ({ revalidateTag: () => {}, revalidatePath: () => {} }))
 
 const ask = (file: string) => GET(new Request(`http://localhost:3000/pictures/${file}`), { params: Promise.resolve({ file }) })
 const png = (colour: string) => sharp({ create: { width: 9, height: 9, channels: 3, background: colour } }).png().toBuffer()
