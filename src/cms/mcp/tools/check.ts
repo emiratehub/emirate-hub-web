@@ -78,22 +78,56 @@ const picturesIn = (value: unknown, found = new Map<string, string>()) => {
   return found
 }
 
-/** Required boxes at the top of a list or page that are empty: publishing will refuse until they are filled. */
+/** Required boxes at the top of a list or page that are empty. The fallback when the fields' own rules weren't run. */
 const emptyRequired = (fields: Field[], doc: Data): string[] =>
   fields.flatMap((f): string[] => {
     if ('name' in f && 'required' in f && f.required) {
-      const v = doc[f.name]
-      const empty = v === undefined || v === null || v === '' || (Array.isArray(v) && v.length === 0)
-      return empty ? [f.name] : []
+      return isEmpty(doc[f.name]) ? [f.name] : []
     }
     if ((f.type === 'row' || f.type === 'collapsible') && 'fields' in f) return emptyRequired(f.fields, doc)
     return []
   })
 
-export type CheckInput = { slug: string; doc: Data; fields: Field[]; titleEnding?: string | null; defaults?: { title?: string; description?: string } }
+type Rule = (value: unknown, options: Data) => Promise<string | true> | string | true
+
+const isEmpty = (value: unknown) => value === undefined || value === null || value === '' || (Array.isArray(value) && value.length === 0)
+
+/**
+ * #289: the fields whose own publishing rule (Payload's validate) fails on this draft, with the rule's message when the
+ * field isn't simply empty. It catches rules like a main service's picture, which `required` alone doesn't show.
+ * Read at depth 0, as Payload validates IDs, not loaded documents. Fields in groups, arrays and blocks aren't checked.
+ */
+export const fieldsThatStopPublishing = async (fields: Field[], doc: Data, req: PayloadRequest, extra: Data): Promise<string[]> => {
+  const out: string[] = []
+  for (const f of fields) {
+    if ((f.type === 'row' || f.type === 'collapsible') && 'fields' in f) out.push(...(await fieldsThatStopPublishing(f.fields, doc, req, extra)))
+    if (!('name' in f) || f.type === 'group' || !('validate' in f) || typeof f.validate !== 'function') continue
+    const condition = f.admin && 'condition' in f.admin ? f.admin.condition : undefined
+    if (condition && !condition(doc as never, doc as never, { user: req.user } as never)) continue
+    const rule = f.validate as unknown as Rule
+    const options = { ...f, ...extra, data: doc, siblingData: doc, req, t: req.t, operation: 'update', event: 'submit', path: [f.name], preferences: { fields: {} } }
+    // A rule that can't run here is the CMS's to judge when publishing.
+    const result = await Promise.resolve()
+      .then(() => rule(doc[f.name], options))
+      .catch(() => true as const)
+    if (result === true) continue
+    out.push(isEmpty(doc[f.name]) || /required/i.test(String(result)) ? f.name : `${f.name} (${result})`)
+  }
+  return out
+}
+
+export type CheckInput = {
+  slug: string
+  doc: Data
+  fields: Field[]
+  titleEnding?: string | null
+  defaults?: { title?: string; description?: string }
+  /** From fieldsThatStopPublishing. Without it, only `required` fields that are empty are named. */
+  stopsPublishing?: string[]
+}
 
 /** The warnings for one item or page. Pure, so it can be tested on its own. */
-export const checkContent = ({ slug, doc, fields, titleEnding, defaults }: CheckInput) => {
+export const checkContent = ({ slug, doc, fields, titleEnding, defaults, stopsPublishing }: CheckInput) => {
   const warnings: string[] = []
   const source = SOURCES[slug]
   let search: ReturnType<typeof previewOf> | undefined
@@ -121,8 +155,8 @@ export const checkContent = ({ slug, doc, fields, titleEnding, defaults }: Check
 
   for (const [id, alt] of picturesIn(doc)) if (!alt) warnings.push(`Picture ${id} has no description (alt text). Fix it with updateImageAlt.`)
 
-  const missing = emptyRequired(fields, doc)
-  if (missing.length) warnings.push(`Required and empty, so publishing will be refused: ${missing.join(', ')}.`)
+  const missing = stopsPublishing ?? emptyRequired(fields, doc)
+  if (missing.length) warnings.push(`Publishing will be refused until these are filled in or fixed: ${missing.join(', ')}.`)
 
   let wordCount: number | undefined
   const rich = fields.filter((f) => f.type === 'richText').map((f) => readRichText(doc[(f as { name: string }).name]))
@@ -194,14 +228,19 @@ export const checkTools: Tool[] = [
       const settings = await settingsFor(req)
       if (page && !list) {
         const doc = (await req.payload.findGlobal({ slug: page, draft: true, depth: 1, ...asUser(req) })) as unknown as Data
+        const raw = (await req.payload.findGlobal({ slug: page, draft: true, depth: 0, ...asUser(req) })) as unknown as Data
         const fields = req.payload.config.globals.find((g) => g.slug === page)!.fields
+        const stopsPublishing = await fieldsThatStopPublishing(fields, raw, req, { global: page })
         log(req, 'checkContent', 'ok', page)
-        return text(checkContent({ slug: page, doc, fields, ...settings }))
+        return text(checkContent({ slug: page, doc, fields, stopsPublishing, ...settings }))
       }
       if (!list || !id || page) return refuse('Give either a list and an id, or a page.')
       const doc = (await req.payload.findByID({ collection: list, id, draft: true, depth: 1, ...asUser(req) })) as unknown as Data
+      const raw = (await req.payload.findByID({ collection: list, id, draft: true, depth: 0, ...asUser(req) })) as unknown as Data
+      const fields = req.payload.collections[list].config.fields
+      const stopsPublishing = await fieldsThatStopPublishing(fields, raw, req, { id, collectionSlug: list })
       log(req, 'checkContent', 'ok', id)
-      return text(checkContent({ slug: list, doc, fields: req.payload.collections[list].config.fields, ...settings }))
+      return text(checkContent({ slug: list, doc, fields, stopsPublishing, ...settings }))
     },
   },
 ]
