@@ -73,6 +73,9 @@
   "overrides": {
     "happy-dom": "^21.0.4",
     "dompurify": "^3.5.0",
-    "js-yaml": "^4.3.2"
+    "js-yaml": "^4.3.2",
+    "mcp-handler": {
+      "@modelcontextprotocol/sdk": "1.32.0"
+    }
   }
 }
