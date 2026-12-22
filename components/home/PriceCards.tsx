@@ -233,6 +233,7 @@ export default function PriceCards({ data: propData }: PriceCardsProps) {
                     }`}
                   >
                     <span>{card.buttonText}</span>
+                    <span className="sr-only"> {card.title}</span>
                     <LuArrowRight className="w-4 h-4 group-hover/btn:translate-x-1.5 transition-transform duration-300 ease-in-out" />
                   </EnquiryLink>
                 </div>

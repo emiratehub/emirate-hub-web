@@ -83,6 +83,7 @@ export default function Footer({ data }: FooterProps) {
               <Link href="/" className="inline-block mb-3 sm:mb-4">
                 {data.footerLogo && (
                   <SitePicture picture={data.footerLogo}
+                    sizes="(min-width: 768px) 176px, (min-width: 640px) 144px, 128px"
                     className="h-auto w-32 sm:w-36 md:w-44"
                   />
                 )}

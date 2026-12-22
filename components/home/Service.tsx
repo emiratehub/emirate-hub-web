@@ -183,6 +183,8 @@ export default function Service({ data: propData }: ServiceProps) {
                       >
                         <span className="relative pb-0.5 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary group-hover:after:w-full after:transition-all after:duration-300">
                           {service.buttonText}
+                          {/* #291: says where the link goes, for search engines and screen readers. */}
+                          <span className="sr-only"> {service.title}</span>
                         </span>
                         <FiArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300 ease-in-out" />
                       </Link>
@@ -273,6 +275,8 @@ export default function Service({ data: propData }: ServiceProps) {
                       >
                         <span className="relative pb-0.5 after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-0 after:h-0.5 after:bg-primary group-hover:after:w-full after:transition-all after:duration-300">
                           {service.buttonText}
+                          {/* #291: says where the link goes, for search engines and screen readers. */}
+                          <span className="sr-only"> {service.title}</span>
                         </span>
                         <FiArrowRight className="w-4 h-4 group-hover:translate-x-1.5 transition-transform duration-300 ease-in-out" />
                       </Link>
