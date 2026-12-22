@@ -145,6 +145,8 @@ const authorizeGet: Endpoint = {
       return new Response(null, { status: 303, headers: { Location: `/admin/login?redirect=${encodeURIComponent(back)}`, 'Cache-Control': 'no-store' } })
     }
     if (!isStaff(req.user)) return errorPage('Only CMS accounts can connect Claude to the website.', 403)
+    if ((req.user as { claudeAccess?: boolean | null }).claudeAccess === false)
+      return errorPage('Claude access is off for your account. Ask an admin to switch it on.', 403)
     const user = req.user as { id: string | number; name?: string; email?: string }
     const who = escapeHtml(user.name || user.email || 'you')
     const hidden = Object.entries({

@@ -569,6 +569,10 @@ export interface User {
   password?: string | null;
   name: string;
   role: 'admin' | 'editor';
+  /**
+   * Lets this person change the website through Claude, with the same rights as here.
+   */
+  claudeAccess?: boolean | null;
   updatedAt: string;
   createdAt: string;
   email: string;
@@ -1230,6 +1234,7 @@ export interface UsersSelect<T extends boolean = true> {
   password?: T;
   name?: T;
   role?: T;
+  claudeAccess?: T;
   updatedAt?: T;
   createdAt?: T;
   email?: T;

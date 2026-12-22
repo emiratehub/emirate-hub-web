@@ -166,5 +166,14 @@ export const users = ({ secureCookies }: { secureCookies: boolean }): Collection
       ],
       access: { create: isAdminField, update: isAdminField },
     },
+    {
+      // REQ-087 (ADR-0031 P16): an admin can stop one person using the Claude connector. Applies on their next request.
+      name: 'claudeAccess',
+      label: 'Claude access',
+      type: 'checkbox',
+      defaultValue: true,
+      admin: { description: 'Lets this person change the website through Claude, with the same rights as here.' },
+      access: { create: isAdminField, update: isAdminField },
+    },
   ],
 })

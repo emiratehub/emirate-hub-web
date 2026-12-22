@@ -3,11 +3,18 @@ import type { TypedUser } from 'payload'
 import { underKeyLimit } from '../oauth/limits'
 import { log, refuse, text, type Tool } from './kit'
 
-type Person = Pick<TypedUser, 'role'> & { name?: string | null; email?: string }
+type Person = Pick<TypedUser, 'role'> & { name?: string | null; email?: string; claudeAccess?: boolean | null }
+
+/** REQ-087: the account's Claude access switch. Accounts saved before it existed count as on. */
+export const hasClaudeAccess = (user: Person | null | undefined) => Boolean(user?.role) && user?.claudeAccess !== false
 
 /** Whether this person's role may use the tool. */
-export const toolAllowed = (tool: Pick<Tool, 'roles'>, user: Person | null | undefined) =>
-  Boolean(user?.role) && (!tool.roles || tool.roles.includes(user!.role))
+export const toolAllowed = (tool: Pick<Tool, 'roles'> & { name?: string }, user: Person | null | undefined) => {
+  if (!user?.role) return false
+  // With Claude access off, only the tool that explains why.
+  if (!hasClaudeAccess(user)) return tool.name === 'myClaudeAccess'
+  return !tool.roles || tool.roles.includes(user.role)
+}
 
 const tools: Tool[] = [
   {
@@ -18,6 +25,12 @@ const tools: Tool[] = [
     handler: async (_args, req) => {
       const user = req.user as Person | null
       log(req, 'myClaudeAccess', 'ok')
+      if (!hasClaudeAccess(user))
+        return text({
+          signedInAs: user?.name || user?.email,
+          claudeAccess: 'off',
+          howToChange: 'An admin can switch it on in Admin → Accounts → (your account) → Claude access.',
+        })
       return text({
         signedInAs: user?.name || user?.email,
         role: user?.role,
@@ -36,8 +49,8 @@ export const mcpTools: Tool[] = tools.map((tool) => ({
   ...tool,
   handler: async (args, req, extra) => {
     if (!toolAllowed(tool, req.user as Person)) {
-      log(req, tool.name, 'refused: role')
-      return refuse("Your account can't do this. Ask an admin.")
+      log(req, tool.name, 'refused: access')
+      return refuse(hasClaudeAccess(req.user as Person) ? "Your account can't do this. Ask an admin." : 'Claude access is off for your account. Ask an admin.')
     }
     if (!underKeyLimit(`tool:${req.user?.id}`, 60, 60 * 1000)) {
       log(req, tool.name, 'refused: limit')

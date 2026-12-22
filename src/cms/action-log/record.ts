@@ -30,10 +30,13 @@ const twelveMonthsFromNow = () => {
  * The person is `req.context.actingAs` when set, such as "Content import". Otherwise it's whoever is
  * signed in, or "System" if nobody is, for example for `npm run create-admin`.
  */
-/** The person an entry is written for. */
+/** The person an entry is written for. REQ-091 (ADR-0031 P21): a change made through Claude says so. */
 export const personFor = (req: PayloadRequest, person?: Person) => {
   const who = person ?? req.user
-  return typeof req.context.actingAs === 'string' ? req.context.actingAs : who ? nameOf(who) : 'System'
+  if (typeof req.context.actingAs === 'string') return req.context.actingAs
+  if (!who) return 'System'
+  const viaClaude = !person && (req.user as { _strategy?: string } | null)?._strategy === 'mcp-oauth'
+  return viaClaude ? `${nameOf(who)} via Claude` : nameOf(who)
 }
 
 export const record = async (req: PayloadRequest, entry: Entry, person?: Person) => {
