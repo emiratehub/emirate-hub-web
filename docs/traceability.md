@@ -69,3 +69,10 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-083 | 0029 | #152 | #153 | – | `cms/legal-drafts.spec.ts` › REQ-083 | Done |
 | REQ-084 | 0029 | #77, #163 | #154, #164 | – | `import/leftovers.spec.ts` › REQ-084, `cms/in-use.spec.ts` › REQ-084 | Done |
 | REQ-085 | 0029 | #169, #172, #186, #188 | #171, #173, #187, #189 | – | `cms/admin-layout.spec.ts` › REQ-085 | Done |
+| REQ-086 | 0031 | #257, #258, #264 | – | – | – | Accepted |
+| REQ-087 | 0031 | #257, #259, #260 | – | – | – | Accepted |
+| REQ-088 | 0031 | #257, #260, #261 | – | – | – | Accepted |
+| REQ-089 | 0031 | #257, #262 | – | – | – | Accepted |
+| REQ-090 | 0031 | #257, #262 | – | – | – | Accepted |
+| REQ-091 | 0031 | #257, #259 | – | – | – | Accepted |
+| REQ-092 | 0031 | #257, #258, #263 | – | – | – | Accepted |

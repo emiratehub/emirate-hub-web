@@ -68,3 +68,10 @@ Each requirement has a permanent ID that is never reused.
 | REQ-083 | Starter Privacy Policy and Terms exist as unpublished drafts in the practice CMS, marked as needing a qualified check | Owner, 17 December 2026 (#113 to #119) | 4B | Done |
 | REQ-084 | The ten import problems listed in #77 are fixed | Owner, 17 December 2026 (#113 to #119) | 4B | Done |
 | REQ-085 | The admin is tidy: every section and every repeating row starts closed, and a closed row shows its first words | Owner, 18 December 2026 (#167) | 4B | Done |
+| REQ-086 | People connect Claude (claude.ai, Claude Desktop, Claude Code) to the CMS by signing in with their own CMS login | Owner, 22 December 2026 (#257) | 9 | Accepted |
+| REQ-087 | Through Claude, a person can do only what their CMS role allows, and an admin can switch off Claude access for one account | Owner, 22 December 2026 (#257) | 9 | Accepted |
+| REQ-088 | Claude can read and change services, pages, site text, testimonials, posts, categories, authors, legal pages, image alt text and search details, and admins can manage redirects | Owner, 22 December 2026 (#257) | 9 | Accepted |
+| REQ-089 | Claude can save a draft, schedule or publish, and the same checks as the admin apply, with a clear reason when something is refused | Owner, 22 December 2026 (#257) | 9 | Accepted |
+| REQ-090 | Nothing is deleted for good through Claude: removing means unpublishing or moving to the bin | Owner, 22 December 2026 (#257) | 9 | Accepted |
+| REQ-091 | Every change made through Claude is in the action log as the person, marked "via Claude", and admins see and revoke Claude connections | Owner, 22 December 2026 (#257) | 9 | Accepted |
+| REQ-092 | The sign-in and connector are rate limited, can be switched off, and pass a security review before they are switched on | Owner, 22 December 2026 (#257) | 9 | Accepted |
