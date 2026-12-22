@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto'
 import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
 
 import { resetLimits } from '../../../src/cms/mcp/oauth/limits'
-import { type Cms, startCms } from './helpers'
+import { addPicture, type Cms, startCms } from './helpers'
 
 // REQ-086, REQ-091, REQ-092 (ADR-0031): the connector's whole sign-in, as Claude goes through it, against a real CMS.
 const SITE = 'http://localhost:3000'
@@ -105,7 +105,7 @@ it('REQ-086: registration refuses addresses that are not Claude or this computer
 it('REQ-086, REQ-087: with a token, Claude sees the tools for the person and calls them as that person', async () => {
   const { access_token } = await connect('ed')
   const list = await mcp(access_token, 'tools/list')
-  expect(list.body.result.tools.map((t: { name: string }) => t.name)).toEqual(['myClaudeAccess'])
+  expect(list.body.result.tools.map((t: { name: string }) => t.name)).toContain('myClaudeAccess')
   const call = await mcp(access_token, 'tools/call', { name: 'myClaudeAccess', arguments: {} })
   expect(JSON.parse(call.body.result.content[0].text)).toMatchObject({ signedInAs: 'Ed', role: 'editor' })
 })
@@ -209,4 +209,75 @@ it('REQ-091: editors see their own Claude connections, admins see everyone’s',
   expect(own.length).toBeGreaterThan(0)
   expect(own.every((row: { user: { id: string } | string }) => (typeof row.user === 'object' ? row.user.id : row.user) === ed)).toBe(true)
   expect((await list('boss')).length).toBeGreaterThan(own.length)
+})
+
+/** Calls one tool and returns its answer, or the refusal text. */
+const call = async (token: string, name: string, args: object = {}) => {
+  const { body } = await mcp(token, 'tools/call', { name, arguments: args })
+  const result = body.result ?? body.error
+  const raw = result.content?.[0]?.text ?? result.message
+  let parsed: unknown = raw
+  try { parsed = JSON.parse(raw) } catch {}
+  return { isError: Boolean(result.isError || body.error), value: parsed as Record<string, unknown> & string }
+}
+
+it('REQ-088: Claude can read what a page or list holds, and settings are not on offer', async () => {
+  const { access_token } = await connect('ed')
+  const names = (await mcp(access_token, 'tools/list')).body.result.tools.map((t: { name: string }) => t.name)
+  expect(names).toEqual(expect.arrayContaining(['describe', 'listItems', 'getItem', 'createItem', 'updateItem', 'getPage', 'updatePage']))
+  const index = (await call(access_token, 'describe')).value as unknown as { lists: object; pages: object }
+  expect(Object.keys(index.pages)).toEqual(['home', 'about', 'services-page', 'blog-page', 'site-text'])
+  const service = (await call(access_token, 'describe', { list: 'services' })).value as Record<string, { type: string; required?: boolean }>
+  expect(service.title).toMatchObject({ type: 'text', required: true })
+  const home = (await call(access_token, 'describe', { page: 'home' })).value as Record<string, { type: string }>
+  expect(home.hero.type).toBe('group')
+  for (const page of ['brand', 'search-tracking', 'company-details', 'header-footer'])
+    expect((await call(access_token, 'getPage', { page })).isError, page).toBe(true)
+})
+
+it('REQ-088, REQ-091: Claude drafts a service, changes it and publishes it, and the log says via Claude', async () => {
+  const { access_token } = await connect('ed')
+  const made = await call(access_token, 'createItem', { list: 'services', data: { title: 'Golden visa help', type: 'main', position: 9 } })
+  expect(made.isError, JSON.stringify(made.value)).toBe(false)
+  const id = made.value.id as string
+  // What a visitor can read: drafts never show.
+  const live = async () => (await cms.payload.find({ collection: 'services', where: { id: { equals: id } }, overrideAccess: false })).docs
+  expect(await live()).toHaveLength(0)
+
+  const upd = await call(access_token, 'updateItem', { list: 'services', id, changes: { description: 'Ten years in the UAE.' } })
+  expect(upd.isError, String(upd.value)).toBe(false)
+  const draft = (await call(access_token, 'getItem', { list: 'services', id })).value
+  expect(draft).toMatchObject({ title: 'Golden visa help', description: 'Ten years in the UAE.', _status: 'draft' })
+
+  const early = await call(access_token, 'updateItem', { list: 'services', id, changes: {}, publish: true })
+  expect(early.value).toContain('image: This field is required.') // Claude is told what is missing.
+  const rest = { tag: 'VISA', image: await addPicture(cms), keyFeatures: [{ text: 'Ten years' }], steps: [{ title: 'Apply', description: 'Send the papers' }] }
+  const pub = await call(access_token, 'updateItem', { list: 'services', id, changes: rest, publish: true })
+  expect(pub.isError, String(pub.value)).toBe(false)
+  expect((await live())[0]).toMatchObject({ title: 'Golden visa help', description: 'Ten years in the UAE.' })
+  expect((await call(access_token, 'listItems', { list: 'services', search: 'Golden' })).value).toEqual([
+    expect.objectContaining({ id, status: 'published' }),
+  ])
+
+  const log = await cms.payload.find({ collection: 'action-log', where: { itemId: { equals: id } }, overrideAccess: true })
+  expect(log.docs.length).toBeGreaterThan(0)
+  expect(log.docs.every((e) => e.person === 'Ed (ed@example.com) via Claude')).toBe(true)
+})
+
+it('REQ-088: a page change merges into its section, stays a draft, and publishing names any missing fields', async () => {
+  const { access_token } = await connect('ed')
+  await cms.payload.updateGlobal({ slug: 'home', data: { hero: { before: 'Start here', subheading: 'Old line' } }, draft: true, overrideAccess: true })
+  expect((await call(access_token, 'updatePage', { page: 'home', changes: { hero: { subheading: 'New line' } } })).isError).toBe(false)
+  expect((await call(access_token, 'getPage', { page: 'home' })).value.hero).toMatchObject({ before: 'Start here', subheading: 'New line' })
+  const publish = await call(access_token, 'updatePage', { page: 'home', changes: {}, publish: true })
+  expect(publish.isError).toBe(true)
+  expect(publish.value).toContain('hero.highlight: This field is required.')
+})
+
+it('REQ-088: Claude works with the person’s own rights, so an editor cannot bin a service', async () => {
+  const { access_token } = await connect('ed')
+  const names = (await mcp(access_token, 'tools/list')).body.result.tools.map((t: { name: string }) => t.name)
+  expect(names.some((n: string) => /delete/i.test(n))).toBe(false)
+  const res = await call(access_token, 'getItem', { list: 'services', id: '000000000000000000000000' })
+  expect(res.isError).toBe(true)
 })
