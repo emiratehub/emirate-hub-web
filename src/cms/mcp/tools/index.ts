@@ -4,6 +4,7 @@ import { underKeyLimit } from '../oauth/limits'
 import { contentTools } from './content'
 import { log, refuse, text, type Tool } from './kit'
 import { publishingTools } from './publishing'
+import { settingsTools } from './settings'
 
 type Person = Pick<TypedUser, 'role'> & { name?: string | null; email?: string; claudeAccess?: boolean | null }
 
@@ -46,6 +47,7 @@ const tools: Tool[] = [
   },
   ...contentTools,
   ...publishingTools,
+  ...settingsTools,
 ]
 
 /** Every tool, with the role check repeated when it runs, a per-person limit (ADR-0031 P22), and errors as words. */

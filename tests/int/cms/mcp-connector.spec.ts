@@ -447,3 +447,44 @@ it('REQ-091: the server log names the person, tool, item and result of each call
     warn.mockRestore()
   }
 })
+
+/** A complete Search and tracking page, so a change to one field can be saved. */
+const searchTrackingReady = (extra: object = {}) =>
+  cms.payload.updateGlobal({ slug: 'search-tracking', overrideAccess: true, data: { defaultTitle: 'Emirate Hub', defaultDescription: 'Business setup in the UAE.', ...extra } as never })
+
+it('REQ-093: admins change settings through Claude, live at once; editors don’t get the tools', async () => {
+  await searchTrackingReady()
+  const ed = (await connect('ed')).access_token
+  const edTools = (await mcp(ed, 'tools/list')).body.result.tools.map((t: { name: string }) => t.name)
+  expect(edTools).not.toContain('getSettings')
+  expect(edTools).not.toContain('updateSettings')
+  expect((await call(ed, 'updateSettings', { settings: 'brand', changes: { primary: '#000000' } })).isError).toBe(true)
+
+  const boss = (await connect('boss')).access_token
+  const fields = (await call(boss, 'getSettings', { settings: 'search-tracking', describe: true })).value as unknown as { fields: Record<string, unknown> }
+  expect(fields.fields.defaultTitle).toBeTruthy()
+  const saved = await call(boss, 'updateSettings', { settings: 'search-tracking', changes: { siteName: 'Emirate Hub test' } })
+  expect(saved.isError, String(saved.value)).toBe(false)
+  expect((await cms.payload.findGlobal({ slug: 'search-tracking', overrideAccess: true })).siteName).toBe('Emirate Hub test')
+  const log = await cms.payload.find({ collection: 'action-log', where: { area: { equals: 'Search and tracking' } }, overrideAccess: true, sort: '-createdAt', limit: 1 })
+  expect(log.docs[0].person).toBe('Boss (boss@example.com) via Claude')
+})
+
+it('REQ-093: tracking IDs and ownership codes can’t be read or changed through Claude, and survive other changes', async () => {
+  await searchTrackingReady({ googleCode: 'google-code-1234567', tagManager: { on: true, code: 'GTM-ABC1234' }, pixel: { on: true, code: '123456789012345' } })
+  const boss = (await connect('boss')).access_token
+  const read = JSON.stringify((await call(boss, 'getSettings', { settings: 'search-tracking' })).value)
+  const described = JSON.stringify((await call(boss, 'getSettings', { settings: 'search-tracking', describe: true })).value)
+  for (const secret of ['googleCode', 'bingCode', 'tagManager', 'analytics', 'pixel', 'GTM-ABC1234', 'google-code-1234567']) {
+    expect(read, secret).not.toContain(secret)
+    expect(described, secret).not.toContain(secret)
+  }
+  for (const changes of [{ pixel: { on: false } }, { googleCode: 'x' }, { tagManager: { code: 'GTM-EVIL123' } }]) {
+    const res = await call(boss, 'updateSettings', { settings: 'search-tracking', changes })
+    expect(res.isError).toBe(true)
+    expect(String(res.value)).toContain('only be changed in the admin')
+  }
+  expect((await call(boss, 'updateSettings', { settings: 'search-tracking', changes: { defaultTitle: 'Business setup in the UAE' } })).isError).toBe(false)
+  const after = await cms.payload.findGlobal({ slug: 'search-tracking', overrideAccess: true })
+  expect(after).toMatchObject({ googleCode: 'google-code-1234567', tagManager: { on: true, code: 'GTM-ABC1234' }, pixel: { on: true, code: '123456789012345' }, defaultTitle: 'Business setup in the UAE' })
+})
