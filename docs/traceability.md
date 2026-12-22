@@ -72,7 +72,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-086 | 0031 | #257, #258, #264 | #265, #266 | – | `cms/mcp-oauth-rules.spec.ts` › REQ-086, `cms/mcp-connector.spec.ts` › REQ-086, Manual: the whole sign-in over HTTP against a release-style build (#266) | Accepted |
 | REQ-087 | 0031 | #257, #259, #260 | #265, #266, #267 | – | `cms/mcp-connector.spec.ts` › REQ-087 | Accepted |
 | REQ-088 | 0031 | #257, #260, #261 | #265, #268, #269 | – | `cms/mcp-connector.spec.ts` › REQ-088, `cms/mcp-content-rules.spec.ts` › REQ-088 | Accepted |
-| REQ-089 | 0031 | #257, #262 | #265 | – | – | Accepted |
-| REQ-090 | 0031 | #257, #262 | #265 | – | – | Accepted |
+| REQ-089 | 0031 | #257, #262 | #265, #270 | – | `cms/mcp-connector.spec.ts` › REQ-089, `cms/mcp-content-rules.spec.ts` › REQ-089 | Accepted |
+| REQ-090 | 0031 | #257, #262 | #265, #270 | – | `cms/mcp-connector.spec.ts` › REQ-090 | Accepted |
 | REQ-091 | 0031 | #257, #259 | #265, #266, #267 | – | `cms/mcp-connector.spec.ts` › REQ-091, `cms/action-log-claude.spec.ts` › REQ-091 | Accepted |
 | REQ-092 | 0031 | #257, #258, #263 | #265, #266 | – | `cms/mcp-oauth-rules.spec.ts` › REQ-092, `cms/mcp-connector.spec.ts` › REQ-092, `cms/mcp-off.spec.ts` › REQ-092 | Accepted |
