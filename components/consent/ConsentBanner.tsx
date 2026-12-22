@@ -28,8 +28,10 @@ export default function ConsentBanner() {
   const t = useSiteText()?.cookieBanner;
   const answered = consent === "yes" || consent === "no";
   const [reopened, setOpen] = useState(false);
-  // Shown once the browser knows there is no answer yet, or when "Cookie settings" asks.
-  const open = consent === null || reopened;
+  // #252: part of the page made in advance, so it shows with the page and not after the scripts load. A visitor who
+  // already answered never sees it: an inline script in the layout hides it before the first paint (see
+  // `consentScript`), and once the browser has read the answer it is gone. "Cookie settings" opens it again.
+  const open = !answered || reopened;
   const first = useRef<HTMLButtonElement>(null);
   const box = useRef<HTMLElement>(null);
 
@@ -69,6 +71,8 @@ export default function ConsentBanner() {
   return (
     <section
       ref={box}
+      data-consent-banner=""
+      data-reopened={reopened ? "" : undefined}
       role="dialog"
       aria-labelledby="consent-title"
       aria-describedby="consent-text"

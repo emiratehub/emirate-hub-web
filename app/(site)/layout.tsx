@@ -12,7 +12,7 @@ import PreviewBar from "@/components/common/PreviewBar";
 import { getGlobalSeo, getLegalPages, getPosts, getSettings, isPreviewing } from "@/src/web/content";
 import { brandIcons, siteMetadata, siteUrl } from "@/src/web/seo";
 import { brandStyle } from "@/src/web/brand";
-import { trackingIds } from "@/src/web/consent";
+import { consentScript, trackingIds } from "@/src/web/consent";
 import { siteData } from "@/src/web/site";
 import { businessSchema, webSiteSchema } from "@/src/web/schema";
 
@@ -60,6 +60,8 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
+      // #252: consentScript marks the page before React starts, so React mustn't treat that as a mismatch.
+      suppressHydrationWarning
       className={`${inter.variable} h-full antialiased bg-black`}
       style={brandStyle(settings.brand) as React.CSSProperties}
     >
@@ -67,6 +69,7 @@ export default async function RootLayout({
         <meta name="theme-color" content="#000000" />
         <meta name="apple-mobile-web-app-capable" content="yes" />
         <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+        <script dangerouslySetInnerHTML={{ __html: consentScript }} />
 
       </head>
       <body className="min-h-full flex flex-col bg-white">

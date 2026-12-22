@@ -10,6 +10,12 @@ export const TRACKING_COOKIES = ['_ga', '_gid', '_gat', '_gcl_au', '_fbp', '_fbc
 export type Consent = 'yes' | 'no'
 export type TrackingIds = { tagManager: string | null; analytics: string | null; pixel: string | null }
 
+/**
+ * #252: runs before the first paint. When the visitor has already answered, it marks the page so CSS hides the
+ * banner made in advance, and it never flashes up.
+ */
+export const consentScript = `if(/(?:^|; )${CONSENT_COOKIE}=(?:yes|no)(?:;|$)/.test(document.cookie))document.documentElement.dataset.consent="answered"`
+
 export const readConsent = (value: string | undefined | null): Consent | null => (value === 'yes' || value === 'no' ? value : null)
 
 // Each ID ends up inside a script, so only its usual form is accepted.

@@ -1,6 +1,6 @@
 import { expect, it } from 'vitest'
 
-import { CONSENT_MAX_AGE, TRACKING_COOKIES, readConsent, trackingFor, trackingIds } from '../../../src/web/consent'
+import { CONSENT_MAX_AGE, TRACKING_COOKIES, consentScript, readConsent, trackingFor, trackingIds } from '../../../src/web/consent'
 
 const settings = {
   tagManager: { on: true, code: 'gtm-ab12cd' },
@@ -49,4 +49,22 @@ it('REQ-053: an ID that is not in its usual form is ignored, so it can never add
 
 it('REQ-053: "Reject" clears the usual Google and Meta cookies', () => {
   expect(TRACKING_COOKIES).toEqual(expect.arrayContaining(['_ga', '_gid', '_gat', '_gcl_au', '_fbp', '_fbc']))
+})
+
+// #252: the inline script that hides the banner made in advance, run against a made-up page.
+const marks = (cookie: string) => {
+  const documentElement = { dataset: {} as Record<string, string> }
+  new Function('document', consentScript)({ cookie, documentElement })
+  return documentElement.dataset.consent
+}
+
+it('REQ-053 (#252): a visitor who answered gets the page marked before the first paint, so the banner never flashes', () => {
+  expect(marks('eh-consent=yes')).toBe('answered')
+  expect(marks('a=1; eh-consent=no')).toBe('answered')
+  expect(marks('eh-consent=no; b=2')).toBe('answered')
+})
+
+it('REQ-053 (#252): with no answer, or something else in the cookie, the page is not marked and the banner shows', () => {
+  for (const cookie of ['', 'a=1', 'eh-consent=maybe', 'eh-consent=yesno', 'my-eh-consent=yes', 'eh-consent-x=yes'])
+    expect(marks(cookie), cookie).toBeUndefined()
 })
