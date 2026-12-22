@@ -1,6 +1,7 @@
 import type { TypedUser } from 'payload'
 
 import { underKeyLimit } from '../oauth/limits'
+import { checkTools } from './check'
 import { contentTools } from './content'
 import { log, refuse, text, type Tool } from './kit'
 import { previewTools } from './preview'
@@ -52,6 +53,7 @@ const tools: Tool[] = [
   ...settingsTools,
   ...versionTools,
   ...previewTools,
+  ...checkTools,
 ]
 
 /** Every tool, with the role check repeated when it runs, a per-person limit (ADR-0031 P22), and errors as words. */

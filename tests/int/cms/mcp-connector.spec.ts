@@ -535,3 +535,16 @@ it('REQ-095: Claude gives the same preview link as the admin’s Preview button'
   expect(((await call(access_token, 'getPreviewLink', { page: 'about' })).value as unknown as { link: string }).link).toBe(`${SITE}/preview?path=%2Fabout`)
   expect((await call(access_token, 'getPreviewLink', { list: 'redirects', id: 'x' })).value).toContain('no page to preview')
 })
+
+it('REQ-096: the check runs through Claude, warns only, and nothing is blocked', async () => {
+  const { access_token } = await connect('ed')
+  const id = (await call(access_token, 'createItem', { list: 'services', data: { title: 'Half ready', type: 'main', position: 8 } })).value.id as string
+  const result = (await call(access_token, 'checkContent', { list: 'services', id })).value as unknown as { warnings: string[]; googleTitle: string }
+  expect(result.googleTitle).toContain('Half ready')
+  expect(result.warnings, JSON.stringify(result.warnings)).toContainEqual(expect.stringMatching(/^Required and empty, so publishing will be refused: .*tag/))
+  // A warning never stops anything: a complete service with a short description still publishes.
+  const ready = await readyService('Short description')
+  const readyWarnings = (await call(access_token, 'checkContent', { list: 'services', id: ready })).value.warnings as unknown as string[]
+  expect(readyWarnings, JSON.stringify(readyWarnings)).toContainEqual(expect.stringMatching(/only 1 characters/))
+  expect((await call(access_token, 'publish', { list: 'services', id: ready })).isError).toBe(false)
+})
