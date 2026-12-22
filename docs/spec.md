@@ -237,7 +237,7 @@ All were **Accepted** by the owner on 14 December 2026. "Test" means an automate
 | REQ-069 | Published pictures load when the database is down. Pictures used only in drafts stay private | Test |
 | REQ-070 | Pages are ready-made and rebuilt when anything is published. After a release, every sitemap page is opened once automatically | Test |
 | REQ-071 | Browsers keep pictures for a year, and a replaced picture gets a new address | Test |
-| REQ-072 | Each picture place has optional phone and tablet pictures. Uploads become WebP copies at 480, 768, 1280 and 1920 px, uploads wider than 2560 px are scaled down, the focus point stays in view, and phone and tablet pictures use the main alt text unless they have their own | Test |
+| REQ-072 | Each picture place has optional phone and tablet pictures. Uploads become WebP copies at 480, 768, 1080 (owner, 22 December 2026, #251), 1280 and 1920 px, uploads wider than 2560 px are scaled down, the focus point stays in view, and phone and tablet pictures use the main alt text unless they have their own | Test |
 | REQ-073 | robots.txt lets search engines in on the live site only. Its safety rules are fixed, and admins can add addresses to keep out | Test |
 | REQ-074 | Every page and item has "Show in sitemap". Hidden ones are left out, and the sitemap updates on publish | Test |
 | REQ-075 | Site-wide search settings (default sharing picture, title ending, default description, X account, Google and Bing ownership codes) are editable, and every page has a canonical address with an optional override | Test |
