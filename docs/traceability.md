@@ -28,7 +28,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-022 | 0014, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-022, `import/review.spec.ts` › REQ-022 | Done |
 | REQ-023 | 0005, 0026 | #88, #89, #244, #245 | #105, #246, #247 | – | `web/services.spec.ts` › REQ-023, `hover-colours.spec.ts` › REQ-023, Manual: no social heading when Company details has no accounts (#247) | Done |
 | REQ-024 | 0015, 0025 | #65, #68, #76, #70 | #71, #74, #78, #79 | – | `import/snapshot.spec.ts` › REQ-024, `import/lists.spec.ts` › REQ-024, `import/review.spec.ts` › REQ-024 | Done |
-| REQ-030 | 0005, 0026 | #87, #89, #201 | #102 | – | `web/seo.spec.ts` › REQ-030 | Done |
+| REQ-030 | 0005, 0026 | #87, #89, #201, #291 | #102, #292 | – | `web/seo.spec.ts` › REQ-030, `search.spec.ts` › REQ-030 | Done |
 | REQ-031 | 0005, 0026 | #17, #87, #89 | #26, #102 | – | `redirects.spec.ts` › REQ-031, `web/seo.spec.ts` › REQ-031 | Done |
 | REQ-032 | 0005, 0021, 0026, 0029 | #87, #89, #201 | #102 | – | `web/seo.spec.ts` › REQ-032 | Done |
 | REQ-040 | 0002, 0019 | – | – | – | – | Accepted |
@@ -55,7 +55,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-069 | 0029, 0030 | #126, #225 | #127 | – | `web/pictures.spec.ts` › REQ-069, `cms/s3-storage.spec.ts` › REQ-069, `cms/s3-off.spec.ts` › REQ-069 | Done |
 | REQ-070 | 0029 | #130, #155, #157 | #131, #156, #158 | – | `web/warm.spec.ts` › REQ-070, `ready-made.spec.ts` › REQ-070, `web/known.spec.ts` › REQ-070 | Done |
 | REQ-071 | 0029 | #126 | #127 | – | `web/pictures.spec.ts` › REQ-071 | Done |
-| REQ-072 | 0029 | #128, #203, #251 | #129, #255 | – | `cms/picture-sizes.spec.ts` › REQ-072, `cms/missing-sizes.spec.ts` › REQ-072, `web/picture-sources.spec.ts` › REQ-072, `pictures.spec.ts` › REQ-072 | Done |
+| REQ-072 | 0029 | #128, #203, #251, #291 | #129, #255, #292 | – | `cms/picture-sizes.spec.ts` › REQ-072, `cms/missing-sizes.spec.ts` › REQ-072, `web/picture-sources.spec.ts` › REQ-072, `pictures.spec.ts` › REQ-072 | Done |
 | REQ-073 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-073, `search.spec.ts` › REQ-073 | Done |
 | REQ-074 | 0029 | #140 | #141 | – | `web/seo.spec.ts` › REQ-074 | Done |
 | REQ-075 | 0029 | #140, #174 | #141, #175 | – | `web/seo.spec.ts` › REQ-075, `search.spec.ts` › REQ-075 | Done |

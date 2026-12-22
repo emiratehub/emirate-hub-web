@@ -123,6 +123,7 @@ export default function AdditionalServices({ data }: AdditionalServicesProps) {
                       className="group/btn w-full py-3 px-5 rounded-xl font-semibold text-xs tracking-wider uppercase border border-gray-200 group-hover:border-primary text-gray-700 group-hover:text-primary hover:bg-primary hover:text-white! transition-all duration-300 flex items-center justify-center gap-2 cursor-pointer shadow-xs active:scale-[0.98]"
                     >
                       <span>{item.buttonText}</span>
+                      <span className="sr-only"> {serviceTitle}</span>
                       <FiArrowRight className="w-3.5 h-3.5 group-hover/btn:translate-x-1 transition-transform duration-300 ease-in-out" />
                     </Link>
                   );

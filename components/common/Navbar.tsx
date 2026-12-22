@@ -232,6 +232,8 @@ export default function Navbar({ data }: NavbarProps) {
                 <Link href="/" onClick={() => setIsMobileMenuOpen(false)} className="inline-flex justify-start items-center">
                   {data.logo && <SitePicture picture={data.logo}
                     priority
+                    // #291: the widths below, so a phone loads the small copy, not one as wide as the screen.
+                    sizes="(min-width: 1536px) 320px, (min-width: 1280px) 288px, (min-width: 640px) 240px, 208px"
                     className="h-auto w-52 sm:w-60 md:w-60 lg:w-60 xl:w-72 2xl:w-80 max-h-17.5 sm:max-h-18 lg:max-h-15 cursor-pointer object-contain object-left"
                   />}
                 </Link>

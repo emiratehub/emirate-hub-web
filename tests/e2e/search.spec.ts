@@ -35,3 +35,15 @@ test('REQ-080: a listed address redirects', async ({ page }) => {
   await page.goto('/sample-old-page')
   await expect(page).toHaveURL(/\/about$/)
 })
+
+test('REQ-030 (#291): no link on the main pages is only "Read more" or "Learn more": each names where it goes', async ({ page }) => {
+  for (const path of ['/', '/services', '/services/company-setup', '/blog']) {
+    await page.goto(path)
+    const vague = await page.locator('a[href]').evaluateAll((links) =>
+      links
+        .map((link) => (link.textContent ?? '').replace(/\s+/g, ' ').trim())
+        .filter((words) => /^(read more|learn more|more|click here|here|choose|read article)$/i.test(words)),
+    )
+    expect(vague, path).toEqual([])
+  }
+})

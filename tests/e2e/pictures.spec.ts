@@ -32,3 +32,14 @@ test('REQ-072: the hero sends no picture wider than the screen needs', async ({ 
   // Every sample picture is 1200 px wide, with 480 and 768 px WebP copies. A phone never needs the original.
   expect(loaded.filter((path) => !path.endsWith('.webp'))).toEqual([])
 })
+
+test('REQ-072 (#291): the header and footer logos load a copy sized to the logo, not to the screen', async ({ page }) => {
+  // On a wide screen the logo is at most 320 px wide, so the 480 px copy is enough. Before #291 it loaded the original.
+  await page.setViewportSize({ width: 1440, height: 900 })
+  await page.goto('/')
+  const header = page.locator('nav img').first()
+  await expect.poll(() => header.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/-480x\d+\.webp$/)
+  const footer = page.locator('footer img').first()
+  await footer.scrollIntoViewIfNeeded()
+  await expect.poll(() => footer.evaluate((img: HTMLImageElement) => img.currentSrc)).toMatch(/-480x\d+\.webp$/)
+})
