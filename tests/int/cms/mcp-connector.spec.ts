@@ -1,0 +1,168 @@
+import { createHash } from 'node:crypto'
+
+import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
+
+import { resetLimits } from '../../../src/cms/mcp/oauth/limits'
+import { type Cms, startCms } from './helpers'
+
+// REQ-086, REQ-091, REQ-092 (ADR-0031): the connector's whole sign-in, as Claude goes through it, against a real CMS.
+const SITE = 'http://localhost:3000'
+const CALLBACK = 'https://claude.ai/api/mcp/auth_callback'
+const PASSWORD = 'three camels at sunset'
+const verifier = 'v'.repeat(50)
+const challenge = createHash('sha256').update(verifier).digest('base64url')
+
+let cms: Cms
+beforeAll(async () => {
+  process.env.MCP_ENABLED = '1'
+  process.env.SITE_URL = SITE
+  cms = await startCms()
+  for (const [name, role] of [['Boss', 'admin'], ['Ed', 'editor']] as const)
+    await cms.payload.create({ collection: 'users', data: { email: `${name.toLowerCase()}@example.com`, password: PASSWORD, name, role } })
+})
+afterAll(async () => {
+  await cms?.stop()
+  delete process.env.MCP_ENABLED
+  delete process.env.SITE_URL
+})
+beforeEach(() => resetLimits())
+
+const post = (path: string, body: string, headers: Record<string, string> = {}) =>
+  cms.request(`/api${path}`, { method: 'POST', headers: { 'content-type': 'application/x-www-form-urlencoded', ...headers }, body })
+const json = (path: string, body: unknown, headers: Record<string, string> = {}) =>
+  cms.request(`/api${path}`, { method: 'POST', headers: { 'content-type': 'application/json', ...headers }, body: JSON.stringify(body) })
+const signIn = async (who: string) => (await (await json('/users/login', { email: `${who}@example.com`, password: PASSWORD })).json()).token as string
+
+const register = async () => (await (await json('/oauth/register', { client_name: 'Claude', redirect_uris: [CALLBACK] })).json()).client_id as string
+
+const authorizeQuery = (clientId: string) =>
+  new URLSearchParams({ response_type: 'code', client_id: clientId, redirect_uri: CALLBACK, code_challenge: challenge, code_challenge_method: 'S256', state: 'st' })
+
+/** Goes through the consent page as `who`, and returns the one-time code. */
+const approve = async (clientId: string, who: string) => {
+  const jwt = await signIn(who)
+  const q = authorizeQuery(clientId)
+  const page = await (await cms.request(`/api/oauth/authorize?${q}`, { headers: { authorization: `JWT ${jwt}` } })).text()
+  const consent = page.match(/name="consent" value="([^"]+)"/)?.[1]
+  expect(consent, 'consent page').toBeTruthy()
+  q.set('consent', consent!)
+  q.set('action', 'allow')
+  const res = await post('/oauth/authorize', q.toString(), { authorization: `JWT ${jwt}` })
+  expect(res.status).toBe(303)
+  const back = new URL(res.headers.get('location')!)
+  expect(back.origin + back.pathname).toBe(CALLBACK)
+  expect(back.searchParams.get('state')).toBe('st')
+  return back.searchParams.get('code')!
+}
+
+const exchange = async (fields: Record<string, string>) => {
+  const res = await post('/oauth/token', new URLSearchParams(fields).toString())
+  return { status: res.status, body: await res.json() }
+}
+const connect = async (who: string) => {
+  const clientId = await register()
+  const code = await approve(clientId, who)
+  const { body } = await exchange({ grant_type: 'authorization_code', code, client_id: clientId, redirect_uri: CALLBACK, code_verifier: verifier })
+  return { clientId, ...body } as { clientId: string; access_token: string; refresh_token: string }
+}
+
+/** One MCP call, the way Claude sends it. The answer comes back as a server-sent event or plain JSON. */
+const mcp = async (token: string | null, method: string, params: object = {}) => {
+  const res = await json('/mcp', { jsonrpc: '2.0', id: 1, method, params }, {
+    accept: 'application/json, text/event-stream',
+    ...(token ? { authorization: `Bearer ${token}` } : {}),
+  })
+  const raw = await res.text()
+  const data = raw.includes('data: ') ? raw.split('\n').find((l) => l.startsWith('data: '))!.slice(6) : raw
+  return { status: res.status, headers: res.headers, body: data ? JSON.parse(data) : null }
+}
+
+it('REQ-086: Claude registers, the person approves with their CMS login, and Claude gets tokens for the one scope', async () => {
+  const clientId = await register()
+  expect(clientId).toMatch(/^mcp_/)
+  // Not signed in yet: off to the CMS login, which comes back here.
+  const res = await cms.request(`/api/oauth/authorize?${authorizeQuery(clientId)}`)
+  expect(res.status).toBe(303)
+  expect(res.headers.get('location')).toMatch(/^\/admin\/login\?redirect=%2Fapi%2Foauth%2Fauthorize/)
+
+  const code = await approve(clientId, 'ed')
+  const wrong = await exchange({ grant_type: 'authorization_code', code, client_id: clientId, redirect_uri: CALLBACK, code_verifier: 'w'.repeat(50) })
+  expect(wrong.status).toBe(400)
+  // A code works once, even after a failed try.
+  const again = await exchange({ grant_type: 'authorization_code', code, client_id: clientId, redirect_uri: CALLBACK, code_verifier: verifier })
+  expect(again.body.error).toBe('invalid_grant')
+
+  const tokens = await connect('ed')
+  expect(tokens).toMatchObject({ scope: 'content' })
+  expect(tokens.access_token).toBeTruthy()
+})
+
+it('REQ-086: registration refuses addresses that are not Claude or this computer', async () => {
+  const res = await json('/oauth/register', { redirect_uris: ['https://evil.example/cb'] })
+  expect(res.status).toBe(400)
+})
+
+it('REQ-086, REQ-087: with a token, Claude sees the tools for the person and calls them as that person', async () => {
+  const { access_token } = await connect('ed')
+  const list = await mcp(access_token, 'tools/list')
+  expect(list.body.result.tools.map((t: { name: string }) => t.name)).toEqual(['myClaudeAccess'])
+  const call = await mcp(access_token, 'tools/call', { name: 'myClaudeAccess', arguments: {} })
+  expect(JSON.parse(call.body.result.content[0].text)).toMatchObject({ signedInAs: 'Ed', role: 'editor' })
+})
+
+it('REQ-086: without a valid token, the connector answers 401 and says where to sign in', async () => {
+  for (const token of [null, 'made-up']) {
+    const res = await mcp(token, 'tools/list')
+    expect(res.status).toBe(401)
+    expect(res.headers.get('www-authenticate')).toContain(`resource_metadata="${SITE}/.well-known/oauth-protected-resource/api/mcp"`)
+  }
+})
+
+it('REQ-091: refresh tokens rotate, and a used one presented again cuts the connection off', async () => {
+  const first = await connect('boss')
+  const next = await exchange({ grant_type: 'refresh_token', refresh_token: first.refresh_token, client_id: first.clientId })
+  expect(next.status).toBe(200)
+  expect((await mcp(first.access_token, 'tools/list')).status).toBe(401)
+  expect((await mcp(next.body.access_token, 'tools/list')).status).toBe(200)
+
+  const replay = await exchange({ grant_type: 'refresh_token', refresh_token: first.refresh_token, client_id: first.clientId })
+  expect(replay.body.error).toBe('invalid_grant')
+  expect((await mcp(next.body.access_token, 'tools/list')).status).toBe(401)
+})
+
+it('REQ-091: a revoked connection stops at once and cannot be brought back', async () => {
+  const { access_token, clientId } = await connect('boss')
+  const { docs } = await cms.payload.find({ collection: 'oauth-tokens', where: { clientId: { equals: clientId } }, overrideAccess: true })
+  const row = docs[0]
+  await cms.payload.update({ collection: 'oauth-tokens', id: row.id, data: { revoked: true }, overrideAccess: true })
+  expect((await mcp(access_token, 'tools/list')).status).toBe(401)
+  const back = await cms.payload.update({ collection: 'oauth-tokens', id: row.id, data: { revoked: false }, overrideAccess: true })
+  expect(back.revoked).toBe(true)
+})
+
+it('REQ-091: removing the account role ends its connections on the next refresh', async () => {
+  const tokens = await connect('ed')
+  const { docs } = await cms.payload.find({ collection: 'users', where: { email: { equals: 'ed@example.com' } }, overrideAccess: true })
+  await cms.payload.db.updateOne({ collection: 'users', where: { id: { equals: docs[0].id } }, data: { role: null } })
+  expect((await mcp(tokens.access_token, 'tools/list')).status).toBe(401)
+  const refresh = await exchange({ grant_type: 'refresh_token', refresh_token: tokens.refresh_token, client_id: tokens.clientId })
+  expect(refresh.body.error).toBe('invalid_grant')
+  await cms.payload.db.updateOne({ collection: 'users', where: { id: { equals: docs[0].id } }, data: { role: 'editor' } })
+})
+
+it('REQ-092: the sign-in limits too many registrations from one address', async () => {
+  const codes = []
+  for (let i = 0; i < 11; i++) codes.push((await json('/oauth/register', { redirect_uris: [CALLBACK] }, { 'x-forwarded-for': '7.7.7.7' })).status)
+  expect(codes.slice(0, 10).every((c) => c === 201)).toBe(true)
+  expect(codes[10]).toBe(429)
+})
+
+it('REQ-091: the sign-in lists are closed to the API, and the hashes never show', async () => {
+  await connect('ed')
+  const boss = await signIn('boss')
+  for (const list of ['oauth-clients', 'oauth-codes'])
+    expect((await cms.request(`/api/${list}`, { headers: { authorization: `JWT ${boss}` } })).status, list).toBe(403)
+  const rows = await (await cms.request('/api/oauth-tokens', { headers: { authorization: `JWT ${boss}` } })).json()
+  expect(rows.docs.length).toBeGreaterThan(0)
+  for (const row of rows.docs) expect(row.accessHash ?? row.refreshHash ?? row.previousRefreshHash).toBeUndefined()
+})

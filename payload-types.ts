@@ -32,6 +32,9 @@ export interface Config {
     'import-records': ImportRecord;
     users: User;
     'action-log': ActionLog;
+    'oauth-clients': OauthClient;
+    'oauth-codes': OauthCode;
+    'oauth-tokens': OauthToken;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -52,6 +55,9 @@ export interface Config {
     'import-records': ImportRecordsSelect<false> | ImportRecordsSelect<true>;
     users: UsersSelect<false> | UsersSelect<true>;
     'action-log': ActionLogSelect<false> | ActionLogSelect<true>;
+    'oauth-clients': OauthClientsSelect<false> | OauthClientsSelect<true>;
+    'oauth-codes': OauthCodesSelect<false> | OauthCodesSelect<true>;
+    'oauth-tokens': OauthTokensSelect<false> | OauthTokensSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -629,6 +635,66 @@ export interface ActionLog {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauth-clients".
+ */
+export interface OauthClient {
+  id: string;
+  clientId: string;
+  clientName?: string | null;
+  redirectUris:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  lastUsedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauth-codes".
+ */
+export interface OauthCode {
+  id: string;
+  codeHash: string;
+  clientId: string;
+  user: string | User;
+  redirectUri: string;
+  codeChallenge: string;
+  expiresAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Claude apps signed in to this site, one row per connection. Tick "Revoked" and save to disconnect one. Removing an account, or its Claude access, also cuts it off.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauth-tokens".
+ */
+export interface OauthToken {
+  id: string;
+  accessHash: string;
+  refreshHash: string;
+  previousRefreshHash?: string | null;
+  clientId: string;
+  clientName?: string | null;
+  user: string | User;
+  lastUsedAt?: string | null;
+  accessExpiresAt: string;
+  refreshExpiresAt: string;
+  /**
+   * Disconnects this Claude app now. It has to sign in again to reconnect.
+   */
+  revoked?: boolean | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -782,6 +848,18 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'users';
         value: string | User;
+      } | null)
+    | ({
+        relationTo: 'oauth-clients';
+        value: string | OauthClient;
+      } | null)
+    | ({
+        relationTo: 'oauth-codes';
+        value: string | OauthCode;
+      } | null)
+    | ({
+        relationTo: 'oauth-tokens';
+        value: string | OauthToken;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1190,6 +1268,50 @@ export interface ActionLogSelect<T extends boolean = true> {
         id?: T;
       };
   expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauth-clients_select".
+ */
+export interface OauthClientsSelect<T extends boolean = true> {
+  clientId?: T;
+  clientName?: T;
+  redirectUris?: T;
+  lastUsedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauth-codes_select".
+ */
+export interface OauthCodesSelect<T extends boolean = true> {
+  codeHash?: T;
+  clientId?: T;
+  user?: T;
+  redirectUri?: T;
+  codeChallenge?: T;
+  expiresAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "oauth-tokens_select".
+ */
+export interface OauthTokensSelect<T extends boolean = true> {
+  accessHash?: T;
+  refreshHash?: T;
+  previousRefreshHash?: T;
+  clientId?: T;
+  clientName?: T;
+  user?: T;
+  lastUsedAt?: T;
+  accessExpiresAt?: T;
+  refreshExpiresAt?: T;
+  revoked?: T;
   updatedAt?: T;
   createdAt?: T;
 }

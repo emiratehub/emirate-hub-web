@@ -123,7 +123,8 @@ beforeAll(async () => {
 })
 afterAll(() => cms?.stop())
 
-const ours = (entity: { slug: string }) => !entity.slug.startsWith('payload-')
+// Payload's own lists, and the Claude connector's sign-in lists, whose access `mcp-connector.spec.ts` proves (ADR-0031).
+const ours = (entity: { slug: string }) => !entity.slug.startsWith('payload-') && !entity.slug.startsWith('oauth-')
 
 it('every list and page is in the table', () => {
   const { collections, globals } = cms.payload.config
