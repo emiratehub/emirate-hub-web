@@ -30,3 +30,40 @@ REQ-056, issue #227. Done on 22 December 2026 against staging (`v2026.12.22-6`),
 
 - No backups (owner, Q99). If the Atlas database is lost, the content comes back only from the saved copy on the server.
 - The form has no spam check yet (owner, 22 December 2026).
+
+# Claude connector review (Phase 9)
+
+REQ-092, issue #263, ADR-0031 P23. Done on 22 December 2026 against the code on `main` after Tasks 1 to 5 (#266 to #270), and a release-style build with `MCP_ENABLED=1`. The connector stays off on the live site until the owner picks below and says go.
+
+## Checked and fine
+
+- **Off means gone:** without `MCP_ENABLED=1`, `/api/mcp`, `/api/oauth/*` and the `.well-known` addresses answer 404 (`cms/mcp-off.spec.ts`).
+- **Sign-in:**
+  - only the PKCE S256 flow; codes work once and last 60 seconds
+  - redirects go only to Claude's callback or a loopback address
+  - approval uses the normal CMS login, and Payload only accepts that login from the site itself or a top-level browser visit, so another site can't approve in someone's name
+  - the approval form is tied to the person and the exact request
+  - the consent page can't be framed (`frame-ancestors 'self'`)
+- **Tokens:**
+  - stored only as keyed hashes
+  - access tokens last 1 hour; refresh tokens last 30 days and change on every use
+  - a reused refresh token ends the whole connection
+  - revoking, switching off Claude access, or losing the CMS role stops the next request
+- **Who can do what:**
+  - every tool runs as the person with the CMS's normal rules (`overrideAccess: false`), so it can't do anything the person couldn't do in the admin
+  - settings, accounts, lead statuses, enquiries and picture uploads have no tools
+  - there's no tool that deletes for good, and `deletedAt` is dropped from changes
+- **Order of checks:** the token is checked before the request body is read, so only a working connection reaches the tool code.
+- **Traces:** changes appear in the action log as "… via Claude". The server log records person, tool, item and result, never the content.
+- **App limits** per address: registration 10 an hour, approval 30 a minute, tokens 60 a minute; at most 1,000 registered clients. Tool calls: 60 a minute per person.
+
+## Findings
+
+| # | Finding | Risk | Proposed fix | Owner pick |
+|---|---|---|---|---|
+| S6 | The plugin's helper library (`mcp-handler`) pinned an old MCP SDK (1.26.0) with 6 published advisories. Two matter here: one large request could use up memory, and request size wasn't limited. | High on paper; only reachable with a working connection | Use the fixed SDK 1.32.0 for it (`overrides` in `package.json`). All tests and the HTTP check pass with it. | Fixed in this PR |
+| S7 | `zod` 3 can use up memory checking a very large list (GHSA-mrhx-c7xc-m3w5). There's no fix for version 3, and the plugin needs version 3. `@hono/node-server` has a moderate advisory in a file-serving feature that isn't used. | Low: only reachable with a working connection | nginx limit of 1 MB per request on `/api/mcp` and `/api/oauth/`, and accept the rest until the plugin moves to zod 4 | Fix the 1 MB cap; accept the rest (owner, 22 December 2026) |
+| S8 | The app's limits are kept in memory, so they reset when a release goes live. nginx has no limit on the connector's addresses yet. | Low | nginx limits like the sign-in one (S3): `/api/oauth/` 30 a minute per address, `/api/mcp` 120 a minute | Fix (owner, 22 December 2026) |
+| S9 | Loopback redirects (`http://127.0.0.1:…`) are allowed so Claude Code can connect. | Low: PKCE and the person's own approval are still needed | Keep. Or allow only Claude's own callback (claude.ai, desktop and mobile apps) | Keep (owner, 22 December 2026) |
+| S10 | A connection can do everything the person can, including publishing (Q107). A stolen refresh token would work for up to 30 days. | Medium, by choice | Accept: hashed storage, rotation with reuse detection, the Claude connections list for revoking, the per-person switch and the action log | Accepted risk (owner, 22 December 2026) |
+| S11 | Claude reads website content. Text written into a post could try to give Claude instructions. | Low: only staff write content, and enquiries and the CRM can't be reached | Accept | Accepted risk (owner, 22 December 2026) |
