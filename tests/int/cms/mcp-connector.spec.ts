@@ -548,3 +548,63 @@ it('REQ-096: the check runs through Claude, warns only, and nothing is blocked',
   expect(readyWarnings, JSON.stringify(readyWarnings)).toContainEqual(expect.stringMatching(/only 1 characters/))
   expect((await call(access_token, 'publish', { list: 'services', id: ready })).isError).toBe(false)
 })
+
+const problems = async () => (await cms.payload.find({ collection: 'mcp-problems', sort: '-createdAt', limit: 50, overrideAccess: true })).docs
+const clearProblems = () => cms.payload.db.deleteMany({ collection: 'mcp-problems', where: {} })
+
+it('REQ-097: a reused sign-in, a limit hit and an odd refusal are recorded; normal refusals and the version handshake are not', async () => {
+  await clearProblems()
+  const first = await connect('ed')
+  const { body: next } = await exchange({ grant_type: 'refresh_token', refresh_token: first.refresh_token, client_id: first.clientId })
+  await exchange({ grant_type: 'refresh_token', refresh_token: first.refresh_token, client_id: first.clientId })
+  const revoked = (await problems()).find((p) => p.event === 'Claude connection revoked')
+  expect(revoked?.person).toBe('Ed')
+  expect(revoked?.reason).toContain('refresh token reused')
+  expect(next.access_token).toBeTruthy()
+
+  const { access_token } = await connect('ed')
+  await clearProblems()
+  // Normal refusals: a missing field, a not-allowed list, the protocol version handshake.
+  await call(access_token, 'publish', { list: 'services', id: (await call(access_token, 'createItem', { list: 'services', data: { title: 'X', type: 'main', position: 1 } })).value.id })
+  await call(access_token, 'updateSettings', { settings: 'brand', changes: {} })
+  await json('/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/list' }, { accept: 'application/json, text/event-stream', authorization: `Bearer ${access_token}`, 'mcp-protocol-version': '2099-01-01' })
+  expect(await problems()).toEqual([])
+
+  // Broken JSON is answered at once (it used to hang), and only logged: anyone can send it.
+  const headers = { 'content-type': 'application/json', accept: 'application/json, text/event-stream', authorization: `Bearer ${access_token}` }
+  const broken = await cms.request('/api/mcp', { method: 'POST', headers, body: '{"broken": ' })
+  expect(broken.status).toBe(400)
+  expect((await broken.json()).error.code).toBe(-32700)
+  // Without a token the body isn't read: the answer is the sign-in challenge.
+  expect((await cms.request('/api/mcp', { method: 'POST', headers: { ...headers, authorization: '' }, body: '{"broken": ' })).status).toBe(401)
+  expect(await problems()).toEqual([])
+
+  // An odd refusal from someone signed in (JSON, but not JSON-RPC) and the per-person limit are recorded.
+  const secret = 'a private sentence that must stay out'
+  await cms.request('/api/mcp', { method: 'POST', headers, body: `{"not json-rpc": "${secret}"}` })
+  for (let i = 0; i < 61; i++) await call(access_token, 'myClaudeAccess')
+  const events = (await problems()).map((p) => p.event)
+  expect(events).toContain('Too many actions in a minute')
+  expect(events.some((e) => /^Request refused \(4\d\d\)$/.test(e))).toBe(true)
+  expect(JSON.stringify(await problems())).not.toContain(secret)
+})
+
+it('REQ-097: only admins see connector problems, on the dashboard and through the API', async () => {
+  await clearProblems()
+  const admin = await cms.payload.find({ collection: 'users', where: { email: { equals: 'boss@example.com' } }, overrideAccess: true })
+  const editor = await cms.payload.find({ collection: 'users', where: { email: { equals: 'ed@example.com' } }, overrideAccess: true })
+  const { ClaudeProblems } = await import('../../../src/cms/admin/ClaudeProblems')
+  expect(await ClaudeProblems({ payload: cms.payload, user: admin.docs[0] as never })).toBeNull() // None, nothing shows.
+  const { recordProblem } = await import('../../../src/cms/mcp/problems')
+  await recordProblem({ payload: cms.payload, user: null } as never, 'Tool publish failed', 'Database unavailable')
+  expect(JSON.stringify(await ClaudeProblems({ payload: cms.payload, user: admin.docs[0] as never }))).toContain('Database unavailable')
+  expect(await ClaudeProblems({ payload: cms.payload, user: editor.docs[0] as never })).toBeNull()
+  for (const who of ['ed', null]) {
+    const res = await cms.request('/api/mcp-problems', { headers: who ? { authorization: `JWT ${await signIn(who)}` } : {} })
+    expect([401, 403]).toContain(res.status)
+  }
+  const boss = await (await cms.request('/api/mcp-problems', { headers: { authorization: `JWT ${await signIn('boss')}` } })).json()
+  expect(boss.docs).toHaveLength(1)
+  const created = await cms.request('/api/mcp-problems', { method: 'POST', headers: { 'content-type': 'application/json', authorization: `JWT ${await signIn('boss')}` }, body: '{"event":"fake"}' })
+  expect(created.status).toBe(403)
+})

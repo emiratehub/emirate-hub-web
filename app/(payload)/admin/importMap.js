@@ -17,6 +17,7 @@ import { InlineToolbarFeatureClient as InlineToolbarFeatureClient_e70f5e05f09f93
 import { FixedToolbarFeatureClient as FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864 } from '@payloadcms/richtext-lexical/client'
 import { ContrastWarning as ContrastWarning_c2571a20e8de38350fa7c2fdcb9182f7 } from '../../../src/cms/fields/contrast-warning'
 import { FailedSchedules as FailedSchedules_c712cd0be4d57fa934b1273496add903 } from '../../../src/cms/admin/FailedSchedules'
+import { ClaudeProblems as ClaudeProblems_5e19f8ca2547c0ed6bf537fda425004b } from '../../../src/cms/admin/ClaudeProblems'
 import { CollectionCards as CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1 } from '@payloadcms/next/rsc'
 import { S3ClientUploadHandler as S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24 } from '@payloadcms/storage-s3/client'
 
@@ -41,6 +42,7 @@ export const importMap = {
   "@payloadcms/richtext-lexical/client#FixedToolbarFeatureClient": FixedToolbarFeatureClient_e70f5e05f09f93e00b997edb1ef0c864,
   "/src/cms/fields/contrast-warning#ContrastWarning": ContrastWarning_c2571a20e8de38350fa7c2fdcb9182f7,
   "/src/cms/admin/FailedSchedules#FailedSchedules": FailedSchedules_c712cd0be4d57fa934b1273496add903,
+  "/src/cms/admin/ClaudeProblems#ClaudeProblems": ClaudeProblems_5e19f8ca2547c0ed6bf537fda425004b,
   "@payloadcms/next/rsc#CollectionCards": CollectionCards_f9c02e79a4aed9a3924487c0cd4cafb1,
   "@payloadcms/storage-s3/client#S3ClientUploadHandler": S3ClientUploadHandler_f97aa6c64367fa259c5bc0567239ef24
 }

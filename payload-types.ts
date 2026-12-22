@@ -35,6 +35,7 @@ export interface Config {
     'oauth-clients': OauthClient;
     'oauth-codes': OauthCode;
     'oauth-tokens': OauthToken;
+    'mcp-problems': McpProblem;
     'payload-kv': PayloadKv;
     'payload-jobs': PayloadJob;
     'payload-locked-documents': PayloadLockedDocument;
@@ -58,6 +59,7 @@ export interface Config {
     'oauth-clients': OauthClientsSelect<false> | OauthClientsSelect<true>;
     'oauth-codes': OauthCodesSelect<false> | OauthCodesSelect<true>;
     'oauth-tokens': OauthTokensSelect<false> | OauthTokensSelect<true>;
+    'mcp-problems': McpProblemsSelect<false> | McpProblemsSelect<true>;
     'payload-kv': PayloadKvSelect<false> | PayloadKvSelect<true>;
     'payload-jobs': PayloadJobsSelect<false> | PayloadJobsSelect<true>;
     'payload-locked-documents': PayloadLockedDocumentsSelect<false> | PayloadLockedDocumentsSelect<true>;
@@ -699,6 +701,19 @@ export interface OauthToken {
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-problems".
+ */
+export interface McpProblem {
+  id: string;
+  event: string;
+  person?: string | null;
+  reason?: string | null;
+  expiresAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "payload-kv".
  */
 export interface PayloadKv {
@@ -864,6 +879,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'oauth-tokens';
         value: string | OauthToken;
+      } | null)
+    | ({
+        relationTo: 'mcp-problems';
+        value: string | McpProblem;
       } | null);
   globalSlug?: string | null;
   user: {
@@ -1317,6 +1336,18 @@ export interface OauthTokensSelect<T extends boolean = true> {
   accessExpiresAt?: T;
   refreshExpiresAt?: T;
   revoked?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "mcp-problems_select".
+ */
+export interface McpProblemsSelect<T extends boolean = true> {
+  event?: T;
+  person?: T;
+  reason?: T;
+  expiresAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }

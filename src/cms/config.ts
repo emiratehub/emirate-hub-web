@@ -101,8 +101,8 @@ export const cmsConfig = (
       user: 'users',
       importMap: { baseDir: root },
       meta: { titleSuffix: ' | Emirate Hub admin', robots: 'noindex, nofollow' },
-      // ADR-0029 Q55: failed schedules, for admins, at the top of the dashboard.
-      components: { beforeDashboard: ['/src/cms/admin/FailedSchedules#FailedSchedules'] },
+      // ADR-0029 Q55: failed schedules, for admins, at the top of the dashboard. REQ-097: Claude connector problems.
+      components: { beforeDashboard: ['/src/cms/admin/FailedSchedules#FailedSchedules', '/src/cms/admin/ClaudeProblems#ClaudeProblems'] },
       // REQ-079 (ADR-0029 Q31): schedules are set and shown in Dubai time.
       timezones: { defaultTimezone: 'Asia/Dubai', supportedTimezones: [{ label: 'Dubai (GMT+4)', value: 'Asia/Dubai' }] },
     },
