@@ -1,6 +1,7 @@
 import type { TypedUser } from 'payload'
 
 import { underKeyLimit } from '../oauth/limits'
+import { recordProblem } from '../problems'
 import { checkTools } from './check'
 import { contentTools } from './content'
 import { log, refuse, text, type Tool } from './kit'
@@ -66,6 +67,7 @@ export const mcpTools: Tool[] = tools.map((tool) => ({
     }
     if (!underKeyLimit(`tool:${req.user?.id}`, 60, 60 * 1000)) {
       log(req, tool.name, 'refused: limit')
+      await recordProblem(req, 'Too many actions in a minute', `Tool ${tool.name}: more than 60 in a minute.`)
       return refuse('Too many website changes in a minute. Wait a moment and try again.')
     }
     try {
@@ -73,6 +75,9 @@ export const mcpTools: Tool[] = tools.map((tool) => ({
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       log(req, tool.name, `error: ${message.slice(0, 200)}`)
+      // A refusal for a reason the person can fix (a check, a right, a missing item) is normal; anything else is a problem.
+      const status = (error as { status?: number }).status
+      if (!status || status >= 500) await recordProblem(req, `Tool ${tool.name} failed`, message)
       // A save that fails its checks lists each field, so Claude can fix them in one go.
       const fields = (error as { data?: { errors?: { path?: string; message?: string }[] } }).data?.errors
       if (fields?.length)

@@ -311,8 +311,8 @@ it('REQ-050: if the log is broken, a wrong password still gets the usual answer'
 it('REQ-050: every collection and settings page is covered', async () => {
   const { collections, globals } = cms.payload.config
   // Payload's own housekeeping, such as each person's column choices, is not recorded. Nor is the Claude connector's
-  // sign-in housekeeping (ADR-0031): the server log records each sign-in, and changes made through Claude are recorded.
-  const ours = collections.filter(({ slug }) => slug !== 'action-log' && !slug.startsWith('payload-') && !slug.startsWith('oauth-'))
+  // sign-in housekeeping and problem list (ADR-0031): the server log records each sign-in, and changes made through Claude are recorded.
+  const ours = collections.filter(({ slug }) => slug !== 'action-log' && !['payload-', 'oauth-', 'mcp-'].some((prefix) => slug.startsWith(prefix)))
   expect(ours.map(({ slug }) => slug)).toEqual(expect.arrayContaining(['users', 'media', 'notes']))
   for (const { hooks, slug } of ours) {
     const names = [...hooks.afterChange, ...hooks.beforeDelete].map((hook) => hook.name)

@@ -3,6 +3,7 @@ import { type Config, type Endpoint, type PayloadRequest, UnauthorizedError } fr
 
 import { logLine } from './log'
 import { oauthClients, oauthCodes, oauthTokens } from './oauth/collections'
+import { mcpProblems, recordProblem } from './problems'
 import { hashSecret } from './oauth/core'
 import { oauthEndpoints } from './oauth/endpoints'
 import { mcpEnabled, protectedResourceMetadataUrl } from './oauth/urls'
@@ -48,17 +49,41 @@ const userForToken = async (req: PayloadRequest) => {
  */
 export const rejectedReason = (body: string) => body.match(/"message"\s*:\s*"((?:[^"\\]|\\.)*)"/)?.[1]?.slice(0, 200)
 
-const logRejected = (req: PayloadRequest, status: number, body: string) =>
-  req.payload.logger.warn(
+/** #277: claude.ai first asks for a protocol version newer than the SDK knows, then falls back. Not a problem. */
+const VERSION_HANDSHAKE = /^Bad Request: Unsupported protocol version/
+
+const logRejected = (req: PayloadRequest, status: number, body: string) => {
+  const reason = rejectedReason(body)
+  if (!(status === 400 && reason && VERSION_HANDSHAKE.test(reason))) void recordProblem(req, `Request refused (${status})`, reason)
+  return req.payload.logger.warn(
     logLine('request refused', {
       status,
       method: req.method,
       user: req.user?.id,
       version: req.headers.get('mcp-protocol-version'),
       session: req.headers.get('mcp-session-id') ? 'yes' : undefined,
-      reason: rejectedReason(body),
+      reason,
     }),
   )
+}
+
+/**
+ * mcp-handler reads a JSON body in a callback nothing waits for, so broken JSON left the request hanging and threw an
+ * unhandled error, which can stop the server. It's checked here, after the token (so only a working connection gets
+ * its body read), and answered as JSON-RPC does. It goes to the server log only, not the dashboard (REQ-097).
+ */
+class BrokenJson extends Error {}
+
+const checkJson = async (req: PayloadRequest) => {
+  if (req.method !== 'POST' || !req.headers.get('content-type')?.includes('application/json')) return
+  const raw = req.body ? await new Response(req.body).text() : ''
+  try {
+    JSON.parse(raw)
+  } catch {
+    throw new BrokenJson()
+  }
+  Object.defineProperty(req, 'body', { value: new Response(raw).body, configurable: true })
+}
 
 const withChallenge = (endpoint: Endpoint): Endpoint => ({
   ...endpoint,
@@ -75,12 +100,17 @@ const withChallenge = (endpoint: Endpoint): Endpoint => ({
       if (res.status >= 400) logRejected(req, res.status, '')
       return res
     } catch (error) {
+      if (error instanceof BrokenJson) {
+        req.payload.logger.warn(logLine('request refused', { status: 400, method: req.method, user: req.user?.id, reason: 'body is not JSON' }))
+        return Response.json({ jsonrpc: '2.0', error: { code: -32700, message: 'Parse error: the body is not JSON.' }, id: null }, { status: 400 })
+      }
       if (error instanceof UnauthorizedError || (error as { status?: number })?.status === 401) {
         return Response.json(
           { error: 'invalid_token' },
           { status: 401, headers: { 'WWW-Authenticate': `Bearer resource_metadata="${protectedResourceMetadataUrl()}", scope="content"` } },
         )
       }
+      await recordProblem(req, 'Connector error', error instanceof Error ? error.message : String(error))
       throw error
     }
   },
@@ -102,10 +132,11 @@ export const withClaudeConnector = (incoming: Config): Config => {
     // Only our own tools, and only those the person's role allows. Read on every request, so a change applies at once.
     overrideAuth: async (req) => {
       const user = await userForToken(req)
+      await checkJson(req)
       return { user, 'payload-mcp-tool': toolSwitchesFor(user) } as never
     },
   })
-  const built = base({ ...incoming, collections: [...(incoming.collections ?? []), oauthClients, oauthCodes, oauthTokens] }) as Config
+  const built = base({ ...incoming, collections: [...(incoming.collections ?? []), oauthClients, oauthCodes, oauthTokens, mcpProblems] }) as Config
   const config = { ...built, collections: (built.collections ?? []).filter((c) => c.slug !== API_KEY_LIST) }
   if (!enabled) return config
   return {

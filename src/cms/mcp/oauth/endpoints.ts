@@ -17,6 +17,7 @@ import {
   type AuthorizeParams,
 } from './core'
 import { logLine } from '../log'
+import { recordProblem } from '../problems'
 import { MAX_CLIENTS, sweep, underLimit } from './limits'
 import { mcpResourceUrl } from './urls'
 
@@ -100,6 +101,7 @@ const register: Endpoint = {
     const { totalDocs } = await req.payload.count({ collection: 'oauth-clients', overrideAccess: true })
     if (totalDocs >= MAX_CLIENTS) {
       req.payload.logger.warn(logLine('client registration refused: limit reached', { clients: totalDocs }))
+      await recordProblem(req, 'New Claude connections refused', `The limit of ${MAX_CLIENTS} registered clients was reached.`, null)
       return oauthError('temporarily_unavailable', 503, 'Registration is closed for now')
     }
     let body: Record<string, unknown> = {}
@@ -249,6 +251,11 @@ async function issueTokens(req: PayloadRequest, userId: string, clientId: string
 async function revokeConnection(req: PayloadRequest, id: string | number, user: string, reason: string) {
   await req.payload.db.updateOne({ collection: 'oauth-tokens', where: { id: { equals: id } }, data: { revoked: true }, returning: false, req })
   req.payload.logger.warn(logLine(`${reason}: connection revoked`, { user, connection: id }))
+  // A reused refresh token can mean someone else has the connection's key (P17).
+  if (reason.includes('refresh token')) {
+    const person = await req.payload.findByID({ collection: 'users', id: user, depth: 0, overrideAccess: true, disableErrors: true })
+    await recordProblem(req, 'Claude connection revoked', `${reason}. Connection ${id} was disconnected; the person connects again from Claude.`, person ?? { id: user })
+  }
 }
 
 const relId = (v: unknown) => String(v && typeof v === 'object' && 'id' in v ? (v as { id: string | number }).id : v)
