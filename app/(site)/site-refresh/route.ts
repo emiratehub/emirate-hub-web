@@ -1,8 +1,6 @@
 import { timingSafeEqual } from 'node:crypto'
 
-import { revalidateTag } from 'next/cache'
-
-import { CONTENT_TAG } from '../../../src/cms/refresh'
+import { clearWebsiteCache } from '../../../src/cms/refresh'
 
 const same = (a: string, b: string) => {
   const x = Buffer.from(a)
@@ -18,6 +16,6 @@ export async function POST(request: Request) {
   const secret = process.env.REFRESH_SECRET
   const given = request.headers.get('x-refresh-secret') ?? ''
   if (!secret || !same(given, secret)) return new Response(null, { status: 404 })
-  revalidateTag(CONTENT_TAG, { expire: 0 })
+  clearWebsiteCache()
   return new Response(null, { status: 204 })
 }

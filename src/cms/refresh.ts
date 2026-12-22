@@ -1,4 +1,4 @@
-import { revalidateTag } from 'next/cache'
+import { revalidatePath, revalidateTag } from 'next/cache'
 import { after } from 'next/server'
 import type { CollectionAfterChangeHook, CollectionAfterDeleteHook, Config, GlobalAfterChangeHook, Payload, PayloadRequest } from 'payload'
 
@@ -7,6 +7,16 @@ import { clearCopyFailed, markCopyFailed, writeCopy } from '../web/copy'
 /** ADR-0026 W1: everything the website shows is cached under this one tag. */
 export const CONTENT_TAG = 'content'
 
+/**
+ * REQ-010: clears everything the website keeps. The tag clears what was read from Payload. #249: a release
+ * builds some pages (Home, About, Services, Blog) from the saved copy, which carries no tag, so the whole
+ * layout is cleared too, or those pages would keep their build-time content until the next release.
+ */
+export const clearWebsiteCache = () => {
+  revalidateTag(CONTENT_TAG, { expire: 0 })
+  revalidatePath('/', 'layout')
+}
+
 /** Lists the website never shows. Saving them leaves the website's copy alone. */
 const NOT_ON_WEBSITE = new Set(['users', 'action-log', 'import-records', 'lead-statuses'])
 
@@ -14,7 +24,7 @@ const NOT_ON_WEBSITE = new Set(['users', 'action-log', 'import-records', 'lead-s
 const clear = (req: PayloadRequest) => {
   if (req.context.savesDraft) return
   try {
-    revalidateTag(CONTENT_TAG, { expire: 0 })
+    clearWebsiteCache()
   } catch {
     // Outside the website (a script or a test) there is no website copy to clear.
   }
@@ -71,7 +81,7 @@ const refresh = (payload: Payload, to: RefreshTo, inside: boolean) => {
     await saveCopy(payload, to.copyDir)
     if (!inside) return tellWebsite(payload, to.siteUrl)
     try {
-      revalidateTag(CONTENT_TAG, { expire: 0 })
+      clearWebsiteCache()
     } catch {
       await tellWebsite(payload, to.siteUrl)
     }

@@ -13,7 +13,7 @@ import { movePictures } from '../../../src/cms/move-pictures'
 import { pictureStorageFrom, picturesUp } from '../../../src/cms/picture-storage'
 import { type Cms, startCms } from './helpers'
 
-vi.mock('next/cache', () => ({ revalidateTag: () => {} }))
+vi.mock('next/cache', () => ({ revalidateTag: () => {}, revalidatePath: () => {} }))
 
 const s3 = mockClient(S3Client)
 const BUCKET = { bucket: 'emirate-hub-pictures', region: 'me-central-1' }

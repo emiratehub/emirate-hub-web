@@ -10,7 +10,7 @@ import { homeSections } from '../../../src/web/home'
 import { NoContentError, NoCopyError, readFrom } from '../../../src/web/source'
 import { addPicture, type Cms, startCms } from '../cms/helpers'
 
-vi.mock('next/cache', () => ({ revalidateTag: () => {} }))
+vi.mock('next/cache', () => ({ revalidateTag: () => {}, revalidatePath: () => {} }))
 
 let cms: Cms
 beforeAll(async () => {
