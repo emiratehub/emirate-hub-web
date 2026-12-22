@@ -75,3 +75,8 @@ Each requirement has a permanent ID that is never reused.
 | REQ-090 | Nothing is deleted for good through Claude: removing means unpublishing or moving to the bin | Owner, 22 December 2026 (#257) | 9 | Accepted |
 | REQ-091 | Every change made through Claude is in the action log as the person, marked "via Claude", and admins see and revoke Claude connections | Owner, 22 December 2026 (#257) | 9 | Accepted |
 | REQ-092 | The sign-in and connector are rate limited, can be switched off, and pass a security review before they are switched on | Owner, 22 December 2026 (#257) | 9 | Accepted |
+| REQ-093 | Admins can change Brand, Company details, Header and footer, and Search and tracking through Claude, except the tracking IDs and ownership codes | Owner, 22 December 2026 (#276) | 9 | Accepted |
+| REQ-094 | Claude can list the versions of an item or page and put an earlier one back as a draft | Owner, 22 December 2026 (#276) | 9 | Accepted |
+| REQ-095 | Claude gives the preview link for an item or page | Owner, 22 December 2026 (#276) | 9 | Accepted |
+| REQ-096 | Claude can check search titles, descriptions and writing before publishing; the check only warns | Owner, 22 December 2026 (#276) | 9 | Accepted |
+| REQ-097 | Connector problems from the last 7 days show on the admin dashboard, for admins, without content | Owner, 22 December 2026 (#276) | 9 | Accepted |
