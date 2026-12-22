@@ -46,7 +46,7 @@ it('REQ-096: search title and description problems are named with their lengths'
 it('REQ-096: empty required fields, pictures with no description and placeholder text are named', () => {
   const doc = { ...good, author: null, image: { id: 'm1', filename: 'a.png', mimeType: 'image/png', alt: '' }, excerpt: `${good.excerpt} TODO` }
   const warnings = check(doc).warnings
-  expect(warnings).toContainEqual('Required and empty, so publishing will be refused: author.')
+  expect(warnings).toContainEqual('Publishing will be refused until these are filled in or fixed: author.')
   expect(warnings).toContainEqual(expect.stringMatching(/^Picture m1 has no description/))
   expect(warnings).toContainEqual(expect.stringMatching(/placeholder text: "TODO"/))
 })

@@ -541,10 +541,16 @@ it('REQ-096: the check runs through Claude, warns only, and nothing is blocked',
   const id = (await call(access_token, 'createItem', { list: 'services', data: { title: 'Half ready', type: 'main', position: 8 } })).value.id as string
   const result = (await call(access_token, 'checkContent', { list: 'services', id })).value as unknown as { warnings: string[]; googleTitle: string }
   expect(result.googleTitle).toContain('Half ready')
-  expect(result.warnings, JSON.stringify(result.warnings)).toContainEqual(expect.stringMatching(/^Required and empty, so publishing will be refused: .*tag/))
+  const refusal = result.warnings.find((w) => w.startsWith('Publishing will be refused'))
+  expect(refusal, JSON.stringify(result.warnings)).toMatch(/: tag, description, image, keyFeatures, steps\.$/)
   // A warning never stops anything: a complete service with a short description still publishes.
   const ready = await readyService('Short description')
   const readyWarnings = (await call(access_token, 'checkContent', { list: 'services', id: ready })).value.warnings as unknown as string[]
+  expect(readyWarnings.some((w) => w.startsWith('Publishing will be refused')), JSON.stringify(readyWarnings)).toBe(false)
+  // #289: an additional service doesn't need a picture, so it isn't named.
+  const extra = (await call(access_token, 'createItem', { list: 'services', data: { title: 'Extra', type: 'additional', position: 9 } })).value.id as string
+  const extraWarnings = (await call(access_token, 'checkContent', { list: 'services', id: extra })).value.warnings as unknown as string[]
+  expect(extraWarnings.find((w) => w.startsWith('Publishing will be refused')) ?? '').not.toContain('image')
   expect(readyWarnings, JSON.stringify(readyWarnings)).toContainEqual(expect.stringMatching(/only 1 characters/))
   expect((await call(access_token, 'publish', { list: 'services', id: ready })).isError).toBe(false)
 })

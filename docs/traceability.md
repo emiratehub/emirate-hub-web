@@ -79,5 +79,5 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-093 | 0031 | #276, #278 | #283, #284 | – | `cms/mcp-connector.spec.ts` › REQ-093 | Accepted |
 | REQ-094 | 0031 | #276, #279 | #283, #285 | – | `cms/mcp-connector.spec.ts` › REQ-094 | Accepted |
 | REQ-095 | 0031 | #276, #280 | #283, #286 | – | `cms/mcp-connector.spec.ts` › REQ-095 | Accepted |
-| REQ-096 | 0031 | #276, #281 | #283, #287 | – | `cms/mcp-check.spec.ts` › REQ-096, `cms/mcp-connector.spec.ts` › REQ-096 | Accepted |
+| REQ-096 | 0031 | #276, #281, #289 | #283, #287, #290 | – | `cms/mcp-check.spec.ts` › REQ-096, `cms/mcp-connector.spec.ts` › REQ-096 | Accepted |
 | REQ-097 | 0031 | #276, #282 | #283, #288 | – | `cms/mcp-connector.spec.ts` › REQ-097 | Accepted |
