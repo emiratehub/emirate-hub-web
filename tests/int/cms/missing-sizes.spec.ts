@@ -33,7 +33,7 @@ it('REQ-072 (#203): pictures uploaded before the smaller copies existed get them
   expect(after.filename).toBe(wide.filename)
   expect(existsSync(path.join(cms.mediaDir, after.filename!))).toBe(true)
   const sizes = after.sizes as Record<string, { width?: number | null; filename?: string | null }>
-  for (const width of [480, 768, 1280, 1920]) {
+  for (const width of [480, 768, 1080, 1280, 1920]) {
     expect(sizes[`w${width}`]?.width).toBe(width)
     expect(existsSync(path.join(cms.mediaDir, sizes[`w${width}`]!.filename!))).toBe(true)
   }

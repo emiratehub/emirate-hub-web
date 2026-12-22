@@ -16,10 +16,10 @@ const upload = async (width: number, height: number) => {
   return (await cms.payload.create({ collection: 'media', data: { alt: 'Wide' }, file })) as Media
 }
 
-it('REQ-072: an upload makes WebP copies 480, 768, 1280 and 1920 pixels wide', async () => {
+it('REQ-072 (#251): an upload makes WebP copies 480, 768, 1080, 1280 and 1920 pixels wide', async () => {
   const doc = await upload(2400, 1200)
   const sizes = doc.sizes as Record<string, { width?: number | null; mimeType?: string | null; filename?: string | null }>
-  for (const width of [480, 768, 1280, 1920]) {
+  for (const width of [480, 768, 1080, 1280, 1920]) {
     expect(sizes[`w${width}`]).toMatchObject({ width, mimeType: 'image/webp', filename: expect.stringMatching(/\.webp$/) })
   }
 })

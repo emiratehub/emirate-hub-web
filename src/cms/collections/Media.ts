@@ -35,10 +35,11 @@ export const media = ({ mediaDir }: { mediaDir: string }): CollectionConfig => (
     staticDir: mediaDir, // On the disk unless S3_BUCKET is set (ADR-0030 Q98, see config.ts).
     mimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/avif'],
     pasteURL: false, // So nobody can make the server fetch other addresses.
-    // REQ-072 (Q24, Q25): smaller WebP copies for each screen, and nothing wider than 2560 pixels.
+    // REQ-072 (Q24, Q25): smaller WebP copies for each screen, and nothing wider than 2560 pixels. #251: 1080 too, so a
+    // phone with a 2x screen (about 780 pixels) never falls back to the full-size original.
     imageSizes: [
       { name: 'thumbnail', width: 300 },
-      ...[480, 768, 1280, 1920].map((width) => ({
+      ...[480, 768, 1080, 1280, 1920].map((width) => ({
         name: `w${width}`,
         width, // Left out for a smaller picture, which is never enlarged.
         formatOptions: { format: 'webp' as const, options: { quality: 80 } },
