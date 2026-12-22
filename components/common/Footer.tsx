@@ -278,35 +278,37 @@ export default function Footer({ data }: FooterProps) {
             </div>
           </div>
 
-          {/* Social Links */}
-          <div className="flex items-center gap-4 sm:gap-5">
-            <span
-              style={socialIconStyle}
-              className="hidden sm:inline text-xs font-light"
-            >
-              {t?.social}
-            </span>
-            <div className="flex items-center gap-4">
-              {socialLinks.map((social, idx) => {
-                const { icon: Icon, label } = socialIcons[social.platform];
-                const isExternal = social.url.startsWith("http");
-                return (
-                  <a
-                    key={idx}
-                    href={social.url}
-                    aria-label={t?.[label]}
-                    style={socialIconStyle}
-                    {...(isExternal
-                      ? { target: "_blank", rel: "noopener noreferrer" }
-                      : {})}
-                    className="hover:opacity-75 transition-all duration-200 transform hover:scale-110"
-                  >
-                    <Icon className="w-4 h-4 md:w-4.5 md:h-4.5" />
-                  </a>
-                );
-              })}
+          {/* Social Links. #245: no links, no "Connect with us" heading on its own. */}
+          {socialLinks.length > 0 && (
+            <div className="flex items-center gap-4 sm:gap-5">
+              <span
+                style={socialIconStyle}
+                className="hidden sm:inline text-xs font-light"
+              >
+                {t?.social}
+              </span>
+              <div className="flex items-center gap-4">
+                {socialLinks.map((social, idx) => {
+                  const { icon: Icon, label } = socialIcons[social.platform];
+                  const isExternal = social.url.startsWith("http");
+                  return (
+                    <a
+                      key={idx}
+                      href={social.url}
+                      aria-label={t?.[label]}
+                      style={socialIconStyle}
+                      {...(isExternal
+                        ? { target: "_blank", rel: "noopener noreferrer" }
+                        : {})}
+                      className="hover:opacity-75 transition-all duration-200 transform hover:scale-110"
+                    >
+                      <Icon className="w-4 h-4 md:w-4.5 md:h-4.5" />
+                    </a>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       </div>
     </footer>
