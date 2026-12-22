@@ -1,6 +1,6 @@
 import { createHash } from 'node:crypto'
 
-import { afterAll, beforeAll, beforeEach, expect, it } from 'vitest'
+import { afterAll, beforeAll, beforeEach, expect, it, vi } from 'vitest'
 
 import { resetLimits } from '../../../src/cms/mcp/oauth/limits'
 import { addPicture, type Cms, startCms } from './helpers'
@@ -419,4 +419,31 @@ it('REQ-090: Claude can only move things to the bin and back, never delete them,
   // A change can't sneak the bin date in either.
   await call(access_token, 'updateItem', { list: 'services', id: service, changes: { deletedAt: new Date().toISOString() }, publish: true })
   expect(await visible('services', service)).toBe(true)
+})
+
+it('REQ-091: the server log names the person, tool, item and result of each call, and why a request was refused, never the content', async () => {
+  const { access_token } = await connect('ed')
+  const lines: string[] = []
+  const info = vi.spyOn(cms.payload.logger, 'info').mockImplementation(((msg: unknown) => void lines.push(String(msg))) as never)
+  const warn = vi.spyOn(cms.payload.logger, 'warn').mockImplementation(((msg: unknown) => void lines.push(String(msg))) as never)
+  try {
+    const secret = 'A private sentence that must stay out of the log'
+    const made = await call(access_token, 'createItem', { list: 'categories', data: { title: secret, position: 7 } })
+    const ed = await userId('ed')
+    expect(lines).toContain(`[mcp] tool tool=createItem user=${ed} item=${made.value.id} result=saved`)
+    const refused = await json('/mcp', { jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'describe', arguments: { note: secret } } }, {
+      accept: 'application/json, text/event-stream',
+      authorization: `Bearer ${access_token}`,
+      'mcp-protocol-version': '2099-01-01',
+    })
+    expect(refused.status).toBe(400)
+    const line = lines.find((l) => l.startsWith('[mcp] request refused'))
+    expect(line).toContain('status=400 method=POST')
+    expect(line).toContain('version=2099-01-01')
+    expect(line).toContain('reason=Bad Request: Unsupported protocol version: 2099-01-01')
+    expect(lines.join('\n')).not.toContain(secret)
+  } finally {
+    info.mockRestore()
+    warn.mockRestore()
+  }
 })

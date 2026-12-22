@@ -16,6 +16,7 @@ import {
   verifyPkce,
   type AuthorizeParams,
 } from './core'
+import { logLine } from '../log'
 import { MAX_CLIENTS, sweep, underLimit } from './limits'
 import { mcpResourceUrl } from './urls'
 
@@ -98,7 +99,7 @@ const register: Endpoint = {
     await sweep(req)
     const { totalDocs } = await req.payload.count({ collection: 'oauth-clients', overrideAccess: true })
     if (totalDocs >= MAX_CLIENTS) {
-      req.payload.logger.warn({ msg: '[mcp] client registration refused: limit reached', totalDocs })
+      req.payload.logger.warn(logLine('client registration refused: limit reached', { clients: totalDocs }))
       return oauthError('temporarily_unavailable', 503, 'Registration is closed for now')
     }
     let body: Record<string, unknown> = {}
@@ -198,7 +199,7 @@ const authorizePost: Endpoint = {
       },
       overrideAccess: true,
     })
-    req.payload.logger.info({ msg: '[mcp] connector authorized', user: req.user.id, clientId: p.clientId })
+    req.payload.logger.info(logLine('connector authorized', { user: req.user.id, client: p.clientId }))
     return callback(p.redirectUri, { code, state: p.state, iss: new URL(mcpResourceUrl()).origin })
   },
 }
@@ -247,7 +248,7 @@ async function issueTokens(req: PayloadRequest, userId: string, clientId: string
  */
 async function revokeConnection(req: PayloadRequest, id: string | number, user: string, reason: string) {
   await req.payload.db.updateOne({ collection: 'oauth-tokens', where: { id: { equals: id } }, data: { revoked: true }, returning: false, req })
-  req.payload.logger.warn({ msg: `[mcp] ${reason}: connection revoked`, user, connection: id })
+  req.payload.logger.warn(logLine(`${reason}: connection revoked`, { user, connection: id }))
 }
 
 const relId = (v: unknown) => String(v && typeof v === 'object' && 'id' in v ? (v as { id: string | number }).id : v)

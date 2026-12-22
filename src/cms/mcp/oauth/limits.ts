@@ -1,5 +1,7 @@
 import type { PayloadRequest } from 'payload'
 
+import { logLine } from '../log'
+
 // ADR-0031 P22: limits and housekeeping for the sign-in. One Node process serves the site (pm2), so an in-memory
 // window is enough. nginx limits the same addresses before they get here.
 const hits = new Map<string, number[]>()
@@ -64,7 +66,7 @@ export const sweep = async (req: PayloadRequest) => {
       ...opts,
     })
   } catch (error) {
-    req.payload.logger.warn({ msg: '[mcp] sweep failed', err: String(error) })
+    req.payload.logger.warn(logLine('sweep failed', { error: String(error) }))
   }
 }
 

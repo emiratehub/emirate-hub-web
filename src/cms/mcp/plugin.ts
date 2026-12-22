@@ -1,6 +1,7 @@
 import { mcpPlugin } from '@payloadcms/plugin-mcp'
 import { type Config, type Endpoint, type PayloadRequest, UnauthorizedError } from 'payload'
 
+import { logLine } from './log'
 import { oauthClients, oauthCodes, oauthTokens } from './oauth/collections'
 import { hashSecret } from './oauth/core'
 import { oauthEndpoints } from './oauth/endpoints'
@@ -41,6 +42,24 @@ const userForToken = async (req: PayloadRequest) => {
 }
 
 /** 401 with WWW-Authenticate, so Claude finds the sign-in (MCP authorization, RFC 9728). */
+/**
+ * #272: why /api/mcp turned a request down. Only the error message the server sent back, never the request
+ * itself, so no content reaches the log.
+ */
+export const rejectedReason = (body: string) => body.match(/"message"\s*:\s*"((?:[^"\\]|\\.)*)"/)?.[1]?.slice(0, 200)
+
+const logRejected = (req: PayloadRequest, status: number, body: string) =>
+  req.payload.logger.warn(
+    logLine('request refused', {
+      status,
+      method: req.method,
+      user: req.user?.id,
+      version: req.headers.get('mcp-protocol-version'),
+      session: req.headers.get('mcp-session-id') ? 'yes' : undefined,
+      reason: rejectedReason(body),
+    }),
+  )
+
 const withChallenge = (endpoint: Endpoint): Endpoint => ({
   ...endpoint,
   handler: async (req) => {
@@ -50,8 +69,10 @@ const withChallenge = (endpoint: Endpoint): Endpoint => ({
       // before this returns, so Next applies the cache clearing the tool asked for.
       if (req.method === 'POST' && res.body) {
         const body = await res.arrayBuffer()
+        if (res.status >= 400) logRejected(req, res.status, new TextDecoder().decode(body))
         return new Response(body, { status: res.status, statusText: res.statusText, headers: res.headers })
       }
+      if (res.status >= 400) logRejected(req, res.status, '')
       return res
     } catch (error) {
       if (error instanceof UnauthorizedError || (error as { status?: number })?.status === 401) {
