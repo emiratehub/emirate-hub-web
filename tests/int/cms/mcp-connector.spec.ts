@@ -488,3 +488,39 @@ it('REQ-093: tracking IDs and ownership codes can’t be read or changed through
   const after = await cms.payload.findGlobal({ slug: 'search-tracking', overrideAccess: true })
   expect(after).toMatchObject({ googleCode: 'google-code-1234567', tagManager: { on: true, code: 'GTM-ABC1234' }, pixel: { on: true, code: '123456789012345' }, defaultTitle: 'Business setup in the UAE' })
 })
+
+it('REQ-094: Claude lists a service’s versions and puts an earlier one back as a draft, leaving the website as it was', async () => {
+  const { access_token } = await connect('ed')
+  const id = await readyService('Visa renewal')
+  await call(access_token, 'updateItem', { list: 'services', id, changes: { description: 'Second wording' }, publish: true })
+  await call(access_token, 'updateItem', { list: 'services', id, changes: { description: 'Third wording' }, publish: true })
+
+  const versions = (await call(access_token, 'listVersions', { list: 'services', id })).value as unknown as { versionId: string; saved: string; status: string }[]
+  expect(versions.length).toBeGreaterThanOrEqual(3)
+  expect(versions[0].saved).toMatch(/\(Dubai\)$/)
+  const first = versions[versions.length - 1]
+  const restored = await call(access_token, 'restoreVersion', { list: 'services', id, versionId: String(first.versionId) })
+  expect(restored.isError, String(restored.value)).toBe(false)
+
+  const draft = await cms.payload.findByID({ collection: 'services', id, draft: true, overrideAccess: true })
+  expect(draft).toMatchObject({ description: 'D', _status: 'draft' })
+  const live = await cms.payload.findByID({ collection: 'services', id, draft: false, overrideAccess: true })
+  expect(live.description).toBe('Third wording')
+
+  // A version of another item is refused.
+  const other = await readyService('Other')
+  const otherVersion = (await call(access_token, 'listVersions', { list: 'services', id: other })).value as unknown as { versionId: string }[]
+  expect((await call(access_token, 'restoreVersion', { list: 'services', id, versionId: String(otherVersion[0].versionId) })).value).toContain('No version with that ID')
+})
+
+it('REQ-094: a page version comes back as a draft too', async () => {
+  const { access_token } = await connect('ed')
+  await cms.payload.updateGlobal({ slug: 'about', data: { hero: { title: 'First title' } } as never, draft: true, overrideAccess: true })
+  await cms.payload.updateGlobal({ slug: 'about', data: { hero: { title: 'Second title' } } as never, draft: true, overrideAccess: true })
+  const versions = (await call(access_token, 'listVersions', { page: 'about' })).value as unknown as { versionId: string }[]
+  const older = versions.find((_, i) => i === 1)!
+  expect((await call(access_token, 'restoreVersion', { page: 'about', versionId: String(older.versionId) })).isError).toBe(false)
+  const about = (await cms.payload.findGlobal({ slug: 'about', draft: true, overrideAccess: true })) as unknown as { hero?: { title?: string }; _status?: string }
+  expect(about.hero?.title).toBe('First title')
+  expect(about._status).toBe('draft')
+})

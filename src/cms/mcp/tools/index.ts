@@ -5,6 +5,7 @@ import { contentTools } from './content'
 import { log, refuse, text, type Tool } from './kit'
 import { publishingTools } from './publishing'
 import { settingsTools } from './settings'
+import { versionTools } from './versions'
 
 type Person = Pick<TypedUser, 'role'> & { name?: string | null; email?: string; claudeAccess?: boolean | null }
 
@@ -48,6 +49,7 @@ const tools: Tool[] = [
   ...contentTools,
   ...publishingTools,
   ...settingsTools,
+  ...versionTools,
 ]
 
 /** Every tool, with the role check repeated when it runs, a per-person limit (ADR-0031 P22), and errors as words. */
