@@ -26,3 +26,10 @@ it('REQ-088: the field description hides hidden fields and shows limits and choi
     a: { type: 'number' },
   })
 })
+
+it('REQ-089: schedule times are read as Dubai time, and impossible times are refused', async () => {
+  const { fromDubaiTime } = await import('../../../src/cms/mcp/tools/publishing')
+  expect(fromDubaiTime('2027-01-05 09:30')?.toISOString()).toBe('2027-01-05T05:30:00.000Z')
+  expect(fromDubaiTime('2027-01-05T00:15')?.toISOString()).toBe('2027-01-04T20:15:00.000Z')
+  for (const bad of ['2027-02-30 10:00', '2027-01-05 25:00', 'tomorrow', '2027-01-05']) expect(fromDubaiTime(bad), bad).toBeNull()
+})

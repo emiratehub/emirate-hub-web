@@ -343,3 +343,80 @@ it('REQ-088: an editor can change alt text, but redirects and new legal pages st
   const made = await call(boss, 'createItem', { list: 'redirects', data: { from: '/old-page', to: '/about' } })
   expect(made.isError, String(made.value)).toBe(false)
 })
+
+/** A complete, published service an editor can work with. */
+const readyService = async (title: string) =>
+  (await cms.payload.create({
+    collection: 'services',
+    overrideAccess: true,
+    data: { title, type: 'main', position: 5, tag: 'T', description: 'D', image: await addPicture(cms), keyFeatures: [{ text: 'A' }], steps: [{ title: 'A', description: 'B' }], _status: 'published' } as never,
+  })).id
+const visible = async (collection: 'services' | 'posts', id: string) =>
+  (await cms.payload.find({ collection, where: { id: { equals: id } }, overrideAccess: false })).docs.length > 0
+
+it('REQ-089: Claude unpublishes (admins only, as in the admin) and publishes again, and publishing an unready draft names what to fix', async () => {
+  const { access_token } = await connect('ed')
+  const id = await readyService('Company setup')
+  // The CMS's own rule: only an admin takes something off the website.
+  expect((await call(access_token, 'unpublish', { list: 'services', id })).value).toContain('Only an admin can take this off the website.')
+  expect(await visible('services', id)).toBe(true)
+  const boss = (await connect('boss')).access_token
+  const off = await call(boss, 'unpublish', { list: 'services', id })
+  expect(off.isError, String(off.value)).toBe(false)
+  expect(await visible('services', id)).toBe(false)
+  expect((await call(access_token, 'publish', { list: 'services', id })).isError).toBe(false)
+  expect(await visible('services', id)).toBe(true)
+
+  const draft = (await call(access_token, 'createItem', { list: 'services', data: { title: 'Half done', type: 'main', position: 6 } })).value.id
+  const refused = await call(access_token, 'publish', { list: 'services', id: draft })
+  expect(refused.isError).toBe(true)
+  expect(refused.value).toContain('image: This field is required.')
+  expect((await call(access_token, 'unpublish', { list: 'categories', id: 'x' })).value).toContain('no drafts')
+  expect((await call(access_token, 'schedule', { page: 'home', action: 'unpublish', when: '2099-01-01 10:00' })).value).toContain('cannot be unpublished')
+})
+
+it('REQ-089: a schedule uses Payload’s own job, in Dubai time, is logged via Claude, and can be cancelled', async () => {
+  const { access_token } = await connect('ed')
+  const id = await readyService('Tax filing')
+  expect((await call(access_token, 'schedule', { list: 'services', id, when: '2020-01-01 10:00' })).value).toContain('not in the future')
+  expect((await call(access_token, 'schedule', { list: 'services', id, when: 'next tuesday' })).value).toContain('YYYY-MM-DD HH:mm')
+
+  const set = await call(access_token, 'schedule', { list: 'services', id, action: 'unpublish', when: '2099-03-01 09:30' })
+  expect(set.isError, String(set.value)).toBe(false)
+  expect(set.value.result).toBe('Unpublishes on 1 Mar 2099, 09:30 (Dubai).')
+  const jobs = await cms.payload.find({ collection: 'payload-jobs', where: { 'input.doc.value': { equals: id } }, overrideAccess: true })
+  expect(jobs.docs).toHaveLength(1)
+  expect(jobs.docs[0]).toMatchObject({ taskSlug: 'schedulePublish', waitUntil: '2099-03-01T05:30:00.000Z' })
+
+  const listed = (await call(access_token, 'listSchedules', { list: 'services', id })).value as unknown as { scheduleId: string; action: string }[]
+  expect(listed).toEqual([expect.objectContaining({ action: 'unpublish', when: '1 Mar 2099, 09:30 (Dubai)' })])
+  expect((await call(access_token, 'cancelSchedule', { scheduleId: String(listed[0].scheduleId) })).isError).toBe(false)
+  expect((await call(access_token, 'listSchedules', { list: 'services', id })).value).toEqual([])
+
+  const log = await cms.payload.find({ collection: 'action-log', where: { itemId: { equals: id } }, overrideAccess: true, sort: 'createdAt' })
+  const actions = log.docs.map((e) => `${e.action} ${e.person}`)
+  expect(actions).toContain('scheduled Ed (ed@example.com) via Claude')
+  expect(actions).toContain('schedule cancelled Ed (ed@example.com) via Claude')
+})
+
+it('REQ-090: Claude can only move things to the bin and back, never delete them, and only where the role allows', async () => {
+  const { access_token } = await connect('ed')
+  const names = (await mcp(access_token, 'tools/list')).body.result.tools.map((t: { name: string }) => t.name)
+  expect(names.filter((n: string) => /delete|remove|empty|purge/i.test(n))).toEqual([])
+
+  const testimonial = (await call(access_token, 'createItem', { list: 'testimonials', data: { name: 'Aisha', role: 'Owner', company: 'A', quote: 'Great', rating: '5', place: { fromLeft: 10, fromTop: 10 } } })).value.id as string
+  expect((await call(access_token, 'moveToBin', { list: 'testimonials', id: testimonial })).isError).toBe(false)
+  const binned = await cms.payload.findByID({ collection: 'testimonials', id: testimonial, trash: true, overrideAccess: true })
+  expect(binned.deletedAt).toBeTruthy()
+  expect((await call(access_token, 'restoreFromBin', { list: 'testimonials', id: testimonial })).isError).toBe(false)
+  expect((await cms.payload.findByID({ collection: 'testimonials', id: testimonial, overrideAccess: true })).deletedAt).toBeFalsy()
+
+  // Services only go to the bin by an admin's hand, in the admin or through Claude.
+  const service = await readyService('Bank account')
+  expect((await call(access_token, 'moveToBin', { list: 'services', id: service })).isError).toBe(true)
+  expect(await visible('services', service)).toBe(true)
+  expect((await call(access_token, 'moveToBin', { list: 'redirects', id: 'x' })).value).toContain('no bin')
+  // A change can't sneak the bin date in either.
+  await call(access_token, 'updateItem', { list: 'services', id: service, changes: { deletedAt: new Date().toISOString() }, publish: true })
+  expect(await visible('services', service)).toBe(true)
+})
