@@ -26,7 +26,7 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-020 | 0005, 0025, 0029 | #65, #66, #67, #69, #76, #70, #168, #174, #178, #180, #214 | #71, #72, #73, #75, #78, #79, #170, #175, #179, #181 | – | `import/snapshot.spec.ts` › REQ-020, `import/fields.spec.ts` › REQ-020, `import/compare.spec.ts` › REQ-020 | Done |
 | REQ-021 | 0005, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-021, `import/review.spec.ts` › REQ-021 | Done |
 | REQ-022 | 0014, 0025 | #67, #76, #70 | #73, #78, #79 | – | `import/run.spec.ts` › REQ-022, `import/review.spec.ts` › REQ-022 | Done |
-| REQ-023 | 0005, 0026 | #88, #89 | #105 | – | `web/services.spec.ts` › REQ-023 | Done |
+| REQ-023 | 0005, 0026 | #88, #89, #244 | #105, #246 | – | `web/services.spec.ts` › REQ-023, `hover-colours.spec.ts` › REQ-023 | Done |
 | REQ-024 | 0015, 0025 | #65, #68, #76, #70 | #71, #74, #78, #79 | – | `import/snapshot.spec.ts` › REQ-024, `import/lists.spec.ts` › REQ-024, `import/review.spec.ts` › REQ-024 | Done |
 | REQ-030 | 0005, 0026 | #87, #89, #201 | #102 | – | `web/seo.spec.ts` › REQ-030 | Done |
 | REQ-031 | 0005, 0026 | #17, #87, #89 | #26, #102 | – | `redirects.spec.ts` › REQ-031, `web/seo.spec.ts` › REQ-031 | Done |

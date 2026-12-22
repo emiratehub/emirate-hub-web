@@ -73,15 +73,18 @@
 
 /*
  * ADR-0026 W14 (#104): red text is small text unless it sits in a heading, so it takes the shade that
- * reaches 4.5:1. Headings, buttons and backgrounds keep the brand red. Outside Tailwind's layers, so it
- * wins over the `text-primary` utility; `hover:text-primary` and the like are left alone.
+ * reaches 4.5:1. Headings, buttons and backgrounds keep the brand red. In the utilities layer, after
+ * Tailwind's own `text-primary`, so it wins over that; #244: it must stay inside the layer, or it also
+ * beats `hover:text-white` and the like, and a red button's words vanish on hover.
  */
-.text-primary {
-  color: var(--brand-primaryOnLight);
-}
-:is(h1, h2, h3) .text-primary,
-:is(h1, h2, h3).text-primary {
-  color: var(--brand-primary);
+@layer utilities {
+  .text-primary {
+    color: var(--brand-primaryOnLight);
+  }
+  :is(h1, h2, h3) .text-primary,
+  :is(h1, h2, h3).text-primary {
+    color: var(--brand-primary);
+  }
 }
 /* Red text on a dark background. */
 .text-primary-on-dark {
