@@ -1,6 +1,7 @@
 import type { TypedUser } from 'payload'
 
 import { underKeyLimit } from '../oauth/limits'
+import { contentTools } from './content'
 import { log, refuse, text, type Tool } from './kit'
 
 type Person = Pick<TypedUser, 'role'> & { name?: string | null; email?: string; claudeAccess?: boolean | null }
@@ -42,6 +43,7 @@ const tools: Tool[] = [
       })
     },
   },
+  ...contentTools,
 ]
 
 /** Every tool, with the role check repeated when it runs, a per-person limit (ADR-0031 P22), and errors as words. */
@@ -61,6 +63,10 @@ export const mcpTools: Tool[] = tools.map((tool) => ({
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
       log(req, tool.name, `error: ${message.slice(0, 200)}`)
+      // A save that fails its checks lists each field, so Claude can fix them in one go.
+      const fields = (error as { data?: { errors?: { path?: string; message?: string }[] } }).data?.errors
+      if (fields?.length)
+        return refuse(`The website refused this. Fix these fields: ${fields.map((f) => `${f.path}: ${f.message}`).join('; ').slice(0, 1500)}`)
       return refuse(`The website refused this: ${message.slice(0, 500)}`)
     }
   },
