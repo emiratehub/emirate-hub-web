@@ -31,6 +31,7 @@ import { withInUseCheck } from './in-use'
 import { withAtOnce } from './at-once'
 import { withPreview } from './preview'
 import { copyDirFrom } from '../web/copy'
+import { withClaudeConnector } from './mcp/plugin'
 import { mediaDirFrom } from './media-dir'
 import { type PictureStorage, pictureStorageFrom } from './picture-storage'
 import { withRefresh } from './refresh'
@@ -122,5 +123,6 @@ export const cmsConfig = (
     ],
     typescript: { outputFile: path.resolve(root, 'payload-types.ts') },
   }
-  return buildConfig(withTidyAdmin(withActionLog(withRefresh({ copyDir, siteUrl })(withPreview(siteUrl)(withAtOnce(withInUseCheck(extend(config))))))))
+  // REQ-086 (ADR-0031): the Claude connector goes last, so its sign-in lists stay out of the action log and refresh.
+  return buildConfig(withClaudeConnector(withTidyAdmin(withActionLog(withRefresh({ copyDir, siteUrl })(withPreview(siteUrl)(withAtOnce(withInUseCheck(extend(config)))))))))
 }

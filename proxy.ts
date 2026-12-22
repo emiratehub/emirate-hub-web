@@ -46,5 +46,6 @@ export async function proxy(request: NextRequest) {
 export const config = {
   // Every website address. The admin, the API, Next's own files and pictures never redirect. #163: whole
   // path parts only, so /administration or /pictures-guide still redirect.
-  matcher: ['/((?!api/|api$|admin/|admin$|_next/|pictures/|flags/|favicon\\.ico$).*)'],
+  // `.well-known/`: the Claude connector's sign-in addresses (ADR-0031).
+  matcher: ['/((?!api/|api$|admin/|admin$|_next/|pictures/|flags/|\\.well-known/|favicon\\.ico$).*)'],
 }
