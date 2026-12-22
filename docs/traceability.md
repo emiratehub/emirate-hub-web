@@ -78,6 +78,6 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-092 | 0031 | #257, #258, #263 | #265, #266, #271 | – | `cms/mcp-oauth-rules.spec.ts` › REQ-092, `cms/mcp-connector.spec.ts` › REQ-092, `cms/mcp-off.spec.ts` › REQ-092 | Accepted |
 | REQ-093 | 0031 | #276, #278 | #283, #284 | – | `cms/mcp-connector.spec.ts` › REQ-093 | Accepted |
 | REQ-094 | 0031 | #276, #279 | #283, #285 | – | `cms/mcp-connector.spec.ts` › REQ-094 | Accepted |
-| REQ-095 | 0031 | #276, #280 | #283 | – | – | Accepted |
+| REQ-095 | 0031 | #276, #280 | #283, #286 | – | `cms/mcp-connector.spec.ts` › REQ-095 | Accepted |
 | REQ-096 | 0031 | #276, #281 | #283 | – | – | Accepted |
 | REQ-097 | 0031 | #276, #282 | #283 | – | – | Accepted |

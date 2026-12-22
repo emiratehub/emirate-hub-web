@@ -524,3 +524,14 @@ it('REQ-094: a page version comes back as a draft too', async () => {
   expect(about.hero?.title).toBe('First title')
   expect(about._status).toBe('draft')
 })
+
+it('REQ-095: Claude gives the same preview link as the admin’s Preview button', async () => {
+  const { access_token } = await connect('ed')
+  const id = await readyService('Golden visa')
+  const webName = (await cms.payload.findByID({ collection: 'services', id, overrideAccess: true })).webName
+  const link = (await call(access_token, 'getPreviewLink', { list: 'services', id })).value as unknown as { link: string; note: string }
+  expect(link.link).toBe(`${SITE}/preview?path=${encodeURIComponent(`/services/${webName}`)}`)
+  expect(link.note).toContain('signed in')
+  expect(((await call(access_token, 'getPreviewLink', { page: 'about' })).value as unknown as { link: string }).link).toBe(`${SITE}/preview?path=%2Fabout`)
+  expect((await call(access_token, 'getPreviewLink', { list: 'redirects', id: 'x' })).value).toContain('no page to preview')
+})
