@@ -281,3 +281,65 @@ it('REQ-088: Claude works with the person’s own rights, so an editor cannot bi
   const res = await call(access_token, 'getItem', { list: 'services', id: '000000000000000000000000' })
   expect(res.isError).toBe(true)
 })
+
+it('REQ-088: Claude writes a blog post in Markdown, reads it back, and an edit keeps its picture', async () => {
+  const { access_token } = await connect('ed')
+  const picture = await addPicture(cms, 'Dubai skyline at dusk')
+  const found = (await call(access_token, 'searchImages', { search: 'skyline' })).value as unknown as { id: string }[]
+  expect(found.map((p) => p.id)).toContain(picture)
+  const category = await call(access_token, 'createItem', { list: 'categories', data: { title: 'Visas', position: 1 } })
+  expect(category.value.result).toContain('on the website now') // No drafts in this list.
+  const author = await call(access_token, 'createItem', { list: 'authors', data: { name: 'Sam' } })
+
+  const content = `# Getting a golden visa\n\nIt takes **ten years** and *some* paperwork.\n\n[[picture:${picture}]]\n\n- Passport\n- Photo\n\nSee [our visa service](/services/visa).`
+  const made = await call(access_token, 'createItem', {
+    list: 'posts',
+    data: { title: 'Golden visa guide', excerpt: 'All you need.', content, category: category.value.id, author: author.value.id, image: picture },
+  })
+  expect(made.isError, String(made.value)).toBe(false)
+  const id = made.value.id as string
+
+  const stored = (await cms.payload.findByID({ collection: 'posts', id, draft: true, overrideAccess: true, depth: 0 })).content as unknown as { root: { children: { type: string; tag?: string; value?: unknown }[] } }
+  const kinds = stored.root.children.map((n) => n.tag ?? n.type)
+  expect(kinds).toEqual(['h2', 'paragraph', 'upload', 'ul', 'paragraph'])
+  expect(stored.root.children[2].value).toBe(picture)
+
+  const back = (await call(access_token, 'getItem', { list: 'posts', id })).value.content as string
+  expect(back).toContain('## Getting a golden visa')
+  expect(back).toContain(`[[picture:${picture}]]`)
+  expect(back).toContain('**ten years**')
+  expect(back).toContain('[our visa service](/services/visa)')
+
+  const edited = back.replace('some', 'a little')
+  expect((await call(access_token, 'updateItem', { list: 'posts', id, changes: { content: edited }, publish: true })).isError).toBe(false)
+  const live = (await cms.payload.findByID({ collection: 'posts', id, overrideAccess: true, depth: 0 })).content as unknown as { root: { children: { type: string }[] } }
+  expect(live.root.children.map((n) => n.type)).toContain('upload')
+  expect(JSON.stringify(live)).toContain('a little')
+})
+
+it('REQ-088: unsafe links, outside pictures and unknown pictures are refused with the reason', async () => {
+  const { access_token } = await connect('ed')
+  const post = (await cms.payload.find({ collection: 'posts', limit: 1, overrideAccess: true, draft: true })).docs[0]
+  for (const [content, reason] of [
+    ['[click](javascript:alert(1))', 'link addresses'],
+    ['![x](https://example.com/a.png)', '[[picture:ID]]'],
+    ['[[picture:000000000000000000000000]]', 'No picture with these IDs'],
+  ]) {
+    const res = await call(access_token, 'updateItem', { list: 'posts', id: post.id, changes: { content } })
+    expect(res.isError, content).toBe(true)
+    expect(String(res.value)).toContain(reason)
+  }
+})
+
+it('REQ-088: an editor can change alt text, but redirects and new legal pages stay with admins', async () => {
+  const ed = (await connect('ed')).access_token
+  const picture = await addPicture(cms)
+  expect((await call(ed, 'updateImageAlt', { id: picture, alt: 'A red door in Deira' })).isError).toBe(false)
+  expect((await cms.payload.findByID({ collection: 'media', id: picture, overrideAccess: true })).alt).toBe('A red door in Deira')
+  expect((await call(ed, 'createItem', { list: 'redirects', data: { from: '/old', to: '/new' } })).isError).toBe(true)
+  expect((await call(ed, 'listItems', { list: 'redirects' })).isError).toBe(true)
+  expect((await call(ed, 'createItem', { list: 'legal-pages', data: { title: 'Cookies', content: 'Text' } })).isError).toBe(true)
+  const boss = (await connect('boss')).access_token
+  const made = await call(boss, 'createItem', { list: 'redirects', data: { from: '/old-page', to: '/about' } })
+  expect(made.isError, String(made.value)).toBe(false)
+})

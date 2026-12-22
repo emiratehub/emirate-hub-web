@@ -1,7 +1,8 @@
 import type { CollectionSlug, Field, GlobalSlug, PayloadRequest } from 'payload'
 import { z } from 'zod'
 
-import { asUser, log, text, type Tool } from './kit'
+import { asUser, log, refuse, text, type Tool } from './kit'
+import { fromMarkdown, MARKDOWN_HELP, richTextFields, toMarkdown } from './rich-text'
 
 /**
  * REQ-088 (ADR-0031 P18): the content Claude may change, and how each list names its items. Settings (Brand,
@@ -10,6 +11,12 @@ import { asUser, log, text, type Tool } from './kit'
  */
 export const LISTS = {
   services: { label: 'Services', title: 'title' },
+  posts: { label: 'Blog posts', title: 'title' },
+  'legal-pages': { label: 'Legal pages (privacy, terms)', title: 'title' },
+  testimonials: { label: 'Testimonials', title: 'name' },
+  categories: { label: 'Blog categories', title: 'title' },
+  authors: { label: 'Blog authors', title: 'name' },
+  redirects: { label: 'Redirects (admins only): old web address to new', title: 'from' },
 } as const satisfies Partial<Record<CollectionSlug, { label: string; title: string }>>
 
 export const PAGES = {
@@ -69,6 +76,7 @@ export const describeFields = (fields: Field[]): Data => {
       if ('hasMany' in field && field.hasMany) base.hasMany = true
       base.value = 'the ID (from listItems or searchImages)'
     }
+    if (field.type === 'richText') base.write = MARKDOWN_HELP
     if (field.type === 'group') base.fields = describeFields(field.fields)
     if (field.type === 'array') base.eachRow = describeFields(field.fields)
     if (field.type === 'blocks') base.blocks = Object.fromEntries(field.blocks.map((b) => [b.slug, describeFields(b.fields)]))
@@ -83,6 +91,30 @@ const globalConfig = (req: PayloadRequest, page: Page) => req.payload.config.glo
 const status = (publish: boolean | undefined) => (publish ? 'published' : 'draft')
 const saved = (publish: boolean | undefined) =>
   publish ? 'Published: it is on the website now.' : 'Saved as a draft. The website still shows the published version until it is published.'
+
+/** Lists without drafts (categories, authors, redirects) go live on every save. */
+const hasDrafts = (req: PayloadRequest, list: List) => Boolean(req.payload.collections[list].config.versions?.drafts)
+const saveOptions = (req: PayloadRequest, list: List, publish: boolean | undefined) =>
+  hasDrafts(req, list) ? { status: status(publish), draft: !publish, result: saved(publish) } : { draft: false, result: 'Saved. It is on the website now.' }
+
+/** Formatted text goes out as Markdown. */
+const readable = async (req: PayloadRequest, list: List, doc: Data) => {
+  const out = { ...doc }
+  for (const name of richTextFields(req, list)) if (out[name]) out[name] = await toMarkdown(req, list, name, out[name])
+  return out
+}
+
+/** Markdown comes in for formatted text. Returns the data, or the reason it can't be saved. */
+const writable = async (req: PayloadRequest, list: List, data: Data): Promise<Data | string> => {
+  const out = { ...data }
+  for (const name of richTextFields(req, list)) {
+    if (typeof out[name] !== 'string') continue
+    const converted = await fromMarkdown(req, list, name, out[name])
+    if ('error' in converted) return `${name}: ${converted.error}`
+    out[name] = converted.content
+  }
+  return out
+}
 
 export const contentTools: Tool[] = [
   {
@@ -125,20 +157,20 @@ export const contentTools: Tool[] = [
       return text(
         docs.map((doc) => {
           const d = doc as unknown as Data
-          return { id: d.id, name: d[title], webName: d.webName, status: d._status ?? 'published', updatedAt: d.updatedAt }
+          return { id: d.id, name: d[title], webName: d.webName, status: d._status, updatedAt: d.updatedAt }
         }),
       )
     },
   },
   {
     name: 'getItem',
-    description: 'Reads one item in full, including any unpublished changes. Linked items and pictures show as IDs.',
+    description: 'Reads one item in full, including any unpublished changes. Linked items and pictures show as IDs, and formatted text (a post or legal page) as Markdown.',
     parameters: { list: z.enum(listNames), id: z.string() },
     handler: async (args, req) => {
       const { list, id } = args as { list: List; id: string }
       const doc = await req.payload.findByID({ collection: list, id, draft: true, depth: 0, ...asUser(req) })
       log(req, 'getItem', 'ok', id)
-      return text(doc)
+      return text(await readable(req, list, doc as unknown as Data))
     },
   },
   {
@@ -152,15 +184,18 @@ export const contentTools: Tool[] = [
     },
     handler: async (args, req) => {
       const { list, data, publish } = args as { list: List; data: Data; publish?: boolean }
+      const ready = await writable(req, list, withoutSystem(data))
+      if (typeof ready === 'string') return refuse(ready)
+      const save = saveOptions(req, list, publish)
       const doc = await req.payload.create({
         collection: list,
-        data: { ...withoutSystem(data), _status: status(publish) } as never,
-        draft: !publish,
+        data: { ...ready, ...(save.status && { _status: save.status }) } as never,
+        draft: save.draft,
         depth: 0,
         ...asUser(req),
       })
-      log(req, 'createItem', status(publish), doc.id)
-      return text({ id: doc.id, result: saved(publish) })
+      log(req, 'createItem', save.status ?? 'saved', doc.id)
+      return text({ id: doc.id, result: save.result })
     },
   },
   {
@@ -175,18 +210,22 @@ export const contentTools: Tool[] = [
     },
     handler: async (args, req) => {
       const { list, id, changes, publish } = args as { list: List; id: string; changes: Data; publish?: boolean }
+      const ready = await writable(req, list, withoutSystem(changes))
+      if (typeof ready === 'string') return refuse(ready)
       const current = (await req.payload.findByID({ collection: list, id, draft: true, depth: 0, ...asUser(req) })) as unknown as Data
-      const data = withoutSystem(mergeChanges(current, withoutSystem(changes)) as Data)
+      const data = withoutSystem(mergeChanges(current, ready) as Data)
+      for (const name of richTextFields(req, list)) if (name in ready) data[name] = ready[name] // Replaced whole, never merged.
+      const save = saveOptions(req, list, publish)
       await req.payload.update({
         collection: list,
         id,
-        data: { ...data, _status: status(publish) } as never,
-        draft: !publish,
+        data: { ...data, ...(save.status && { _status: save.status }) } as never,
+        draft: save.draft,
         depth: 0,
         ...asUser(req),
       })
-      log(req, 'updateItem', status(publish), id)
-      return text({ id, result: saved(publish) })
+      log(req, 'updateItem', save.status ?? 'saved', id)
+      return text({ id, result: save.result })
     },
   },
   {
@@ -222,6 +261,35 @@ export const contentTools: Tool[] = [
       })
       log(req, 'updatePage', status(publish), page)
       return text({ page, result: saved(publish) })
+    },
+  },
+  {
+    name: 'searchImages',
+    description: 'Finds pictures already in the CMS by their description (alt text) or file name. Use the ID for a picture field or a [[picture:ID]] line. Claude cannot upload pictures: ask the person to add one in the admin.',
+    parameters: { search: z.string().max(100).optional() },
+    handler: async (args, req) => {
+      const { search } = args as { search?: string }
+      const { docs } = await req.payload.find({
+        collection: 'media',
+        depth: 0,
+        limit: 30,
+        sort: '-updatedAt',
+        where: search ? { or: [{ alt: { like: search } }, { filename: { like: search } }] } : undefined,
+        ...asUser(req),
+      })
+      log(req, 'searchImages', `ok ${docs.length}`)
+      return text(docs.map((d) => ({ id: d.id, alt: d.alt, filename: d.filename, width: d.width, height: d.height, url: d.url })))
+    },
+  },
+  {
+    name: 'updateImageAlt',
+    description: 'Changes a picture’s description (alt text): what screen readers say and search engines read. Describe what the picture shows, in one short sentence.',
+    parameters: { id: z.string(), alt: z.string().min(1).max(250) },
+    handler: async (args, req) => {
+      const { id, alt } = args as { id: string; alt: string }
+      await req.payload.update({ collection: 'media', id, data: { alt }, depth: 0, ...asUser(req) })
+      log(req, 'updateImageAlt', 'ok', id)
+      return text({ id, result: 'Saved. It is on the website now.' })
     },
   },
 ]
