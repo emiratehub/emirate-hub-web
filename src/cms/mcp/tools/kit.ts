@@ -1,3 +1,4 @@
+import { logLine } from '../log'
 import type { PayloadRequest } from 'payload'
 import type { z } from 'zod'
 
@@ -21,7 +22,7 @@ export const refuse = (reason: string): Result => ({ content: [{ type: 'text', t
 
 /** ADR-0031 P21: one log line per tool call (person, tool, item, result). Never the content. */
 export const log = (req: PayloadRequest, tool: string, result: string, id?: string | number) =>
-  req.payload.logger.info({ msg: '[mcp] tool', tool, user: req.user?.id, id, result })
+  req.payload.logger.info(logLine('tool', { tool, user: req.user?.id, item: id, result }))
 
 /** Local API options that keep access rules on, as the signed-in person (ADR-0031 P16). */
 export const asUser = (req: PayloadRequest) => ({ overrideAccess: false, user: req.user, req }) as const
