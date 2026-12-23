@@ -26,7 +26,7 @@ How GitHub enforces ADR-0006 and ADR-0007: [repo rules](../runbooks/repo-rules.m
 | [0016](0016-owner-approves-each-release.md) | Have the owner approve each release | Accepted | 2026-12-14 |
 | [0017](0017-working-rules.md) | Follow one set of working rules | Accepted | 2026-12-14 |
 | [0018](0018-running-the-site-safely-is-in-scope.md) | Include running the site safely | Accepted | 2026-12-14 |
-| [0019](0019-crm-keeps-a-saved-copy-of-its-lists.md) | Keep a saved copy of the CRM's lists | Accepted | 2026-12-14 |
+| [0019](0019-crm-keeps-a-saved-copy-of-its-lists.md) | Keep a saved copy of the CRM's lists | Superseded by 0032 | 2026-12-14 |
 | [0020](0020-launch-in-three-steps.md) | Launch in three steps | Accepted | 2026-12-14 |
 | [0021](0021-smaller-decisions.md) | Settle the smaller questions together | Accepted | 2026-12-14 |
 | [0022](0022-claude-can-merge-too.md) | Let Claude merge pull requests too | Accepted | 2026-12-14 |
@@ -38,3 +38,4 @@ How GitHub enforces ADR-0006 and ADR-0007: [repo rules](../runbooks/repo-rules.m
 | [0029](0029-cms-and-website-improvements.md) | Choose how the CMS and website improve in Phase 4B | Accepted | 2026-12-17 |
 | [0030](0030-releases-and-running-the-site.md) | Choose how releases are built, shipped and watched (Phase 6) | Accepted | 2026-12-21 |
 | [0031](0031-claude-connector.md) | Manage the CMS through a Claude connector (Phase 9) | Accepted | 2026-12-22 |
+| [0032](0032-crm-owns-its-lists.md) | The CRM owns its own lists (Plan v2) | Accepted | 2026-12-23 |

@@ -31,10 +31,10 @@ How it links: **REQ** (the need) → **ADR** (the decision) → **Issue** (the w
 | REQ-030 | 0005, 0026 | #87, #89, #201, #291 | #102, #292 | – | `web/seo.spec.ts` › REQ-030, `search.spec.ts` › REQ-030 | Done |
 | REQ-031 | 0005, 0026 | #17, #87, #89 | #26, #102 | – | `redirects.spec.ts` › REQ-031, `web/seo.spec.ts` › REQ-031 | Done |
 | REQ-032 | 0005, 0021, 0026, 0029 | #87, #89, #201 | #102 | – | `web/seo.spec.ts` › REQ-032 | Done |
-| REQ-040 | 0002, 0019 | – | – | – | – | Accepted |
-| REQ-041 | 0019 | – | – | – | – | Accepted |
+| REQ-040 | 0002, 0019, 0032 | #293 | – | – | – | Accepted |
+| REQ-041 | 0019, 0032 | #293 | – | – | – | Accepted |
 | REQ-042 | 0013, 0019, 0024 | #48 | #56 | – | `cms/lead-statuses.spec.ts` › REQ-042 | Done |
-| REQ-043 | 0018 | – | – | – | – | Accepted |
+| REQ-043 | 0018, 0032 | #293 | – | – | `web/crm-headers.spec.ts` › REQ-043 | Accepted |
 | REQ-044 | 0005 | – | – | – | – | Accepted |
 | REQ-050 | 0018, 0021, 0023, 0024 | #31, #42, #46, #61, #62, #109, #172, #176, #182, #184 | #41, #43, #54, #63, #106, #108, #173, #177, #183, #185 | – | `cms/action-log.spec.ts` › REQ-050, `cms/publishing.spec.ts` › REQ-050, `cms/going-public.spec.ts` › REQ-050, `cms/at-once.spec.ts` › REQ-050, `cms/lead-statuses.spec.ts` › REQ-050, `cms/admin-layout.spec.ts` › REQ-050, `cms/action-log-more.spec.ts` › REQ-050, `cms/live-preview.spec.ts` › REQ-050 | Done |
 | REQ-051 | 0018, 0023 | #29, #42 | #37, #43 | – | `cms/password.spec.ts` › REQ-051, `redirects.spec.ts` › REQ-051 | Done |
