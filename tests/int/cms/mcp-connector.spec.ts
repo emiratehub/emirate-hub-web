@@ -492,7 +492,7 @@ it('REQ-093: tracking IDs and ownership codes can’t be read or changed through
 it('REQ-094: Claude lists a service’s versions and puts an earlier one back as a draft, leaving the website as it was', async () => {
   const { access_token } = await connect('ed')
   const id = await readyService('Visa renewal')
-  await call(access_token, 'updateItem', { list: 'services', id, changes: { description: 'Second wording' }, publish: true })
+  await call(access_token, 'updateItem', { list: 'services', id, changes: { description: 'Second wording', seo: { title: 'A later search title' } }, publish: true })
   await call(access_token, 'updateItem', { list: 'services', id, changes: { description: 'Third wording' }, publish: true })
 
   const versions = (await call(access_token, 'listVersions', { list: 'services', id })).value as unknown as { versionId: string; saved: string; status: string }[]
@@ -504,6 +504,8 @@ it('REQ-094: Claude lists a service’s versions and puts an earlier one back as
 
   const draft = await cms.payload.findByID({ collection: 'services', id, draft: true, overrideAccess: true })
   expect(draft).toMatchObject({ description: 'D', _status: 'draft' })
+  // A field the old version left empty is empty again, not kept from today.
+  expect((draft as { seo?: { title?: string | null } }).seo?.title ?? null).toBeNull()
   const live = await cms.payload.findByID({ collection: 'services', id, draft: false, overrideAccess: true })
   expect(live.description).toBe('Third wording')
 
