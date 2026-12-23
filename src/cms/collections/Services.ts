@@ -5,6 +5,7 @@ import { isAdmin, isAdminField, isStaff, notInBin, publicOrStaff } from '../acce
 import { pictures } from '../fields/links-to'
 import { seo } from '../fields/seo'
 import { keepWhenRestoring, webName } from '../fields/web-name'
+import { sendServicesAfterChange, sendServicesAfterDelete } from '../crm-services'
 import { withMoveRedirect } from '../move-redirect'
 import { withDrafts } from '../publishing'
 
@@ -51,7 +52,12 @@ export const services: CollectionConfig = withMoveRedirect(withDrafts(
     defaultSort: 'position',
     // REQ-004: only admins bin or delete a service.
     access: { create: isStaff, read: publicOrStaff, update: isStaff, delete: isAdmin },
-    hooks: { beforeValidate: [keepWhenRestoring('webName', 'type')] },
+    hooks: {
+      beforeValidate: [keepWhenRestoring('webName', 'type')],
+      // REQ-098 (ADR-0033): the CRM keeps a copy of this list.
+      afterChange: [sendServicesAfterChange],
+      afterDelete: [sendServicesAfterDelete],
+    },
     fields: [
       { name: 'title', label: 'Title', type: 'text', required: true },
       webName({ from: 'title' }),

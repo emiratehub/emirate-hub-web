@@ -27,6 +27,7 @@ import { home } from './globals/Home'
 import { searchTracking } from './globals/SearchTracking'
 import { servicesPage } from './globals/ServicesPage'
 import { siteText } from './globals/SiteText'
+import { startDailyServicesSend } from './crm-services'
 import { withInUseCheck } from './in-use'
 import { withAtOnce } from './at-once'
 import { withPreview } from './preview'
@@ -86,6 +87,8 @@ export const cmsConfig = (
     ],
     onInit: async (payload) => {
       await allowOneDefault(payload)
+      // REQ-098 (ADR-0033): the CRM's copy of the services, at start-up and daily. Not in scripts or tests.
+      if (runSchedules) startDailyServicesSend(payload)
     },
     i18n: {
       translations: {

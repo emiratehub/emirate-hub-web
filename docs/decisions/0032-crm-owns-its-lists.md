@@ -8,6 +8,8 @@ issue: "#293"
 
 # ADR-0032: The CRM owns its own lists (Plan v2, supersedes ADR-0019)
 
+> Services part updated by [ADR-0033](0033-cms-owns-services.md) (23 December 2026): the CMS owns services and sends them to the CRM. Statuses stay as decided here.
+
 ## Context and problem
 
 The spec (ADR-0019, REQ-040, REQ-041) had the CRM backend fetch its services and lead statuses from this website's CMS and keep a saved copy for when the CMS is down. Until that was built, the CRM kept reading them from Sanity. After launch the website's form offers services that are not in Sanity's list (three home-page offers), so the CRM refuses those enquiries. On 23 December 2026 the owner judged that a CRM depending on the CMS or the website is the wrong design.
