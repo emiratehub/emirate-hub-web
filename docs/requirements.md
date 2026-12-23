@@ -80,3 +80,4 @@ Each requirement has a permanent ID that is never reused.
 | REQ-095 | Claude gives the preview link for an item or page | Owner, 22 December 2026 (#276) | 9 | Accepted |
 | REQ-096 | Claude can check search titles, descriptions and writing before publishing; the check only warns | Owner, 22 December 2026 (#276) | 9 | Accepted |
 | REQ-097 | Connector problems from the last 7 days show on the admin dashboard, for admins, without content | Owner, 22 December 2026 (#276) | 9 | Accepted |
+| REQ-098 | The CMS is the one place services and offers are changed; it sends its published list to the CRM after every change, at start-up and daily, and the CRM shows them read-only (ADR-0033) | Owner, 23 December 2026 (#299) | 5 | Accepted |

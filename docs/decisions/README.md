@@ -39,3 +39,4 @@ How GitHub enforces ADR-0006 and ADR-0007: [repo rules](../runbooks/repo-rules.m
 | [0030](0030-releases-and-running-the-site.md) | Choose how releases are built, shipped and watched (Phase 6) | Accepted | 2026-12-21 |
 | [0031](0031-claude-connector.md) | Manage the CMS through a Claude connector (Phase 9) | Accepted | 2026-12-22 |
 | [0032](0032-crm-owns-its-lists.md) | The CRM owns its own lists (Plan v2) | Accepted | 2026-12-23 |
+| [0033](0033-cms-owns-services.md) | The CMS owns services; the CRM keeps a copy it is sent | Accepted | 2026-12-23 |
