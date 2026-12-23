@@ -1,5 +1,7 @@
 # REQ-060 (#224, ADR-0016, ADR-0030): every change on main that passes CI is built once here and waits for the
 # owner's approval before it goes on the server. Approve or reject it under Actions > Release > Review deployments.
+# #295: Actions > Release > Run workflow starts one by hand (main only): deploy latest main, go back to the release
+# before the live one, or deploy a version from GitHub Releases. Each one still waits for the owner's approval.
 name: Release
 
 on:
@@ -7,6 +9,20 @@ on:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: What to do
+        type: choice
+        options:
+          - deploy latest main
+          - go back to the previous release
+          - deploy a version
+        default: deploy latest main
+      version:
+        description: 'For "deploy a version" only: a release from the Releases page, for example v2026.12.22-12'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -23,7 +39,12 @@ jobs:
   build:
     name: Build
     # Skipped until the server is set up (the DEPLOY_HOST variable is set), so merges stay green before then.
-    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && vars.DEPLOY_HOST != ''
+    # #295: also runs for "deploy latest main" by hand, from main only.
+    if: >-
+      vars.DEPLOY_HOST != '' && (
+        (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push') ||
+        (github.event_name == 'workflow_dispatch' && inputs.action == 'deploy latest main' && github.ref == 'refs/heads/main')
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 20
     outputs:
@@ -31,7 +52,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: ${{ github.event.workflow_run.head_sha }}
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0 # The tags, for the release number and notes.
       - uses: actions/setup-node@v7
         with:
@@ -68,7 +89,7 @@ jobs:
       - run: npm run release:pack -- --version "$VERSION" --commit "$COMMIT"
         env:
           VERSION: ${{ steps.version.outputs.version }}
-          COMMIT: ${{ github.event.workflow_run.head_sha }}
+          COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/upload-artifact@v7
         with:
           name: release
@@ -81,6 +102,12 @@ jobs:
   deploy:
     name: Deploy
     needs: build
+    # A built release, or (#295, by hand from main) going back or deploying a version, which need no build.
+    if: >-
+      always() && vars.DEPLOY_HOST != '' && (
+        needs.build.result == 'success' ||
+        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' && inputs.action != 'deploy latest main')
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # The owner approves here (ADR-0016). The deploy key exists only in this environment.
@@ -90,9 +117,19 @@ jobs:
     permissions:
       contents: write # The release and its tag.
     steps:
-      - uses: actions/download-artifact@v8
+      - if: needs.build.result == 'success'
+        uses: actions/download-artifact@v8
         with:
           name: release
+      # #295: a version that was released before, from its GitHub release.
+      - name: Fetch the version's package
+        if: inputs.action == 'deploy a version'
+        run: |
+          [[ "$VERSION" =~ ^v[0-9]{4}\.[0-9]{2}\.[0-9]{2}-[0-9]+$ ]] || { echo "\"$VERSION\" isn't like v2026.12.22-1."; exit 1; }
+          gh release download "$VERSION" --repo "$GITHUB_REPOSITORY" --pattern "release-$VERSION.tar.gz"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ inputs.version }}
       - name: SSH to the server (a key that can only run gate.sh)
         run: |
           install -d -m 700 ~/.ssh
@@ -103,14 +140,20 @@ jobs:
           KNOWN: ${{ vars.DEPLOY_KNOWN_HOSTS }}
       # deploy.sh switches only to a healthy release; anything but exit 0 leaves the old one serving and fails here.
       - name: Send and deploy
+        if: inputs.action != 'go back to the previous release'
         run: |
           ssh -i ~/.ssh/deploy -o BatchMode=yes "$SSH_TARGET" "receive $VERSION" < "release-$VERSION.tar.gz"
           ssh -i ~/.ssh/deploy -o BatchMode=yes "$SSH_TARGET" "deploy $VERSION"
         env:
-          VERSION: ${{ needs.build.outputs.version }}
+          VERSION: ${{ needs.build.outputs.version || inputs.version }}
+      # #295: rollback.sh goes to the newest release on the server before the live one.
+      - name: Go back to the previous release
+        if: inputs.action == 'go back to the previous release'
+        run: ssh -i ~/.ssh/deploy -o BatchMode=yes "$SSH_TARGET" rollback
       - name: Record the release
+        if: needs.build.result == 'success'
         run: gh release create "$VERSION" "release-$VERSION.tar.gz" --repo "$GITHUB_REPOSITORY" --target "$COMMIT" --title "$VERSION" --notes-file notes.md
         env:
           GH_TOKEN: ${{ github.token }}
           VERSION: ${{ needs.build.outputs.version }}
-          COMMIT: ${{ github.event.workflow_run.head_sha }}
+          COMMIT: ${{ github.event.workflow_run.head_sha || github.sha }}
