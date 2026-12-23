@@ -16,6 +16,9 @@ export const leadStatuses: CollectionConfig = {
   slug: 'lead-statuses',
   labels: { singular: 'Lead status', plural: 'Lead statuses' },
   admin: {
+    // #297: CRM admins manage statuses in the CRM's Settings now (ADR-0032), so the list is hidden here.
+    // The code, data and REQ-042 rules stay, in case it is wanted back.
+    hidden: true,
     group: 'Company',
     useAsTitle: 'title',
     defaultColumns: ['title', 'position', 'outcome', 'isDefault', 'isActive'],

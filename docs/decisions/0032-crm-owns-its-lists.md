@@ -25,7 +25,7 @@ Chosen: **option 1** (owner, 23 December 2026). Owner's picks: no stopgap entrie
 - Lead statuses are CRM business. They are copied from Sanity once and then kept only in the CRM database, which allows one default and refuses deleting the default or a status enquiries use.
 - Services: the CRM keeps its own list. An enquiry carrying this website's key (`CRM_LEAD_KEY` here, `WEBSITE_LEAD_KEY` in the CRM) may add a service the CRM doesn't know. Without the key, the service must already be in the list.
 - The website passes on the visitor's address (the one nginx added) with the key, so the CRM counts its request limit per visitor (REQ-043).
-- The CMS's Lead statuses list is no longer read by anything. Hiding or removing it is a later clean-up.
+- The CMS's Lead statuses list is no longer read by anything. Since 23 December 2026 it is hidden from the CMS menu (#297): CRM admins add, edit, reorder and turn off statuses and services in the CRM dashboard's Settings. Its code and data stay.
 
 ## Consequences
 
