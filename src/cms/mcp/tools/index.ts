@@ -45,7 +45,7 @@ const tools: Tool[] = [
           user?.role === 'admin'
             ? 'Everything an admin can do in the CMS content, including redirects, and the settings pages (Brand, Company details, Header and footer, Search and tracking) except the tracking IDs and the Google ownership code. Removing a redirect stays in the admin.'
             : 'Everything an editor can do in the CMS content. Admin-only changes, redirects and settings stay with an admin.',
-        neverThroughClaude: 'Deleting anything for good, removing a redirect, uploading pictures, changing the tracking IDs, accounts or lead statuses.',
+        neverThroughClaude: 'Deleting anything for good, removing a redirect, uploading pictures, changing the tracking IDs or accounts.',
       })
     },
   },
