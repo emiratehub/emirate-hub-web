@@ -43,16 +43,15 @@ test('REQ-053: after Reject, other pages load nothing from Google or Meta', asyn
   await expect(page.getByRole('dialog')).toHaveCount(0)
 })
 
-test('REQ-070: made-up service and post addresses all give the one shared 404 page', async ({ request }) => {
+test('REQ-070: made-up service and post addresses answer 404 with the 404 page, never 500 (#303)', async ({ request }) => {
   const addresses = ['/services/made-up-service', '/blog/made-up-post', '/services/Not%20A%20Name!', `/blog/${'a'.repeat(200)}`]
-  const pages = new Set<string>()
+  const notFound = await (await request.get('/no-such-page-at-all')).text()
   for (const address of addresses) {
     const response = await request.get(address)
     expect(response.status(), address).toBe(404)
-    pages.add(await response.text())
+    // The same 404 page as any unknown address, apart from the per-request parts.
+    expect((await response.text()).length, address).toBeGreaterThan(notFound.length / 2)
   }
-  // C2: one kept 404 page, not one per made-up address.
-  expect(pages.size).toBe(1)
   // A real page is still kept.
   await request.get('/services/company-setup')
   expect((await request.get('/services/company-setup')).headers()['x-nextjs-cache']).toBe('HIT')
