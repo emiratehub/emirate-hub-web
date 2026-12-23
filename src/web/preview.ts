@@ -21,19 +21,22 @@ export const safePath = (value: string | null | undefined): string | null => {
 export const previewReader = ({ isEnabled, user }: { isEnabled: boolean; user: TypedUser | null }): Reader =>
   isEnabled && user ? { draft: true, user } : {}
 
-const goTo = (path: string, request: Request) =>
-  new Response(null, { status: 307, headers: { ...NO_STORE, location: new URL(path, request.url).toString() } })
+/**
+ * A relative address: the browser goes to it on the site it is on. Behind nginx, `request.url` names the app's own
+ * address (localhost and its port), which a visitor's browser can't open.
+ */
+const goTo = (path: string) => new Response(null, { status: 307, headers: { ...NO_STORE, location: path } })
 
 /** `/preview?path=…`: signed in, turns on draft mode; either way opens the page. */
 export const startPreview = async (request: Request, { enable, signedIn }: { enable: () => void; signedIn: () => Promise<boolean> }) => {
   const path = safePath(new URL(request.url).searchParams.get('path'))
   if (!path) return new Response('Preview needs a page on this website.', { status: 400, headers: NO_STORE })
   if (await signedIn()) enable()
-  return goTo(path, request)
+  return goTo(path)
 }
 
 /** `/preview/exit?path=…`: turns draft mode off and goes back to the page, or home. */
 export const exitPreview = async (request: Request, { disable }: { disable: () => void }) => {
   disable()
-  return goTo(safePath(new URL(request.url).searchParams.get('path')) ?? '/', request)
+  return goTo(safePath(new URL(request.url).searchParams.get('path')) ?? '/')
 }

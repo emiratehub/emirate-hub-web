@@ -52,13 +52,13 @@ describe('the /preview address', () => {
     const { enable, response } = await run('/blog/setting-up', true)
     expect(enable).toHaveBeenCalledOnce()
     expect(response.status).toBe(307)
-    expect(response.headers.get('location')).toBe('http://site.example/blog/setting-up')
+    expect(response.headers.get('location')).toBe('/blog/setting-up')
   })
 
   it('REQ-007: not signed in, it opens the published page and sets no draft cookie', async () => {
     const { enable, response } = await run('/blog/setting-up', false)
     expect(enable).not.toHaveBeenCalled()
-    expect(response.headers.get('location')).toBe('http://site.example/blog/setting-up')
+    expect(response.headers.get('location')).toBe('/blog/setting-up')
   })
 
   it('REQ-007: an address on another site is refused', async () => {
@@ -73,9 +73,9 @@ describe('the /preview address', () => {
     const disable = vi.fn()
     const back = await exitPreview(new Request('http://site.example/preview/exit?path=%2Fabout'), { disable })
     expect(disable).toHaveBeenCalledOnce()
-    expect(back.headers.get('location')).toBe('http://site.example/about')
+    expect(back.headers.get('location')).toBe('/about')
     const elsewhere = await exitPreview(new Request('http://site.example/preview/exit?path=https%3A%2F%2Fevil.example'), { disable })
-    expect(elsewhere.headers.get('location')).toBe('http://site.example/')
+    expect(elsewhere.headers.get('location')).toBe('/')
   })
 })
 

@@ -18,6 +18,22 @@ type Data = Record<string, unknown>
 const SYSTEM = ['id', 'createdAt', 'updatedAt', 'deletedAt', '_status', 'globalType']
 const withoutSystem = (data: Data) => Object.fromEntries(Object.entries(data).filter(([k]) => !SYSTEM.includes(k)))
 
+const isGroup = (value: unknown): value is Data => typeof value === 'object' && value !== null && !Array.isArray(value)
+
+/**
+ * A save only changes the fields it is given, so a field the old version left empty would keep today's value.
+ * This gives every field today's copy has and the old version lacks, as empty, inside groups too.
+ */
+export const asWhole = (version: Data, current: Data): Data => {
+  const whole: Data = { ...version }
+  for (const [key, now] of Object.entries(current)) {
+    if (SYSTEM.includes(key)) continue
+    if (!(key in version) || version[key] === undefined) whole[key] = Array.isArray(now) ? [] : null
+    else if (isGroup(now) && isGroup(version[key])) whole[key] = asWhole(version[key] as Data, now)
+  }
+  return whole
+}
+
 const target = {
   list: z.enum(listNames).optional().describe('A list, with id'),
   id: z.string().optional(),
@@ -77,7 +93,9 @@ export const versionTools: Tool[] = [
         const slug = what.page as GlobalSlug
         const found = (await req.payload.findGlobalVersionByID({ slug, id: versionId, depth: 0, ...asUser(req) })) as unknown as Version | null
         if (!found) return refuse('No version with that ID on this page. Use listVersions.')
-        await req.payload.updateGlobal({ slug, data: { ...withoutSystem(found.version), _status: 'draft' } as never, draft: true, depth: 0, ...asUser(req) })
+        const current = (await req.payload.findGlobal({ slug, draft: true, depth: 0, ...asUser(req) })) as unknown as Data
+        const data = asWhole(withoutSystem(found.version), withoutSystem(current))
+        await req.payload.updateGlobal({ slug, data: { ...data, _status: 'draft' } as never, draft: true, depth: 0, ...asUser(req) })
         log(req, 'restoreVersion', 'draft', what.page)
         return text({ result: 'Restored as a draft. The website still shows the published version until it is published.' })
       }
@@ -85,10 +103,12 @@ export const versionTools: Tool[] = [
       const found = (await req.payload.findVersionByID({ collection: what.list, id: versionId, depth: 0, ...asUser(req) })) as unknown as Version | null
       if (!found || String(found.parent) !== what.id) return refuse('No version with that ID for this item. Use listVersions.')
       const drafts = hasDrafts(req, what.list)
+      const current = (await req.payload.findByID({ collection: what.list, id: what.id, draft: drafts, depth: 0, ...asUser(req) })) as unknown as Data
+      const data = asWhole(withoutSystem(found.version), withoutSystem(current))
       await req.payload.update({
         collection: what.list,
         id: what.id,
-        data: { ...withoutSystem(found.version), ...(drafts && { _status: 'draft' }) } as never,
+        data: { ...data, ...(drafts && { _status: 'draft' }) } as never,
         draft: drafts,
         depth: 0,
         ...asUser(req),
