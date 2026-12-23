@@ -30,8 +30,8 @@ Each requirement has a permanent ID that is never reused.
 | REQ-030 | `robots.txt` and the sitemap work and list the right pages | Spec | 4 | Done |
 | REQ-031 | Every current public address still works or redirects. The internal guide under `/html/` is removed | Spec | 4 | Done |
 | REQ-032 | Titles, descriptions, share images and structured data match today's, except for approved fixes | Spec | 4 | Done |
-| REQ-040 | The backend gets services and statuses from Payload, with the same 14 service names and 5 status names | Spec | 5 | Accepted |
-| REQ-041 | Enquiries are accepted when Payload is down, including after a backend restart | Spec | 5 | Accepted |
+| REQ-040 | The CRM keeps its own services and statuses (ADR-0032), starting from the 14 service names and 5 status names, and adds a new service an enquiry from our website names | Spec | 5 | Accepted |
+| REQ-041 | Enquiries are accepted when Payload is down, including after a backend restart, because the CRM reads nothing from it (ADR-0032) | Spec | 5 | Accepted |
 | REQ-042 | There is always exactly one default status, and a status the CRM depends on can't be deleted | Spec | 2 | Done |
 | REQ-043 | One visitor's activity can't block another visitor's enquiry. The backend trusts a passed-on address only from our own website | Spec | 5 | Accepted |
 | REQ-044 | The enquiry form works from start to finish, and shows a clear message when it fails | Spec | 5 | Accepted |

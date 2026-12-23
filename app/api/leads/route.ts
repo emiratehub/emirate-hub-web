@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { type LeadProblem, leadProblem } from "../../../lib/api/clientErrors";
+import { crmHeaders } from "../../../lib/api/crmHeaders";
 
 /** #198 (Q81): a refusal names its reason; the form shows that reason's words from Site text. */
 const refuse = (problem: LeadProblem, status: number) => NextResponse.json({ success: false, problem }, { status });
@@ -81,6 +82,7 @@ export async function POST(req: NextRequest) {
       headers: {
         "Content-Type": "application/json",
         Accept: "application/json",
+        ...crmHeaders(req),
       },
       body: JSON.stringify(backendPayload),
     });
